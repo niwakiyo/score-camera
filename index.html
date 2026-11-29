@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ソフトテニス 点数カメラ</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none}
+button{font:inherit;border:0;border-radius:14px;cursor:pointer;touch-action:manipulation}
+#setup{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:4px 0 14px}
+label{display:block;font-size:15px;margin:14px 0 6px;color:#ccc}
+input,select{width:100%;font-size:18px;padding:12px;border-radius:10px;border:1px solid #555;background:#111;color:#fff}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.big{width:100%;padding:16px;font-size:20px;font-weight:700;margin-top:22px;background:#2a7de1;color:#fff}
+.note{font-size:13px;color:#aaa;line-height:1.6;margin-top:16px}
+#recover{display:none;margin-top:18px;padding:12px;border:1px solid #d9a400;border-radius:10px;font-size:14px}
+#recover button{margin-top:8px;padding:10px 14px;background:#d9a400;color:#000;font-weight:700}
+#cam{display:none;position:fixed;inset:0}
+#view{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#bar{position:absolute;left:0;right:0;bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;background:rgba(0,0,0,.45)}
+#bar button{flex:1;padding:14px 4px;font-size:17px;font-weight:700;color:#fff}
+#bA{background:var(--ca)}#bB{background:var(--cb)}
+#bStart{background:#2e9e4f}#bUndo{background:#555;flex:.6!important}
+#top{position:absolute;top:calc(6px + env(safe-area-inset-top));right:8px;display:flex;gap:8px;align-items:center}
+#top button{padding:10px 14px;font-weight:700}
+#rec{background:#d22;color:#fff}#rec.on{background:#fff;color:#d22}
+#state{font-size:14px;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:8px}
+#done{display:none;max-width:520px;margin:0 auto;padding:24px 16px}
+#done button{width:100%;padding:16px;font-size:18px;font-weight:700;margin-top:12px;color:#fff}
+.dl{display:block;margin-top:10px;color:#8cf}
+#rotate{display:none;position:absolute;top:40%;left:0;right:0;text-align:center;font-size:18px;background:rgba(0,0,0,.7);padding:12px;pointer-events:none}
+@media (orientation:portrait){#rotate{display:block}}
+</style>
+</head>
+<body>
+
+<div id="setup">
+  <h1>🎾 ソフトテニス 点数カメラ</h1>
+  <label>試合の形式</label>
+  <select id="fmt"><option value="7">7ゲームマッチ</option><option value="5">5ゲームマッチ</option><option value="9">9ゲームマッチ</option><option value="3">3ゲームマッチ</option></select>
+  <div class="row">
+    <div><label>ペアA の名前</label><input id="nA" value="A" maxlength="14"></div>
+    <div><label>色</label><select id="cA"><option value="#d23030">赤</option><option value="#1f5fd1">青</option><option value="#e08a00">オレンジ</option><option value="#2e9e4f">緑</option><option value="#7a3fc4">紫</option><option value="#333333">黒</option></select></div>
+  </div>
+  <div class="row">
+    <div><label>ペアB の名前</label><input id="nB" value="B" maxlength="14"></div>
+    <div><label>色</label><select id="cB"><option value="#1f5fd1">青</option><option value="#d23030">赤</option><option value="#e08a00">オレンジ</option><option value="#2e9e4f">緑</option><option value="#7a3fc4">紫</option><option value="#333333">黒</option></select></div>
+  </div>
+  <label>大会名など(なくてもOK)</label>
+  <input id="title" placeholder="例:札幌市中学新人戦 2回戦" maxlength="30">
+  <label>画質</label>
+  <select id="q"><option value="720">標準(1時間で約1.1GB)</option><option value="1080">高画質(1時間で約2.2GB)</option></select>
+  <button class="big" id="go">カメラを起動</button>
+  <div id="recover">前回、保存前に止まった録画が残っています。<br><button id="recBtn">その録画を取り出す</button> <button id="recDel" style="background:#555;color:#fff">消す</button></div>
+  <p class="note">・スマホは横向きにして、三脚などで固定してください。<br>・録画中は画面が消えないようにしてあります。電話に出ると録画が止まることがあります(それまでの分は残ります)。<br>・ボタンの使い方:サーブを打つ前に「▶開始」、ポイントが決まったら取った方のボタン。押し間違えたら「戻す」。</p>
+</div>
+
+<div id="cam">
+  <canvas id="view"></canvas>
+  <div id="rotate">スマホを横向きにしてください</div>
+  <div id="top"><span id="state">待機中</span><button id="rec">● 録画</button></div>
+  <div id="bar">
+    <button id="bStart">▶ 開始</button>
+    <button id="bA">A 取った</button>
+    <button id="bB">B 取った</button>
+    <button id="bUndo">戻す</button>
+  </div>
+</div>
+
+<div id="done">
+  <h1>録画が終わりました</h1>
+  <p id="sum" style="font-size:16px;line-height:1.7"></p>
+  <button id="saveV" style="background:#2a7de1">動画を保存する</button>
+  <button id="saveJ" style="background:#555">記録(点数と時間)を保存する</button>
+  <div id="links"></div>
+  <button id="again" style="background:#2e9e4f">次の試合を撮る</button>
+  <p class="note">「動画を保存する」→ 出てきた画面で「ビデオを保存」を選ぶと写真アプリに入ります。<br>記録のファイルは、ポイント間を削った動画を作るときに使います。</p>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+
+/* ---------- 点数の数え方(ソフトテニス) ---------- */
+function newMatch(games){return {games,need:Math.ceil(games/2),gA:0,gB:0,pA:0,pB:0,done:false,winner:null};}
+function isFinal(m){return m.gA===m.need-1&&m.gB===m.need-1;}
+function addPoint(m,side){
+  if(m.done)return;
+  const fin=isFinal(m), target=fin?7:4;
+  if(side==="A")m.pA++;else m.pB++;
+  const a=m.pA,b=m.pB;
+  if((a>=target||b>=target)&&Math.abs(a-b)>=2){
+    if(a>b)m.gA++;else m.gB++;
+    m.pA=0;m.pB=0;
+    if(m.gA===m.need){m.done=true;m.winner="A";}
+    if(m.gB===m.need){m.done=true;m.winner="B";}
+  }
+}
+
+/* ---------- 状態 ---------- */
+let S={};            // 設定
+let M=null;          // 試合
+let hist=[];         // 戻す用
+let events=[];       // {t,type,side,score}
+let phase="wait";    // wait / play
+let stream=null,rec=null,recStart=0,recording=false,wakeLock=null,raf=0,mime="";
+let video=document.createElement("video");video.muted=true;video.playsInline=true;video.setAttribute("playsinline","");
+const cv=$("view"),cx=cv.getContext("2d");
+let finalBlob=null;
+
+/* ---------- 録画の一時保存(電源が落ちても残す) ---------- */
+let db=null;
+function openDB(){return new Promise(r=>{try{const q=indexedDB.open("scorecam",1);q.onupgradeneeded=()=>{q.result.createObjectStore("chunks",{autoIncrement:true});q.result.createObjectStore("meta");};q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);}catch(e){r(null);}});}
+function idb(store,mode,fn){return new Promise((res,rej)=>{const tx=db.transaction(store,mode);const s=tx.objectStore(store);const out=fn(s);tx.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);tx.onerror=()=>rej(tx.error);});}
+async function clearSaved(){if(!db)return;await idb("chunks","readwrite",s=>s.clear());await idb("meta","readwrite",s=>s.clear());}
+async function saveMeta(){if(!db)return;try{await idb("meta","readwrite",s=>s.put({S,events,mime,M,hist},"m"));}catch(e){}}
+async function loadAll(){
+  const chunks=await idb("chunks","readonly",s=>s.getAll());
+  const meta=await idb("meta","readonly",s=>s.get("m"));
+  return {chunks,meta};
+}
+
+/* ---------- 画面 ---------- */
+function applyNames(){
+  document.documentElement.style.setProperty("--ca",S.cA);
+  document.documentElement.style.setProperty("--cb",S.cB);
+  $("bA").textContent=S.nA+" 取った";$("bB").textContent=S.nB+" 取った";
+}
+function setState(t){$("state").textContent=t;}
+function updateButtons(){
+  $("bStart").style.opacity=phase==="play"?".45":"1";
+  setState((recording?"● 録画中  ":"")+(M.done?"試合終了":phase==="play"?"プレー中":"ポイント間"));
+}
+
+/* ---------- 点数板を描く ---------- */
+function roundRect(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();}
+function drawBoard(){
+  const W=cv.width,u=W/1280;           // 1280幅を基準に大きさを合わせる
+  const x=18*u,y=18*u,rowH=44*u,nameW=230*u,cellW=58*u,ptW=150*u;
+  const w=nameW+cellW+ptW,h=rowH*2+(S.title?30*u:0);
+  cx.save();
+  cx.globalAlpha=.82;cx.fillStyle="#0b1220";roundRect(x,y,w,h,10*u);cx.fill();cx.globalAlpha=1;
+  let yy=y;
+  if(S.title){cx.fillStyle="#cfd6e4";cx.font=`${17*u}px sans-serif`;cx.textBaseline="middle";cx.fillText(S.title,x+12*u,yy+15*u);yy+=30*u;}
+  const fin=isFinal(M)&&!M.done;
+  const rows=[["A",S.nA,S.cA,M.gA,M.pA],["B",S.nB,S.cB,M.gB,M.pB]];
+  rows.forEach((r,i)=>{
+    const ry=yy+i*rowH;
+    cx.fillStyle=r[2];cx.fillRect(x,ry+6*u,8*u,rowH-12*u);
+    cx.fillStyle="#fff";cx.font=`bold ${24*u}px sans-serif`;cx.textBaseline="middle";
+    cx.fillText(fit(r[1],nameW-28*u),x+20*u,ry+rowH/2);
+    cx.fillStyle="#ffd54a";cx.textAlign="center";cx.fillText(r[3],x+nameW+cellW/2,ry+rowH/2);
+    cx.fillStyle="#fff";cx.fillText(ptLabel(r[0]),x+nameW+cellW+ptW/2,ry+rowH/2);
+    cx.textAlign="left";
+  });
+  if(fin){cx.fillStyle="#ffd54a";cx.font=`bold ${16*u}px sans-serif`;cx.fillText("ファイナルゲーム",x+w+10*u,yy+rowH);}
+  if(M.done){cx.fillStyle="#ffd54a";cx.font=`bold ${18*u}px sans-serif`;cx.fillText((M.winner==="A"?S.nA:S.nB)+" の勝ち",x+w+10*u,yy+rowH);}
+  cx.restore();
+}
+function fit(t,maxW){if(cx.measureText(t).width<=maxW)return t;while(t.length>1&&cx.measureText(t+"…").width>maxW)t=t.slice(0,-1);return t+"…";}
+function ptLabel(side){
+  if(M.done)return "";
+  const a=M.pA,b=M.pB,fin=isFinal(M),dl=fin?6:3;
+  if(a>=dl&&b>=dl){ if(a===b)return "D"; return (side==="A"?a>b:b>a)?"Ad":""; }   // D=デュース, Ad=アドバンテージ
+  return side==="A"?a:b;
+}
+function loop(){
+  if(video.readyState>=2){
+    cx.drawImage(video,0,0,cv.width,cv.height);
+    drawBoard();
+  }
+  raf=requestAnimationFrame(loop);
+}
+
+/* ---------- カメラ ---------- */
+async function startCam(){
+  const h=S.q==="1080"?1080:720,w=h===1080?1920:1280;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:w},height:{ideal:h},frameRate:{ideal:30}},audio:true});
+  }catch(e){
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});}
+    catch(e2){alert("カメラを使えませんでした。設定でカメラとマイクを許可してください。\n("+e2.name+")");return false;}
+  }
+  video.srcObject=stream;await video.play().catch(()=>{});
+  await new Promise(r=>{if(video.videoWidth)r();else video.onloadedmetadata=r;});
+  let vw=video.videoWidth,vh=video.videoHeight;
+  const sc=Math.min(1,w/Math.max(vw,vh));
+  cv.width=Math.round(vw*sc/2)*2;cv.height=Math.round(vh*sc/2)*2;
+  cancelAnimationFrame(raf);loop();
+  return true;
+}
+function pickMime(){
+  const c=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+  for(const t of c){try{if(MediaRecorder.isTypeSupported(t))return t;}catch(e){}}
+  return "";
+}
+async function keepAwake(){try{if("wakeLock" in navigator){wakeLock=await navigator.wakeLock.request("screen");}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&recording)keepAwake();});
+
+async function startRec(){
+  await clearSaved();
+  const cs=cv.captureStream(30);
+  stream.getAudioTracks().forEach(t=>cs.addTrack(t));
+  mime=pickMime();
+  const bps=S.q==="1080"?4500000:2300000;
+  try{rec=new MediaRecorder(cs,mime?{mimeType:mime,videoBitsPerSecond:bps,audioBitsPerSecond:96000}:{videoBitsPerSecond:bps});}
+  catch(e){rec=new MediaRecorder(cs);}
+  mime=rec.mimeType||mime||"video/mp4";
+  rec.ondataavailable=async ev=>{if(ev.data&&ev.data.size&&db){try{await idb("chunks","readwrite",s=>s.add(ev.data));}catch(e){memChunks.push(ev.data);}}else if(ev.data&&ev.data.size)memChunks.push(ev.data);};
+  rec.onstop=finishRec;
+  memChunks=[];
+  rec.start(2000);
+  recStart=performance.now();recording=true;
+  events.push({t:0,type:"rec_start",score:snap()});
+  await saveMeta();
+  keepAwake();
+  $("rec").textContent="■ 終了";$("rec").classList.add("on");updateButtons();
+}
+let memChunks=[];
+function nowT(){return recording?Math.round((performance.now()-recStart))/1000:null;}
+function snap(){return {gA:M.gA,gB:M.gB,pA:M.pA,pB:M.pB};}
+
+async function finishRec(){
+  recording=false;
+  try{wakeLock&&wakeLock.release();}catch(e){}
+  await new Promise(r=>setTimeout(r,400));          // 最後のかけらの保存を待つ
+  let chunks=[];
+  if(db){try{chunks=(await loadAll()).chunks;}catch(e){}}
+  chunks=chunks.concat(memChunks);
+  finalBlob=new Blob(chunks,{type:mime.split(";")[0]});
+  stream&&stream.getTracks().forEach(t=>t.stop());
+  cancelAnimationFrame(raf);
+  showDone();
+}
+function showDone(){
+  $("cam").style.display="none";$("done").style.display="block";
+  const pts=events.filter(e=>e.type==="point").length;
+  $("sum").innerHTML=`${esc(S.nA)} ${M.gA} - ${M.gB} ${esc(S.nB)}<br>ポイント数:${pts}<br>動画の大きさ:約${Math.round(finalBlob.size/1048576)}MB`;
+}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function fname(ext){const d=new Date(),p=n=>String(n).padStart(2,"0");return `試合_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.${ext}`;}
+async function shareOrDownload(blob,name){
+  const file=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});return;}catch(e){if(e.name==="AbortError")return;}
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.className="dl";a.textContent="うまく保存できない時はここを押す:"+name;
+  $("links").appendChild(a);a.click();
+}
+
+/* ---------- ボタン ---------- */
+function mark(type,side){
+  if(!M)return;
+  hist.push({M:JSON.parse(JSON.stringify(M)),phase,n:events.length});
+  if(type==="start"){if(M.done)return;phase="play";events.push({t:nowT(),type:"start",score:snap()});}
+  else{
+    if(M.done){hist.pop();return;}
+    addPoint(M,side);phase="wait";
+    events.push({t:nowT(),type:"point",side,score:snap(),done:M.done});
+    if(navigator.vibrate)navigator.vibrate(40);
+  }
+  updateButtons();saveMeta();
+}
+$("bStart").onclick=()=>{if(phase!=="play")mark("start");};
+$("bA").onclick=()=>mark("point","A");
+$("bB").onclick=()=>mark("point","B");
+$("bUndo").onclick=()=>{const h=hist.pop();if(!h)return;M=h.M;phase=h.phase;events.length=h.n;updateButtons();saveMeta();};
+$("rec").onclick=async()=>{
+  if(!recording){await startRec();}
+  else if(confirm("録画を終わりますか?")){events.push({t:nowT(),type:"rec_end",score:snap()});await saveMeta();rec.stop();}
+};
+$("go").onclick=async()=>{
+  S={games:+$("fmt").value,nA:$("nA").value.trim()||"A",nB:$("nB").value.trim()||"B",cA:$("cA").value,cB:$("cB").value,title:$("title").value.trim(),q:$("q").value};
+  M=newMatch(S.games);hist=[];events=[];phase="wait";
+  applyNames();
+  $("setup").style.display="none";$("cam").style.display="block";
+  if(!(await startCam())){$("cam").style.display="none";$("setup").style.display="block";return;}
+  updateButtons();
+};
+$("saveV").onclick=()=>shareOrDownload(finalBlob,fname(mime.includes("mp4")?"mp4":"webm"));
+$("saveJ").onclick=()=>{
+  const data={app:"scorecam",version:1,settings:S,mime,events,final:snap(),winner:M.winner};
+  shareOrDownload(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}),fname("json"));
+};
+$("again").onclick=async()=>{if(!confirm("この試合の動画は保存しましたか?次の試合を撮ると消えます。"))return;await clearSaved();location.reload();};
+
+/* ---------- 起動時:止まった録画が残っていないか ---------- */
+(async()=>{
+  db=await openDB();
+  if(!db)return;
+  try{
+    const {chunks,meta}=await loadAll();
+    if(chunks.length&&meta){
+      $("recover").style.display="block";
+      $("recBtn").onclick=()=>{S=meta.S;events=meta.events;mime=meta.mime;M=meta.M;hist=meta.hist||[];
+        finalBlob=new Blob(chunks,{type:(mime||"video/mp4").split(";")[0]});applyNames();$("setup").style.display="none";showDone();};
+      $("recDel").onclick=async()=>{if(confirm("残っている録画を消しますか?")){await clearSaved();$("recover").style.display="none";}};
+    }
+  }catch(e){}
+})();
+
+/* テスト用 */
+window.__t={newMatch,addPoint,isFinal};
+</script>
+</body>
+</html>
