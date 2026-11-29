@@ -28,6 +28,11 @@ input,select{width:100%;font-size:18px;padding:12px;border-radius:10px;border:1p
 #bar button{flex:1;padding:14px 4px;font-size:17px;font-weight:700;color:#fff}
 #bA{background:var(--ca)}#bB{background:var(--cb)}
 #bStart{background:#2e9e4f}#bUndo{background:#555;flex:.6!important}
+#bar button{transition:flex .15s,font-size .15s}
+#bar.wait #bStart{flex:2.4;font-size:22px;padding:18px 4px}
+#bar.wait #bA,#bar.wait #bB{flex:.6;background:#5a5a5a;color:#ccc;font-size:12px;padding:10px 2px}
+#bar.play #bStart{flex:.5;background:#5a5a5a;color:#ccc;font-size:12px;padding:10px 2px}
+#bar.play #bA,#bar.play #bB{flex:1.7;font-size:21px;padding:18px 4px}
 #top{position:absolute;top:calc(6px + env(safe-area-inset-top));right:8px;display:flex;gap:8px;align-items:center}
 #top button{padding:10px 14px;font-weight:700}
 #rec{background:#d22;color:#fff}#rec.on{background:#fff;color:#d22}
@@ -58,14 +63,14 @@ input,select{width:100%;font-size:18px;padding:12px;border-radius:10px;border:1p
   <select id="q"><option value="720">標準(1時間で約1.1GB)</option><option value="1080">高画質(1時間で約2.2GB)</option></select>
   <button class="big" id="go">カメラを起動</button>
   <div id="recover">前回、保存前に止まった録画が残っています。<br><button id="recBtn">その録画を取り出す</button> <button id="recDel" style="background:#555;color:#fff">消す</button></div>
-  <p class="note">・<b>全画面で使うには</b>:Safariの下の共有ボタン(□に↑)→「ホーム画面に追加」。次からはホーム画面の「点数カメラ」から開くと、アドレス欄が消えて全画面になります。<br>・スマホは横向きにして、三脚などで固定してください。<br>・録画中は画面が消えないようにしてあります。電話に出ると録画が止まることがあります(それまでの分は残ります)。<br>・ボタンの使い方:サーブを打つ前に「▶開始」、ポイントが決まったら取った方のボタン。押し間違えたら「戻す」。</p>
+  <p class="note">・<b>全画面で使うには</b>:Safariの下の共有ボタン(□に↑)→「ホーム画面に追加」。次からはホーム画面の「点数カメラ」から開くと、アドレス欄が消えて全画面になります。<br>・スマホは横向きにして、三脚などで固定してください。<br>・録画中は画面が消えないようにしてあります。電話に出ると録画が止まることがあります(それまでの分は残ります)。<br>・ボタンの使い方:「● 録画」を押してから、サーブの前に「▶開始」で録画が回ります。ポイントが決まったら取った方のボタンを押すと、録画が一時停止します(ポイント間は録画されません)。押し間違えたら「戻す」。</p>
 </div>
 
 <div id="cam">
   <canvas id="view"></canvas>
   <div id="rotate">スマホを横向きにしてください</div>
   <div id="top"><span id="state">待機中</span><button id="rec">● 録画</button></div>
-  <div id="bar">
+  <div id="bar" class="wait">
     <button id="bStart">▶ 開始</button>
     <button id="bA">A 取った</button>
     <button id="bB">B 取った</button>
@@ -134,8 +139,9 @@ function applyNames(){
 }
 function setState(t){$("state").textContent=t;}
 function updateButtons(){
-  $("bStart").style.opacity=phase==="play"?".45":"1";
-  setState((recording?"● 録画中  ":"")+(M.done?"試合終了":phase==="play"?"プレー中":"ポイント間"));
+  $("bar").className=phase==="play"?"play":"wait";
+  const st=!recording?"録画前":(rec&&rec.state==="recording")?"● 録画中":"Ⅱ 一時停止";
+  setState(st+"  "+(M.done?"試合終了":phase==="play"?"プレー中":"ポイント間"));
 }
 
 /* ---------- 点数板を描く ---------- */
@@ -222,15 +228,29 @@ async function startRec(){
   rec.ondataavailable=async ev=>{if(ev.data&&ev.data.size&&db){try{await idb("chunks","readwrite",s=>s.add(ev.data));}catch(e){memChunks.push(ev.data);}}else if(ev.data&&ev.data.size)memChunks.push(ev.data);};
   rec.onstop=finishRec;
   memChunks=[];
-  rec.start(2000);
-  recStart=performance.now();recording=true;
+  acc=0;segStart=0;recording=true;           // 実際に回すのは「開始」を押したとき
   events.push({t:0,type:"rec_start",score:snap()});
   await saveMeta();
   keepAwake();
   $("rec").textContent="■ 終了";$("rec").classList.add("on");updateButtons();
 }
 let memChunks=[];
-function nowT(){return recording?Math.round((performance.now()-recStart))/1000:null;}
+let acc=0,segStart=0;
+function isLive(){return rec&&rec.state==="recording";}
+// 動画の中の時間(一時停止していた分は入らない)
+function nowT(){if(!recording)return null;return Math.round(acc+(isLive()?performance.now()-segStart:0))/1000;}
+function live(on){
+  if(!rec)return;
+  try{
+    if(on){
+      if(rec.state==="inactive")rec.start(2000);else if(rec.state==="paused")rec.resume();
+      segStart=performance.now();
+    }else if(rec.state==="recording"){
+      rec.pause();acc+=performance.now()-segStart;
+      try{rec.requestData();}catch(e){}       // 止めた所までを保存
+    }
+  }catch(e){}
+}
 function snap(){return {gA:M.gA,gB:M.gB,pA:M.pA,pB:M.pB};}
 
 async function finishRec(){
@@ -264,23 +284,28 @@ async function shareOrDownload(blob,name){
 /* ---------- ボタン ---------- */
 function mark(type,side){
   if(!M)return;
+  if(M.done)return;
   hist.push({M:JSON.parse(JSON.stringify(M)),phase,n:events.length});
-  if(type==="start"){if(M.done)return;phase="play";events.push({t:nowT(),type:"start",score:snap()});}
+  if(type==="start"){phase="play";live(true);events.push({t:nowT(),type:"start",score:snap()});}
   else{
-    if(M.done){hist.pop();return;}
+    events.push({t:nowT(),type:"point",side,score:null});
+    live(false);
     addPoint(M,side);phase="wait";
-    events.push({t:nowT(),type:"point",side,score:snap(),done:M.done});
+    const e=events[events.length-1];e.score=snap();e.done=M.done;
     if(navigator.vibrate)navigator.vibrate(40);
   }
   updateButtons();saveMeta();
 }
-$("bStart").onclick=()=>{if(phase!=="play")mark("start");};
+$("bStart").onclick=async()=>{if(phase==="play"||M.done)return;if(!recording)await startRec();mark("start");};
 $("bA").onclick=()=>mark("point","A");
 $("bB").onclick=()=>mark("point","B");
-$("bUndo").onclick=()=>{const h=hist.pop();if(!h)return;M=h.M;phase=h.phase;events.length=h.n;updateButtons();saveMeta();};
+$("bUndo").onclick=()=>{const h=hist.pop();if(!h)return;M=h.M;phase=h.phase;events.length=h.n;if(recording)live(phase==="play");updateButtons();saveMeta();};
 $("rec").onclick=async()=>{
   if(!recording){await startRec();}
-  else if(confirm("録画を終わりますか?")){events.push({t:nowT(),type:"rec_end",score:snap()});await saveMeta();rec.stop();}
+  else if(confirm("録画を終わりますか?")){
+    events.push({t:nowT(),type:"rec_end",score:snap()});await saveMeta();
+    if(rec.state==="inactive"){alert("まだ「開始」が押されていないので、動画はありません。");recording=false;$("rec").textContent="● 録画";$("rec").classList.remove("on");updateButtons();return;}
+    rec.stop();}
 };
 $("go").onclick=async()=>{
   const v=id=>$(id).value.trim();
