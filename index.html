@@ -42,7 +42,9 @@ input,select{width:100%;font-size:18px;padding:12px;border-radius:10px;border:1p
 #top button{padding:10px 14px;font-weight:700}
 #rec{background:#d22;color:#fff}#rec.on{background:#fff;color:#d22}
 #swap{background:#444;color:#fff;font-size:13px}
+#zoom{display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.55);border-radius:12px;padding:2px}#zoom button{background:#444;color:#fff;padding:8px 12px;font-size:18px}#zoom b{min-width:42px;text-align:center;font-size:14px}
 #state{font-size:14px;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:8px}
+#done{display:none}
 #done button{width:100%;padding:16px;font-size:18px;font-weight:700;margin-top:12px;color:#fff}
 .dl{display:block;margin-top:10px;color:#8cf}
 .stat{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.stat td,.stat th{padding:6px 4px;border-bottom:1px solid #333;text-align:right}.stat td:first-child,.stat th:first-child{text-align:left}
@@ -52,7 +54,8 @@ input,select{width:100%;font-size:18px;padding:12px;border-radius:10px;border:1p
 .hi span{flex:1}
 .hi button{width:auto!important;margin:0!important;padding:8px 12px!important;font-size:14px!important;background:#2a7de1}
 #pv{width:100%;margin-top:10px;background:#111;border-radius:10px;display:none}
-@media (orientation:portrait){#top{top:auto;bottom:calc(150px + env(safe-area-inset-bottom))}}
+#top button,#state{white-space:nowrap}
+@media (orientation:portrait){#top{top:auto;bottom:calc(150px + env(safe-area-inset-bottom));left:8px;flex-wrap:wrap;justify-content:flex-end;gap:6px}}
 </style>
 </head>
 <body>
@@ -79,12 +82,12 @@ input,select{width:100%;font-size:18px;padding:12px;border-radius:10px;border:1p
   <select id="q"><option value="720">標準(1時間で約1.1GB)</option><option value="1080">高画質(1時間で約2.2GB)</option></select>
   <button class="big" id="go">カメラを起動</button>
   <div id="recover">保存していない録画が残っています。<div id="recInfo" style="margin:8px 0;line-height:1.7"></div><button id="recBtn">その録画を取り出す</button> <button id="recDel" style="background:#555;color:#fff">消す</button></div>
-  <p class="note">・<b>全画面で使うには</b>:Safariの下の共有ボタン(□に↑)→「ホーム画面に追加」。次からはホーム画面の「点数カメラ」から開くと、アドレス欄が消えて全画面になります。<br>・横向きでも縦向きでも撮れます。最初に「▶開始」を押したときの向きで、その試合の動画の向きが決まります。三脚などで固定してください。<br>・録画中は画面が消えないようにしてあります。電話に出ると録画が止まることがあります(それまでの分は残ります)。<br>・ボタンの使い方:「● 録画」→ サーブの前に「▶開始」で録画が回ります。サーブが入ったら「1st入った」か「2nd入った」。ダブルフォルトは「Wフォルト」(相手の点になります)。良いプレーは「ナイス」、悪いプレーは「ミス」。ポイントが決まったら取った方のボタンで録画が一時停止します。押し間違えたら「戻す」。<br>・サーブの順番がずれたら、ポイント間に右上の「サーバー⇄」で入れ替えられます。</p>
+  <p class="note">・<b>全画面で使うには</b>:Safariの下の共有ボタン(□に↑)→「ホーム画面に追加」。次からはホーム画面の「点数カメラ」から開くと、アドレス欄が消えて全画面になります。<br>・横向きでも縦向きでも撮れます。最初に「▶開始」を押したときの向きで、その試合の動画の向きが決まります。三脚などで固定してください。<br>・録画中は画面が消えないようにしてあります。電話に出ると録画が止まることがあります(それまでの分は残ります)。<br>・ボタンの使い方:「● 録画」→ サーブの前に「▶開始」で録画が回ります。サーブが入ったら「1st入った」か「2nd入った」。ダブルフォルトは「Wフォルト」(相手の点になります)。良いプレーは「ナイス」、悪いプレーは「ミス」。ポイントが決まったら取った方のボタンで録画が一時停止します。押し間違えたら「戻す」。<br>・右上の「−」「＋」でズームできます(録画中も使えます)。ピントは自動で合います。<br>・サーブの順番がずれたら、ポイント間に右上の「サーバー⇄」で入れ替えられます。</p>
 </div>
 
 <div id="cam">
   <canvas id="view"></canvas>
-  <div id="top"><span id="state">待機中</span><button id="swap">サーバー⇄</button><button id="rec">● 録画</button></div>
+  <div id="top"><span id="state">待機中</span><span id="zoom"><button id="zOut">−</button><b id="zVal">1.0x</b><button id="zIn">＋</button></span><button id="swap">サーバー⇄</button><button id="rec">● 録画</button></div>
   <div id="bar2" class="bar">
     <button id="s1">1st入った</button><button id="s2">2nd入った</button><button id="sdf">Wフォルト</button>
     <button id="bNice">👍 ナイス</button><button id="bBad">👎 ミス</button>
@@ -102,11 +105,11 @@ input,select{width:100%;font-size:18px;padding:12px;border-radius:10px;border:1p
   <p id="sum" style="font-size:16px;line-height:1.7"></p>
   <div id="stats"></div>
   <button id="saveV" style="background:#2a7de1">動画を保存する(試合まるごと)</button>
-  <div id="hl"></div>
-  <video id="pv" playsinline controls></video>
-  <button id="saveJ" style="background:#555">記録(点数と時間)を保存する</button>
+  <button id="saveJ" style="background:#555">記録(点数・サーブ・時間)を保存する</button>
   <div id="links"></div>
   <p id="prog" style="color:#ffd54a"></p>
+  <video id="pv" playsinline controls></video>
+  <div id="hl"></div>
   <button id="again" style="background:#2e9e4f">次の試合を撮る</button>
   <p class="note">「保存する」→ 出てきた画面で「ビデオを保存」を選ぶと写真アプリに入ります。<br>ナイス・ミスの場面の動画は、その場面を再生しながら作るので、場面の長さと同じくらい時間がかかります。作っている間は画面を閉じないでください。</p>
 </div>
@@ -235,13 +238,32 @@ function loop(){
   if(video.readyState>=2){
     const vw=video.videoWidth,vh=video.videoHeight,W=cv.width,H=cv.height;
     if(!(rec&&rec.state!=="inactive")&&(vh>vw)!==portrait)sizeCanvas();   // 録画が始まるまでは向きに合わせる
-    const k=Math.max(cv.width/vw,cv.height/vh),dw=vw*k,dh=vh*k;
+    const k=Math.max(cv.width/vw,cv.height/vh)*digiZ,dw=vw*k,dh=vh*k;   // デジタルズームは中央を拡大
     cx.fillStyle="#000";cx.fillRect(0,0,cv.width,cv.height);
     cx.drawImage(video,(cv.width-dw)/2,(cv.height-dh)/2,dw,dh);
     drawBoard();
   }
   raf=requestAnimationFrame(loop);
 }
+
+/* ---------- ズーム(カメラが対応していれば光学的に、ダメなら画像を拡大) ---------- */
+const ZS=[1,1.25,1.5,2,2.5,3,4];let zi=0,digiZ=1,hwZoom=null;
+function vTrack(){return stream&&stream.getVideoTracks()[0];}
+function initZoom(){
+  hwZoom=null;const t=vTrack();
+  try{const c=t.getCapabilities?t.getCapabilities():{};if(c.zoom&&c.zoom.max>1)hwZoom=c.zoom;
+    if(c.focusMode&&c.focusMode.includes("continuous"))t.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(()=>{});}catch(e){}
+  setZoom(0);
+}
+async function setZoom(i){
+  zi=Math.max(0,Math.min(ZS.length-1,i));const z=ZS[zi];
+  if(hwZoom){
+    const hz=Math.max(hwZoom.min,Math.min(hwZoom.max,z*Math.max(1,hwZoom.min)));
+    try{await vTrack().applyConstraints({advanced:[{zoom:hz}]});digiZ=1;}catch(e){digiZ=z;}
+  }else digiZ=z;
+  $("zVal").textContent=(z%1?String(z):z.toFixed(1))+"x";
+}
+$("zIn").onclick=()=>setZoom(zi+1);$("zOut").onclick=()=>setZoom(zi-1);
 
 /* ---------- カメラ ---------- */
 // 縦横はスマホの持ち方に合わせる(最初の「開始」で固定)。縦横比はスマホの画面に合わせる(16:9〜21:9)
@@ -263,7 +285,7 @@ async function startCam(){
   }
   video.srcObject=stream;await video.play().catch(()=>{});
   await new Promise(r=>{if(video.videoWidth)r();else video.onloadedmetadata=r;});
-  sizeCanvas();
+  sizeCanvas();initZoom();
   cancelAnimationFrame(raf);loop();
   return true;
 }
@@ -379,7 +401,7 @@ let stopAt=null;
 $("pv").addEventListener("timeupdate",()=>{if(stopAt!=null&&$("pv").currentTime>=stopAt){$("pv").pause();stopAt=null;}});
 $("hl").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.play){e.preventDefault();const [s,t]=b.dataset.play.split(",").map(Number);const v=$("pv");v.style.display="block";v.currentTime=s;stopAt=t;v.play().catch(()=>{});v.scrollIntoView({behavior:"smooth",block:"center"});}
+  if(b.dataset.play){e.preventDefault();const [s,t]=b.dataset.play.split(",").map(Number);const v=$("pv");v.style.display="block";v.currentTime=s;stopAt=t;v.play().catch(()=>{});v.scrollIntoView({behavior:"smooth",block:"start"});}
   if(b.dataset.make){const k=b.dataset.make;const segs=[...document.querySelectorAll(`#hl input[data-k="${k}"]:checked`)].map(i=>[+i.dataset.s,+i.dataset.e]);
     if(!segs.length){alert("動画にする場面にチェックを入れてください");return;}makeClip(segs,k);}
 });
