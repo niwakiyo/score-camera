@@ -119,6 +119,28 @@ body,button,input,select{font-family:"Shippori Mincho B1","Hiragino Mincho ProN"
 .segs button:not(.on){background:rgba(0,0,0,.25)}
 #setup,#home,#done{text-shadow:0 1px 6px rgba(0,0,0,.9)}
 .segs button.on,.big{text-shadow:none}
+/* ===== 撮影画面(黒と金) ===== */
+#bar{background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.75) 40%)!important}
+#bar button,#bar2 button,#top button,#state{font-family:"Shippori Mincho B1","Hiragino Mincho ProN",serif;letter-spacing:.04em}
+#bar button{border-radius:12px;border:1px solid rgba(243,217,138,.55);background:linear-gradient(180deg,#1b1b1f,#0a0a0c)!important;color:#f3d98a!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.5)}
+#bar #bStart{background:linear-gradient(135deg,#b8862b,#f6e3a1 50%,#b8862b)!important;color:#17120a!important;border-color:#f6e3a1}
+#bar.play #bStart{background:linear-gradient(180deg,#1b1b1f,#0a0a0c)!important;color:#8d7a4a!important;border-color:rgba(243,217,138,.25)}
+#bar #bA,#bar #bB{color:#fff!important;position:relative}
+#bar #bA{box-shadow:inset 0 -5px 0 var(--ca),inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.5)}
+#bar #bB{box-shadow:inset 0 -5px 0 var(--cb),inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.5)}
+#bar.play #bA{background:linear-gradient(180deg,color-mix(in srgb,var(--ca) 35%,#111),#0a0a0c)!important;border-color:#f3d98a}
+#bar.play #bB{background:linear-gradient(180deg,color-mix(in srgb,var(--cb) 35%,#111),#0a0a0c)!important;border-color:#f3d98a}
+#bar.wait #bA,#bar.wait #bB{color:#8d8d8d!important;border-color:rgba(255,255,255,.15)}
+#bar #bUndo{color:#cfcfcf!important;border-color:rgba(255,255,255,.25)}
+#bar2 button{border-radius:22px;background:rgba(8,8,10,.72)!important;border:1px solid rgba(243,217,138,.45)!important;color:#f3d98a!important;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#bar2 button.sel{background:linear-gradient(135deg,#b8862b,#f6e3a1 50%,#b8862b)!important;color:#17120a!important;border-color:#f6e3a1!important}
+#bar2 #bNice.sel{background:linear-gradient(135deg,#1e7d44,#7be0a0)!important;color:#06200f!important}
+#bar2 #bBad.sel{background:linear-gradient(135deg,#8c1f1f,#f08a8a)!important;color:#2a0606!important}
+#state{background:rgba(8,8,10,.72)!important;border:1px solid rgba(243,217,138,.4);color:#f3d98a;border-radius:18px!important;padding:7px 12px!important}
+#top button,#zoom{background:rgba(8,8,10,.72)!important;border:1px solid rgba(243,217,138,.4)!important;color:#f3d98a!important}
+#zoom button{border:0!important;background:transparent!important}#zoom b{color:#f3d98a}
+#rec{background:linear-gradient(135deg,#9e1a1a,#e04848)!important;color:#fff!important;border-color:#f3a0a0!important}
+#rec.on{background:#fff!important;color:#c01818!important}
 </style>
 </head>
 <body data-view="home">
@@ -340,9 +362,10 @@ function drawBoard(){
   if(statN!==events.length){statCache=serveStats(events,S);statN=events.length;}
   const sv=M.done?null:server(M,S,ord);
   cx.save();cx.textBaseline="middle";
-  cx.globalAlpha=.82;cx.fillStyle="#0b1220";roundRect(x,y,w,h,10*u);cx.fill();cx.globalAlpha=1;
+  cx.globalAlpha=.86;const bgG=cx.createLinearGradient(0,y,0,y+h);bgG.addColorStop(0,"#1a1a1d");bgG.addColorStop(1,"#030304");cx.fillStyle=bgG;roundRect(x,y,w,h,10*u);cx.fill();cx.globalAlpha=1;
+  const gG=cx.createLinearGradient(x,0,x+w,0);gG.addColorStop(0,"#b8862b");gG.addColorStop(.5,"#f6e3a1");gG.addColorStop(1,"#b8862b");cx.strokeStyle=gG;cx.lineWidth=2*u;roundRect(x,y,w,h,10*u);cx.stroke();
   let yy=y;
-  if(S.title){cx.fillStyle="#e3e8f2";cx.font=`bold ${19*u}px sans-serif`;cx.fillText(fit(S.title,w-24*u),x+12*u,yy+18*u);yy+=34*u;}
+  if(S.title){cx.fillStyle="#f3d98a";cx.font=`bold ${19*u}px sans-serif`;cx.fillText(fit(S.title,w-24*u),x+12*u,yy+18*u);yy+=34*u;}
   [["A",S.nA,S.cA,M.gA,S.tA],["B",S.nB,S.cB,M.gB,S.tB]].forEach((r,ri)=>{
     const ry=yy+ri*rowH,p=r[0];
     cx.fillStyle=r[2];cx.fillRect(x,ry+6*u,8*u,rowH-12*u);
