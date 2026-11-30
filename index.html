@@ -24,6 +24,21 @@ button{font:inherit;border:0;border-radius:14px;cursor:pointer;touch-action:mani
 #goSoft{background:linear-gradient(135deg,#1f6f3f,#2e9e4f)}#goTen{background:linear-gradient(135deg,#1f4fa8,#2a7de1)}
 #back{background:#333;color:#fff;padding:10px 14px;font-size:15px;margin-bottom:8px}
 #setup{display:none}
+#bg{position:fixed;inset:0;z-index:-1;background:#000 center/cover no-repeat}
+body[data-view=home] #bg{background-image:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.15) 35%,rgba(0,0,0,.8)),url(bg-home.jpg)}
+body[data-view=setup] #bg,body[data-view=done] #bg{background-image:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.72)),url(bg-setup.jpg)}
+body{background:transparent!important}
+#home h1,#setup h1,#done h1{color:#f3d98a;letter-spacing:.04em;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.pair,#recover,.stat{background:rgba(10,14,24,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pair{border-color:rgba(243,217,138,.35)}.pair legend{color:#f3d98a}
+input,select{background:rgba(0,0,0,.55);border-color:rgba(255,255,255,.25)}
+label{color:#e6e6e6;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px;margin:8px 0;padding:10px 12px;border-radius:10px;background:rgba(10,14,24,.62)}.chk input{width:22px;height:22px;flex:none}
+.big{background:linear-gradient(135deg,#b8892d,#f3d98a,#b8892d)!important;color:#1a1408!important;letter-spacing:.06em}
+.sport{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(243,217,138,.45)!important;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#goSoft{background:linear-gradient(135deg,rgba(20,90,50,.78),rgba(10,40,25,.78))!important}#goTen{background:linear-gradient(135deg,rgba(25,70,160,.78),rgba(10,25,60,.78))!important}
+.note{color:#cfcfcf;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+#homeB{background:#333;color:#fff}
 #setup,#done{max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
 h1{font-size:22px;margin:4px 0 14px}
 label{display:block;font-size:15px;margin:14px 0 6px;color:#ccc}
@@ -70,7 +85,8 @@ input,select{width:100%;font-size:18px;padding:12px;border-radius:10px;border:1p
 @media (orientation:portrait){#top{top:auto;bottom:calc(150px + env(safe-area-inset-bottom));left:8px;flex-wrap:wrap;justify-content:flex-end;gap:6px}}
 </style>
 </head>
-<body>
+<body data-view="home">
+<div id="bg"></div>
 
 <div id="home">
   <div class="logo"><img src="icon-192.png" alt=""><div><h1>点数カメラ</h1></div></div>
@@ -82,7 +98,7 @@ input,select{width:100%;font-size:18px;padding:12px;border-radius:10px;border:1p
 </div>
 
 <div id="setup">
-  <button id="back">← もどる</button>
+  <button id="back">← ホームへ</button>
   <h1 id="stitle">ソフトテニス</h1>
   <label>試合の形式</label>
   <select id="fmt"></select>
@@ -99,6 +115,9 @@ input,select{width:100%;font-size:18px;padding:12px;border-radius:10px;border:1p
   </fieldset>
   <label>第1ゲームでサーブするペア</label>
   <select id="first"><option value="A">ペアA</option><option value="B">ペアB</option></select>
+  <label>記録する内容</label>
+  <label class="chk"><input type="checkbox" id="useServe" checked> サーブ(1st・2nd・Wフォルト)を記録して確率を出す</label>
+  <label class="chk"><input type="checkbox" id="useMark" checked> ナイス・ミスのボタンを使う</label>
   <label>大会名など(なくてもOK)</label>
   <input id="title" placeholder="例:札幌市中学新人戦 2回戦" maxlength="30">
   <label>画質</label>
@@ -109,7 +128,7 @@ input,select{width:100%;font-size:18px;padding:12px;border-radius:10px;border:1p
 
 <div id="cam">
   <canvas id="view"></canvas>
-  <div id="top"><span id="state">待機中</span><span id="zoom"><button id="zOut">−</button><b id="zVal">1.0x</b><button id="zIn">＋</button></span><button id="swap">サーバー⇄</button><button id="rec">● 録画</button></div>
+  <div id="top"><button id="homeB">🏠</button><span id="state">待機中</span><span id="zoom"><button id="zOut">−</button><b id="zVal">1.0x</b><button id="zIn">＋</button></span><button id="swap">サーバー⇄</button><button id="rec">● 録画</button></div>
   <div id="bar2" class="bar">
     <button id="s1">1st入った</button><button id="s2">2nd入った</button><button id="sdf">Wフォルト</button>
     <button id="bNice">👍 ナイス</button><button id="bBad">👎 ミス</button>
@@ -259,7 +278,9 @@ function applyNames(){
 }
 function updateButtons(){
   $("bar").className="bar "+(phase==="play"?"play":"wait");
-  $("bar2").className="bar"+(phase==="play"?" on":"");
+  const uS=S.useServe!==false,uM=S.useMark!==false;
+  ["s1","s2","sdf"].forEach(i=>$(i).style.display=uS?"":"none");["bNice","bBad"].forEach(i=>$(i).style.display=uM?"":"none");
+  $("bar2").className="bar"+(phase==="play"&&(uS||uM)?" on":"");
   const sv=cur.srv&&cur.srv.s;
   $("s1").classList.toggle("sel",sv==="1");$("s2").classList.toggle("sel",sv==="2");
   $("bNice").classList.toggle("sel",cur.nice);$("bBad").classList.toggle("sel",cur.bad);
@@ -275,7 +296,7 @@ function fit(t,maxW){if(cx.measureText(t).width<=maxW)return t;while(t.length>1&
 let statCache=null,statN=-1;
 function drawBoard(){
   const W=cv.width,u=portrait?W/592:W/1280;   // 横は幅1280、縦は幅592を基準に大きさを合わせる
-  const x=18*u,y=18*u,rowH=62*u,nameW=300*u,cellW=58*u,ptW=110*u,setW=40*u;
+  const x=18*u+(portrait?0:cv.width*0.02),y=cv.height*(portrait?0.12:0.10),rowH=62*u,nameW=300*u,cellW=58*u,ptW=110*u,setW=40*u;
   const ten=M.sport==="tennis",ns=ten?M.sets.length:0;
   const w=nameW+ns*setW+cellW+ptW,h=rowH*2+(S.title?34*u:0);
   if(statN!==events.length){statCache=serveStats(events,S);statN=events.length;}
@@ -290,7 +311,7 @@ function drawBoard(){
     cx.fillStyle="#fff";cx.font=`bold ${23*u}px sans-serif`;
     cx.fillText(fit(r[1],nameW-28*u),x+20*u,ry+rowH*0.34);
     // 2行目:学校名 と 選手ごとのファースト確率(●=今のサーバー)
-    const parts=players(S,p).map((nm,i)=>{const o=statCache[p+i];return (sv&&sv.p===p&&sv.i===i?"●":"")+nm+" 1st "+pct(o.f1,o.n);});
+    const parts=players(S,p).map((nm,i)=>{const o=statCache[p+i];return (sv&&sv.p===p&&sv.i===i?"●":"")+nm+(S.useServe!==false?" 1st "+pct(o.f1,o.n):"");});
     const line=(r[4]?r[4]+"  ":"")+parts.join("  ");
     cx.fillStyle="#b8c2d6";cx.font=`${14*u}px sans-serif`;
     cx.fillText(fit(line,nameW-26*u),x+20*u,ry+rowH*0.74);
@@ -456,7 +477,7 @@ let pvURL=null;
 function showDone(){
   $("cam").style.display="none";$("done").style.display="block";
   $("sum").innerHTML=info(events,M,S,finalBlob.size);
-  $("stats").innerHTML=statsTable(events,S);
+  $("stats").innerHTML=S.useServe!==false?statsTable(events,S):"";
   if(pvURL)URL.revokeObjectURL(pvURL);
   pvURL=URL.createObjectURL(finalBlob);$("pv").src=pvURL;
   const sc=scenes();
@@ -469,7 +490,8 @@ function showDone(){
       h+=`<label class="hi"><input type="checkbox" data-k="${k}" data-s="${x.s}" data-e="${x.e}" checked><span>${x.no}本目(${(x.side==="A"?esc(S.nA):esc(S.nB))}の点)<br><small style="color:#aaa">取った後 ${sco}・${Math.round(x.e-x.s)}秒</small></span><button type="button" data-play="${x.s},${x.e}">▶ 見る</button></label>`;});
     h+=`<button type="button" data-make="${k}" style="background:${k==="nice"?"#1d7a3a":"#8a2020"}">チェックした${k==="nice"?"ナイスプレー":"ミス"}を1本の動画にして保存</button>`;
   });
-  $("hl").innerHTML=h;
+  $("hl").innerHTML=S.useMark!==false?h:"";
+  setView("done");
 }
 let stopAt=null;
 $("pv").addEventListener("timeupdate",()=>{if(stopAt!=null&&$("pv").currentTime>=stopAt){$("pv").pause();stopAt=null;}});
@@ -565,14 +587,14 @@ $("rec").onclick=async()=>{
 };
 $("go").onclick=async()=>{
   const v=id=>$(id).value.trim();
-  S={sport,fmt:$("fmt").value,games:+$("fmt").value||0,noad:$("noad").value==="1",a1:v("A1"),a2:v("A2"),tA:v("tA"),b1:v("B1"),b2:v("B2"),tB:v("tB"),cA:$("cA").value,cB:$("cB").value,title:v("title"),q:$("q").value,first:$("first").value,oA:+$("oA").value,oB:+$("oB").value};
+  S={useServe:$("useServe").checked,useMark:$("useMark").checked,sport,fmt:$("fmt").value,games:+$("fmt").value||0,noad:$("noad").value==="1",a1:v("A1"),a2:v("A2"),tA:v("tA"),b1:v("B1"),b2:v("B2"),tB:v("tB"),cA:$("cA").value,cB:$("cB").value,title:v("title"),q:$("q").value,first:$("first").value,oA:+$("oA").value,oB:+$("oB").value};
   S.nA=[S.a1,S.a2].filter(Boolean).join("・")||"A";S.nB=[S.b1,S.b2].filter(Boolean).join("・")||"B";
   try{localStorage.setItem("scorecam_set",JSON.stringify(S));}catch(e){}
-  $("home").style.display="none";
+  $("home").style.display="none";setView("cam");
   M=newMatch(S);hist=[];events=[];phase="wait";ord={A:S.oA,B:S.oB};cur={srv:null,nice:false,bad:false};
   applyNames();
   $("setup").style.display="none";$("cam").style.display="block";
-  if(!(await startCam())){$("cam").style.display="none";$("setup").style.display="block";return;}
+  if(!(await startCam())){$("cam").style.display="none";$("setup").style.display="block";setView("setup");return;}
   updateButtons();
 };
 $("saveV").onclick=()=>shareOrDownload(finalBlob,fname(mime.includes("mp4")?"mp4":"webm"));
@@ -584,7 +606,8 @@ $("again").onclick=async()=>{if(!confirm("この試合の動画は保存しま�
 
 /* ---------- 前回の入力を戻す ---------- */
 let sport="soft";
-function openSetup(sp){
+function setView(v){document.body.dataset.view=v;}
+function openSetup(sp){setView("setup");
   sport=sp;$("stitle").textContent=sp==="tennis"?"テニス(硬式)":"ソフトテニス";
   $("fmt").innerHTML=FMT[sp].map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
   $("tenOpt").style.display=sp==="tennis"?"":"none";
@@ -593,8 +616,13 @@ function openSetup(sp){
   try{localStorage.setItem("scorecam_sport",sp);}catch(e){}
 }
 $("goSoft").onclick=()=>openSetup("soft");$("goTen").onclick=()=>openSetup("tennis");
-$("back").onclick=()=>{$("setup").style.display="none";$("home").style.display="block";};
-try{const o=JSON.parse(localStorage.getItem("scorecam_set")||"null");if(o){if(o.noad)$("noad").value="1";[["A1","a1"],["A2","a2"],["tA","tA"],["B1","b1"],["B2","b2"],["tB","tB"],["title","title"]].forEach(([i,k])=>{if(o[k])$(i).value=o[k];});["cA","cB","q","first"].forEach(k=>{if(o[k]!=null)$(k).value=o[k];});if(o.oA!=null)$("oA").value=o.oA;if(o.oB!=null)$("oB").value=o.oB;}}catch(e){}
+function goHome(){["setup","cam","done"].forEach(i=>$(i).style.display="none");$("home").style.display="block";setView("home");scrollTo(0,0);}
+$("back").onclick=goHome;
+$("homeB").onclick=()=>{
+  if(recording){alert("録画中です。右の「■ 終了」で録画を終えてから、ホームに戻ってください。");return;}
+  if(!confirm("ホームに戻りますか?(この試合の点数はリセットされます)"))return;
+  try{stream&&stream.getTracks().forEach(t=>t.stop());}catch(e){}cancelAnimationFrame(raf);goHome();};
+try{const o=JSON.parse(localStorage.getItem("scorecam_set")||"null");if(o){if(o.noad)$("noad").value="1";if(o.useServe===false)$("useServe").checked=false;if(o.useMark===false)$("useMark").checked=false;[["A1","a1"],["A2","a2"],["tA","tA"],["B1","b1"],["B2","b2"],["tB","tB"],["title","title"]].forEach(([i,k])=>{if(o[k])$(i).value=o[k];});["cA","cB","q","first"].forEach(k=>{if(o[k]!=null)$(k).value=o[k];});if(o.oA!=null)$("oA").value=o.oA;if(o.oB!=null)$("oB").value=o.oB;}}catch(e){}
 
 /* ---------- 起動時:止まった録画が残っていないか ---------- */
 (async()=>{
