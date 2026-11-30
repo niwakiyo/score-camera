@@ -26,6 +26,7 @@ input,select{width:100%;font-size:18px;padding:12px;border-radius:10px;border:1p
 #view{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 #bar{position:absolute;left:0;right:0;bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;background:rgba(0,0,0,.45)}
 #bar button{flex:1;padding:14px 4px;font-size:17px;font-weight:700;color:#fff}
+#bar button{min-width:0;overflow:hidden;line-height:1.25}
 #bA{background:var(--ca)}#bB{background:var(--cb)}
 #bStart{background:#2e9e4f}#bUndo{background:#555;flex:.6!important}
 #bar button{transition:flex .15s,font-size .15s}
@@ -40,7 +41,7 @@ input,select{width:100%;font-size:18px;padding:12px;border-radius:10px;border:1p
 #done{display:none;max-width:520px;margin:0 auto;padding:24px 16px}
 #done button{width:100%;padding:16px;font-size:18px;font-weight:700;margin-top:12px;color:#fff}
 .dl{display:block;margin-top:10px;color:#8cf}
-#rotate{display:none;position:absolute;top:40%;left:0;right:0;text-align:center;font-size:18px;background:rgba(0,0,0,.7);padding:12px;pointer-events:none}
+@media (orientation:portrait){#top{top:auto;bottom:calc(96px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -62,13 +63,12 @@ input,select{width:100%;font-size:18px;padding:12px;border-radius:10px;border:1p
   <label>画質</label>
   <select id="q"><option value="720">標準(1時間で約1.1GB)</option><option value="1080">高画質(1時間で約2.2GB)</option></select>
   <button class="big" id="go">カメラを起動</button>
-  <div id="recover">前回、保存前に止まった録画が残っています。<br><button id="recBtn">その録画を取り出す</button> <button id="recDel" style="background:#555;color:#fff">消す</button></div>
-  <p class="note">・<b>全画面で使うには</b>:Safariの下の共有ボタン(□に↑)→「ホーム画面に追加」。次からはホーム画面の「点数カメラ」から開くと、アドレス欄が消えて全画面になります。<br>・スマホは横向きにして、三脚などで固定してください。<br>・録画中は画面が消えないようにしてあります。電話に出ると録画が止まることがあります(それまでの分は残ります)。<br>・ボタンの使い方:「● 録画」を押してから、サーブの前に「▶開始」で録画が回ります。ポイントが決まったら取った方のボタンを押すと、録画が一時停止します(ポイント間は録画されません)。押し間違えたら「戻す」。</p>
+  <div id="recover">保存していない録画が残っています。<div id="recInfo" style="margin:8px 0;line-height:1.7"></div><button id="recBtn">その録画を取り出す</button> <button id="recDel" style="background:#555;color:#fff">消す</button></div>
+  <p class="note">・<b>全画面で使うには</b>:Safariの下の共有ボタン(□に↑)→「ホーム画面に追加」。次からはホーム画面の「点数カメラ」から開くと、アドレス欄が消えて全画面になります。<br>・横向きでも縦向きでも撮れます。最初に「▶開始」を押したときの向きで、その試合の動画の向きが決まります。三脚などで固定してください。<br>・録画中は画面が消えないようにしてあります。電話に出ると録画が止まることがあります(それまでの分は残ります)。<br>・ボタンの使い方:「● 録画」を押してから、サーブの前に「▶開始」で録画が回ります。ポイントが決まったら取った方のボタンを押すと、録画が一時停止します(ポイント間は録画されません)。押し間違えたら「戻す」。</p>
 </div>
 
 <div id="cam">
   <canvas id="view"></canvas>
-  <div id="rotate">スマホを横向きにしてください</div>
   <div id="top"><span id="state">待機中</span><button id="rec">● 録画</button></div>
   <div id="bar" class="wait">
     <button id="bStart">▶ 開始</button>
@@ -147,7 +147,7 @@ function updateButtons(){
 /* ---------- 点数板を描く ---------- */
 function roundRect(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();}
 function drawBoard(){
-  const W=cv.width,u=W/1280;           // 1280幅を基準に大きさを合わせる
+  const W=cv.width,u=Math.max(W,cv.height)/1280;   // 長い辺1280を基準に大きさを合わせる
   const x=18*u,y=18*u,rowH=(S.tA||S.tB?54:44)*u,nameW=250*u,cellW=58*u,ptW=150*u;
   const w=nameW+cellW+ptW,h=rowH*2+(S.title?30*u:0);
   cx.save();
@@ -167,8 +167,9 @@ function drawBoard(){
     cx.fillStyle="#fff";cx.fillText(ptLabel(r[0]),x+nameW+cellW+ptW/2,ry+rowH/2);
     cx.textAlign="left";
   });
-  if(fin){cx.fillStyle="#ffd54a";cx.font=`bold ${16*u}px sans-serif`;cx.fillText("ファイナルゲーム",x+w+10*u,yy+rowH);}
-  if(M.done){cx.fillStyle="#ffd54a";cx.font=`bold ${18*u}px sans-serif`;cx.fillText((M.winner==="A"?S.nA:S.nB)+" の勝ち",x+w+10*u,yy+rowH);}
+  const lx=portrait?x:x+w+10*u,ly=portrait?y+h+18*u:yy+rowH;   // 縦のときは点数板の下に出す
+  if(fin){cx.fillStyle="#ffd54a";cx.font=`bold ${16*u}px sans-serif`;cx.fillText("ファイナルゲーム",lx,ly);}
+  if(M.done){cx.fillStyle="#ffd54a";cx.font=`bold ${18*u}px sans-serif`;cx.fillText((M.winner==="A"?S.nA:S.nB)+" の勝ち",lx,ly);}
   cx.restore();
 }
 function fit(t,maxW){if(cx.measureText(t).width<=maxW)return t;while(t.length>1&&cx.measureText(t+"…").width>maxW)t=t.slice(0,-1);return t+"…";}
@@ -184,13 +185,22 @@ function loop(){
     const k=Math.max(W/vw,H/vh),dw=vw*k,dh=vh*k;
     cx.fillStyle="#000";cx.fillRect(0,0,W,H);
     cx.drawImage(video,(W-dw)/2,(H-dh)/2,dw,dh);
-    $("rotate").style.display=vh>vw?"block":"none";
+    if(!(rec&&rec.state!=="inactive")&&(vh>vw)!==portrait)sizeCanvas();   // 録画が始まるまでは向きに合わせる
     drawBoard();
   }
   raf=requestAnimationFrame(loop);
 }
 
 /* ---------- カメラ ---------- */
+// 縦横はスマホの持ち方に合わせる(最初の「開始」で固定)。縦横比はスマホの画面に合わせる(16:9〜21:9)
+let portrait=false;
+function sizeCanvas(){
+  const long=S.q==="1080"?1920:1280;
+  portrait=video.videoHeight>video.videoWidth;
+  const sw=Math.max(screen.width,screen.height),sh=Math.min(screen.width,screen.height);
+  const ar=Math.min(21/9,Math.max(16/9,sw/sh)),short=Math.round(long/ar/2)*2;
+  if(portrait){cv.width=short;cv.height=long;}else{cv.width=long;cv.height=short;}
+}
 async function startCam(){
   const h=S.q==="1080"?1080:720,w=h===1080?1920:1280;
   try{
@@ -201,10 +211,7 @@ async function startCam(){
   }
   video.srcObject=stream;await video.play().catch(()=>{});
   await new Promise(r=>{if(video.videoWidth)r();else video.onloadedmetadata=r;});
-  // 録画は必ず横長。縦横比はスマホの画面に合わせる(16:9〜21:9)
-  const sw=Math.max(screen.width,screen.height),sh=Math.min(screen.width,screen.height);
-  const ar=Math.min(21/9,Math.max(16/9,sw/sh));
-  cv.width=w;cv.height=Math.round(w/ar/2)*2;
+  sizeCanvas();
   cancelAnimationFrame(raf);loop();
   return true;
 }
@@ -229,12 +236,13 @@ async function startRec(){
   rec.onstop=finishRec;
   memChunks=[];
   acc=0;segStart=0;recording=true;           // 実際に回すのは「開始」を押したとき
-  events.push({t:0,type:"rec_start",score:snap()});
+  ev({t:0,type:"rec_start",score:snap()});
   await saveMeta();
   keepAwake();
   $("rec").textContent="■ 終了";$("rec").classList.add("on");updateButtons();
 }
 let memChunks=[];
+function ev(o){o.w=Date.now();events.push(o);return o;}
 let acc=0,segStart=0;
 function isLive(){return rec&&rec.state==="recording";}
 // 動画の中の時間(一時停止していた分は入らない)
@@ -265,10 +273,19 @@ async function finishRec(){
   cancelAnimationFrame(raf);
   showDone();
 }
+function hms(sec){sec=Math.max(0,Math.round(sec||0));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60,p=n=>String(n).padStart(2,"0");return h?`${h}時間${p(m)}分${p(x)}秒`:`${m}分${p(x)}秒`;}
+function info(ev_,Mm,Ss,bytes){
+  const pts=ev_.filter(e=>e.type==="point"),st=ev_.find(e=>e.type==="start");
+  const last=ev_.reduce((a,e)=>e.t!=null&&e.t>a?e.t:a,0);
+  const wEnd=(ev_.filter(e=>e.type==="point"||e.type==="rec_end").pop()||{}).w;
+  const d=ev_[0]&&ev_[0].w?new Date(ev_[0].w):null;
+  const ds=d?`${d.getMonth()+1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`:"不明";
+  const wall=st&&st.w&&wEnd?(wEnd-st.w)/1000:null;
+  return `撮影:${ds}${Ss.title?" "+esc(Ss.title):""}<br><b>${esc(Ss.nA)} ${Mm.gA} - ${Mm.gB} ${esc(Ss.nB)}</b>${Mm.done?"(試合終了)":"(途中)"}<br>ポイント数:${pts.length}<br>プレー時間(動画の長さ):${hms(last)}<br>`+(wall!=null?`試合にかかった時間:${hms(wall)}<br>`:"")+`動画の大きさ:約${Math.max(1,Math.round(bytes/1048576))}MB`;
+}
 function showDone(){
   $("cam").style.display="none";$("done").style.display="block";
-  const pts=events.filter(e=>e.type==="point").length;
-  $("sum").innerHTML=`${esc(S.nA)} ${M.gA} - ${M.gB} ${esc(S.nB)}<br>ポイント数:${pts}<br>動画の大きさ:約${Math.round(finalBlob.size/1048576)}MB`;
+  $("sum").innerHTML=info(events,M,S,finalBlob.size);
 }
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function fname(ext){const d=new Date(),p=n=>String(n).padStart(2,"0");return `試合_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.${ext}`;}
@@ -286,9 +303,9 @@ function mark(type,side){
   if(!M)return;
   if(M.done)return;
   hist.push({M:JSON.parse(JSON.stringify(M)),phase,n:events.length});
-  if(type==="start"){phase="play";live(true);events.push({t:nowT(),type:"start",score:snap()});}
+  if(type==="start"){phase="play";live(true);ev({t:nowT(),type:"start",score:snap()});}
   else{
-    events.push({t:nowT(),type:"point",side,score:null});
+    ev({t:nowT(),type:"point",side,score:null});
     live(false);
     addPoint(M,side);phase="wait";
     const e=events[events.length-1];e.score=snap();e.done=M.done;
@@ -303,7 +320,7 @@ $("bUndo").onclick=()=>{const h=hist.pop();if(!h)return;M=h.M;phase=h.phase;even
 $("rec").onclick=async()=>{
   if(!recording){await startRec();}
   else if(confirm("録画を終わりますか?")){
-    events.push({t:nowT(),type:"rec_end",score:snap()});await saveMeta();
+    ev({t:nowT(),type:"rec_end",score:snap()});await saveMeta();
     if(rec.state==="inactive"){alert("まだ「開始」が押されていないので、動画はありません。");recording=false;$("rec").textContent="● 録画";$("rec").classList.remove("on");updateButtons();return;}
     rec.stop();}
 };
@@ -333,7 +350,8 @@ $("again").onclick=async()=>{if(!confirm("この試合の動画は保存しま�
     const {chunks,meta}=await loadAll();
     if(chunks.length&&meta){
       $("recover").style.display="block";
-      $("recBtn").onclick=()=>{S=meta.S;events=meta.events;mime=meta.mime;M=meta.M;hist=meta.hist||[];
+      $("recInfo").innerHTML=info(meta.events||[],meta.M,meta.S,chunks.reduce((a,c)=>a+c.size,0));
+      $("recBtn").onclick=()=>{portrait=false;S=meta.S;events=meta.events;mime=meta.mime;M=meta.M;hist=meta.hist||[];
         finalBlob=new Blob(chunks,{type:(mime||"video/mp4").split(";")[0]});applyNames();$("setup").style.display="none";showDone();};
       $("recDel").onclick=async()=>{if(confirm("残っている録画を消しますか?")){await clearSaved();$("recover").style.display="none";}};
     }
