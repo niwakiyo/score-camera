@@ -6,8 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="点数カメラ">
-<title>点数カメラ</title>
+<meta name="apple-mobile-web-app-title" content="RALLY CUT">
+<title>RALLY CUT</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
@@ -28,7 +29,9 @@ button{font:inherit;border:0;border-radius:14px;cursor:pointer;touch-action:mani
 #setup{display:none}
 #bg{position:fixed;inset:0;z-index:-1;background:#000 center/cover no-repeat}
 body[data-view=home] #bg{background-image:linear-gradient(180deg,rgba(0,0,0,.78),rgba(0,0,0,.45) 30%,rgba(0,0,0,.2) 55%,rgba(0,0,0,.8)),url(bg-home.jpg)}
-body[data-view=setup] #bg,body[data-view=done] #bg{background-image:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.72)),url(bg-setup.jpg)}
+body[data-view=setup-soft] #bg{background-image:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.72)),url(bg-soft.jpg),url(bg-setup.jpg)}
+body[data-view=setup-tennis] #bg{background-image:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.72)),url(bg-tennis.jpg),url(bg-setup.jpg)}
+body[data-view=done] #bg{background-image:linear-gradient(180deg,rgba(0,0,0,.65),rgba(0,0,0,.78)),url(bg-done.jpg),url(bg-setup.jpg)}
 body{background:transparent!important}
 #home h1,#setup h1,#done h1{color:#f3d98a;letter-spacing:.04em;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 .pair,#recover,.stat{background:rgba(10,14,24,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -141,18 +144,38 @@ body,button,input,select{font-family:"Shippori Mincho B1","Hiragino Mincho ProN"
 #zoom button{border:0!important;background:transparent!important}#zoom b{color:#f3d98a}
 #rec{background:linear-gradient(135deg,#9e1a1a,#e04848)!important;color:#fff!important;border-color:#f3a0a0!important}
 #rec.on{background:#fff!important;color:#c01818!important}
+/* ===== ブランド名・保存画面 ===== */
+#home .brand{text-align:center;margin:10px 0 6px}
+#home .brand h1{font-family:"Cinzel","Shippori Mincho B1",serif;font-size:44px;letter-spacing:.14em;margin:0;background:linear-gradient(180deg,#fff4c9,#f3d98a 45%,#b8862b);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 10px rgba(0,0,0,.7))}
+#home .brand .kana{font-size:12px;letter-spacing:.6em;color:#f3d98a;margin-top:2px}
+#home .sub{text-align:center}
+.sport .ic{display:flex;align-items:center;justify-content:center;width:56px;height:56px;flex:none}
+.ball{width:52px;height:52px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+#done button.gold{background:linear-gradient(135deg,#b8862b,#f6e3a1 50%,#b8862b)!important;color:#17120a!important;border:1px solid #f6e3a1;letter-spacing:.06em;text-shadow:none;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#done button.ghost{background:rgba(8,8,10,.45)!important;color:#f3d98a!important;border:1px solid rgba(243,217,138,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);letter-spacing:.04em}
+#done button.ghost.nice{border-color:#7be0a0;color:#a9f0c3!important}#done button.ghost.bad{border-color:#f08a8a;color:#f6b5b5!important}
+#done .dtop{margin-bottom:4px}#done .dtop button{width:auto!important;padding:10px 16px!important;font-size:15px!important;margin:0!important;border-radius:22px}
+#done h1{font-size:26px}
+#done #sum{background:rgba(8,8,10,.35);border:1px solid rgba(243,217,138,.3);border-radius:14px;padding:14px 16px;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+#done #sum b{color:#f3d98a;font-size:19px}
+.stat{border-radius:14px;overflow:hidden;border:1px solid rgba(243,217,138,.3)}.stat th{color:#f3d98a;font-weight:600}
+#hl h2{color:#f3d98a;letter-spacing:.06em}
+.hi{background:rgba(8,8,10,.35);border:1px solid rgba(243,217,138,.22)!important;border-radius:12px;padding:10px 12px!important;margin-bottom:8px}
+.hi input{accent-color:#d9b35a}
+.hi button{background:transparent!important;border:1px solid #f3d98a!important;color:#f3d98a!important;border-radius:18px!important}
+#done button{border-radius:14px}
 </style>
 </head>
 <body data-view="home">
 <div id="bg"></div>
 
 <div id="home">
-  <div class="logo"><img src="icon-192.png" alt=""><div><h1>点数カメラ</h1></div></div>
+  <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントの間は自動でカット。</p>
-  <button class="sport" id="goSoft"><span class="ic">🟢</span><span>ソフトテニス<small>7・5ゲームマッチ/ファイナルゲーム/2本ずつのサーブ交代</small></span></button>
-  <button class="sport" id="goTen"><span class="ic">🎾</span><span>テニス(硬式)<small>15・30・40/セット/タイブレーク/ノーアド</small></span></button>
+  <button class="sport" id="goSoft"><span class="ic"><svg class="ball" viewBox="0 0 64 64"><defs><radialGradient id="gs" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#eceff3"/><stop offset="1" stop-color="#b9bfc8"/></radialGradient></defs><circle cx="32" cy="32" r="29" fill="url(#gs)"/><text x="32" y="38.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="17" fill="#d8202a">N</text></svg></span><span>ソフトテニス<small>7・5ゲームマッチ/ファイナルゲーム/2本ずつのサーブ交代</small></span></button>
+  <button class="sport" id="goTen"><span class="ic"><svg class="ball" viewBox="0 0 64 64"><defs><radialGradient id="gh" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#f4ff8a"/><stop offset=".65" stop-color="#d4ec2c"/><stop offset="1" stop-color="#93a60f"/></radialGradient><clipPath id="ch"><circle cx="32" cy="32" r="29"/></clipPath></defs><circle cx="32" cy="32" r="29" fill="url(#gh)"/><g clip-path="url(#ch)" fill="none" stroke="#fff" stroke-width="3.2"><path d="M8 6c14 10 14 42 0 52"/><path d="M56 6c-14 10-14 42 0 52"/></g></svg></span><span>テニス(硬式)<small>15・30・40/セット/タイブレーク/ノーアド</small></span></button>
   <div id="recover">保存していない録画が残っています。<div id="recInfo" style="margin:8px 0;line-height:1.7"></div><button id="recBtn">その録画を取り出す</button> <button id="recDel" style="background:#555;color:#fff">消す</button></div>
-  <p class="note">・<b>アプリのように使うには</b>:Safariの下の共有ボタン(□に↑)→「ホーム画面に追加」。ホーム画面の「点数カメラ」から開くと、アドレス欄が消えて全画面になります。<br>・撮った動画はスマホの中だけに保存されます。外には送られません。</p>
+  <p class="note">・<b>アプリのように使うには</b>:Safariの下の共有ボタン(□に↑)→「ホーム画面に追加」。ホーム画面の「RALLY CUT」から開くと、アドレス欄が消えて全画面になります。<br>・撮った動画はスマホの中だけに保存されます。外には送られません。</p>
 </div>
 
 <div id="setup">
@@ -202,16 +225,17 @@ body,button,input,select{font-family:"Shippori Mincho B1","Hiragino Mincho ProN"
 </div>
 
 <div id="done">
+  <div class="dtop"><button id="doneHome" class="ghost">← ホームへ</button></div>
   <h1>録画が終わりました</h1>
   <p id="sum" style="font-size:16px;line-height:1.7"></p>
   <div id="stats"></div>
-  <button id="saveV" style="background:#2a7de1">動画を保存する(試合まるごと)</button>
-  <button id="saveJ" style="background:#555">記録(点数・サーブ・時間)を保存する</button>
+  <button id="saveV" class="gold">動画を保存する(試合まるごと)</button>
+  <button id="saveJ" class="ghost">記録(点数・サーブ・時間)を保存する</button>
   <div id="links"></div>
   <p id="prog" style="color:#ffd54a"></p>
   <video id="pv" playsinline controls></video>
   <div id="hl"></div>
-  <button id="again" style="background:#2e9e4f">次の試合を撮る</button>
+  <button id="again" class="ghost">次の試合を撮る</button>
   <p class="note">「保存する」→ 出てきた画面で「ビデオを保存」を選ぶと写真アプリに入ります。<br>ナイス・ミスの場面の動画は、その場面を再生しながら作るので、場面の長さと同じくらい時間がかかります。作っている間は画面を閉じないでください。</p>
 </div>
 
@@ -549,7 +573,7 @@ function showDone(){
     if(!list.length){h+=`<p class="note">ありません</p>`;return;}
     list.forEach(x=>{const sco=(x.score.sA!=null?`セット ${x.score.sA}-${x.score.sB} / `:"")+`ゲーム ${x.score.gA}-${x.score.gB}`;
       h+=`<label class="hi"><input type="checkbox" data-k="${k}" data-s="${x.s}" data-e="${x.e}" checked><span>${x.no}本目(${(x.side==="A"?esc(S.nA):esc(S.nB))}の点)<br><small style="color:#aaa">取った後 ${sco}・${Math.round(x.e-x.s)}秒</small></span><button type="button" data-play="${x.s},${x.e}">▶ 見る</button></label>`;});
-    h+=`<button type="button" data-make="${k}" style="background:${k==="nice"?"#1d7a3a":"#8a2020"}">チェックした${k==="nice"?"ナイスプレー":"ミス"}を1本の動画にして保存</button>`;
+    h+=`<button type="button" data-make="${k}" class="ghost ${k}">チェックした${k==="nice"?"ナイスプレー":"ミス"}を1本の動画にして保存</button>`;
   });
   $("hl").innerHTML=S.useMark!==false?h:"";
   setView("done");
@@ -600,7 +624,7 @@ async function shareOrDownload(blob,name,needTap){
   const file=new File([blob],name,{type:blob.type});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
     if(needTap){   // 時間がかかった後は、もう一度押してもらう必要がある(スマホの決まり)
-      const b=document.createElement("button");b.textContent="📥 "+name+" を保存";b.style.background="#2a7de1";
+      const b=document.createElement("button");b.textContent="📥 "+name+" を保存";b.className="gold";
       b.onclick=async()=>{try{await navigator.share({files:[file]});}catch(e){}};$("links").appendChild(b);b.scrollIntoView({block:"center"});$("prog").textContent="できました。下のボタンで保存してください。";return;
     }
     try{await navigator.share({files:[file]});return;}catch(e){if(e.name==="AbortError")return;}
@@ -655,7 +679,7 @@ $("go").onclick=async()=>{
   M=newMatch(S);hist=[];events=[];phase="wait";ord={A:S.oA,B:S.oB};cur={srv:null,nice:false,bad:false};
   applyNames();
   $("setup").style.display="none";$("cam").style.display="block";
-  if(!(await startCam())){$("cam").style.display="none";$("setup").style.display="block";setView("setup");return;}
+  if(!(await startCam())){$("cam").style.display="none";$("setup").style.display="block";setView("setup-"+sport);return;}
   updateButtons();
 };
 $("saveV").onclick=()=>shareOrDownload(finalBlob,fname(mime.includes("mp4")?"mp4":"webm"));
@@ -689,7 +713,7 @@ function seg(sel){
 function segAll(){document.querySelectorAll("select.seg").forEach(seg);}
 ["A1","A2","B1","B2"].forEach(i=>$(i).addEventListener("input",segAll));
 function setView(v){document.body.dataset.view=v;}
-function openSetup(sp){setView("setup");
+function openSetup(sp){setView("setup-"+sp);
   sport=sp;$("stitle").textContent=sp==="tennis"?"テニス(硬式)":"ソフトテニス";
   $("fmt").innerHTML=FMT[sp].map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
   $("tenOpt").style.display=sp==="tennis"?"":"none";
@@ -706,10 +730,12 @@ $("homeB").onclick=()=>{
   try{stream&&stream.getTracks().forEach(t=>t.stop());}catch(e){}cancelAnimationFrame(raf);goHome();};
 try{const o=JSON.parse(localStorage.getItem("scorecam_set")||"null");if(o){if(o.noad)$("noad").value="1";if(o.useServe===false)$("useServe").checked=false;if(o.useMark===false)$("useMark").checked=false;[["A1","a1"],["A2","a2"],["tA","tA"],["B1","b1"],["B2","b2"],["tB","tB"],["title","title"]].forEach(([i,k])=>{if(o[k])$(i).value=o[k];});["cA","cB","q","first"].forEach(k=>{if(o[k]!=null)$(k).value=o[k];});if(o.oA!=null)$("oA").value=o.oA;if(o.oB!=null)$("oB").value=o.oB;}}catch(e){}
 
+$("doneHome").onclick=()=>{try{$("pv").pause();}catch(e){}goHome();checkRecover();};
 /* ---------- 起動時:止まった録画が残っていないか ---------- */
-(async()=>{
-  db=await openDB();
+async function checkRecover(){
+  if(!db)db=await openDB();
   if(!db)return;
+  $("recover").style.display="none";
   try{
     const {chunks,meta}=await loadAll();
     if(chunks.length&&meta){
@@ -720,7 +746,8 @@ try{const o=JSON.parse(localStorage.getItem("scorecam_set")||"null");if(o){if(o.
       $("recDel").onclick=async()=>{if(confirm("残っている録画を消しますか?")){await clearSaved();$("recover").style.display="none";}};
     }
   }catch(e){}
-})();
+}
+checkRecover();
 
 /* テスト用 */
 window.__t={newMatch,addPoint,isFinal,server,ptText,scoreLine};
