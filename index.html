@@ -546,16 +546,16 @@ function drawTransition(p){   // p:0→1
   cx.save();
   switch(trType){
     case 0:{cx.fillStyle=`rgba(0,0,0,${a*a})`;cx.fillRect(0,0,W,H);   // 黒から+金の光
-      const g=cx.createLinearGradient(0,0,W,0),px=W*p;g.addColorStop(0,"rgba(243,217,138,0)");g.addColorStop(.5,`rgba(246,227,161,${.55*a})`);g.addColorStop(1,"rgba(243,217,138,0)");
+      const g=cx.createLinearGradient(0,0,W,0),px=W*p;g.addColorStop(0,"rgba(243,217,138,0)");g.addColorStop(.5,`rgba(246,227,161,${.3*a})`);g.addColorStop(1,"rgba(243,217,138,0)");
       cx.fillStyle=g;cx.fillRect(px-W*.25,0,W*.5,H);break;}
-    case 1:{cx.fillStyle=`rgba(255,255,255,${.85*a*a})`;cx.fillRect(0,0,W,H);break;}   // 白くフラッシュ
+    case 1:{cx.fillStyle=`rgba(0,0,0,${a})`;cx.fillRect(0,0,W,H);break;}   // 黒からなめらかに明るく(白くしない)
     case 2:{cx.fillStyle="#000";cx.fillRect(W*e,0,W,H);cx.fillStyle="#f3d98a";cx.fillRect(W*e-6,0,6,H);break;}   // 横にワイプ
     case 3:{const r=Math.hypot(W,H)/2*e;cx.fillStyle="#000";cx.beginPath();cx.rect(0,0,W,H);cx.arc(W/2,H/2,Math.max(1,r),0,Math.PI*2,true);cx.fill("evenodd");   // 丸く開く
       cx.strokeStyle=`rgba(243,217,138,${a})`;cx.lineWidth=5;cx.beginPath();cx.arc(W/2,H/2,Math.max(1,r),0,Math.PI*2);cx.stroke();break;}
     case 4:{const h2=H/2*(1-e);cx.fillStyle="#000";cx.fillRect(0,0,W,h2);cx.fillRect(0,H-h2,W,h2);   // 上下の幕が開く
       cx.fillStyle="#f3d98a";cx.fillRect(0,h2-3,W,3);cx.fillRect(0,H-h2,W,3);break;}
     case 5:{cx.fillStyle=`rgba(0,0,0,${.7*a})`;cx.fillRect(0,0,W,H);   // 金の斜めライン
-      cx.translate(W*(e*1.6-.3),0);cx.rotate(-.35);cx.fillStyle=`rgba(246,227,161,${.75*a})`;cx.fillRect(-W*.06,-H,W*.06,H*3);cx.fillStyle=`rgba(246,227,161,${.35*a})`;cx.fillRect(W*.02,-H,W*.02,H*3);break;}
+      cx.translate(W*(e*1.6-.3),0);cx.rotate(-.35);cx.fillStyle=`rgba(246,227,161,${.35*a})`;cx.fillRect(-W*.06,-H,W*.06,H*3);cx.fillStyle=`rgba(246,227,161,${.18*a})`;cx.fillRect(W*.02,-H,W*.02,H*3);break;}
   }
   cx.restore();
 }
