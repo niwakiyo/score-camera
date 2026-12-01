@@ -204,13 +204,13 @@ body.single .dbl{display:none!important}
 :root{--wood:linear-gradient(180deg,rgba(255,235,200,.06),rgba(255,255,255,0) 40%,rgba(0,0,0,.18)),var(--wimg,url(wood-0.webp)) center/cover no-repeat;
  --woodOn:linear-gradient(180deg,rgba(255,240,210,.2),rgba(255,255,255,0) 40%,rgba(0,0,0,.2)),var(--wimgOn,url(wood-on-0.webp)) center/cover no-repeat}
 .segs:not(.sw) button,#setup input:not([type=checkbox]),#back,#pBack,#done button.ghost,#done .dtop button,.hi button,.chk,#pick .sport,#home .sport{
- background:var(--wood) padding-box,var(--goldB) border-box!important;border:2px solid transparent!important}
-.segs:not(.sw) button.on{background:var(--woodOn) padding-box,var(--goldB) border-box!important;color:#fff7df!important;box-shadow:0 0 16px rgba(243,217,138,.5),0 3px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,240,210,.3)!important}
-#setup input:not([type=checkbox]):focus{background:var(--woodOn) padding-box,var(--goldB) border-box!important}
+ background:var(--wood)!important;background-clip:padding-box!important;border:2px solid #d9b35a!important}
+.segs:not(.sw) button.on{background:var(--woodOn)!important;background-clip:padding-box!important;border-color:#f6e3a1!important;color:#fff7df!important;box-shadow:0 0 16px rgba(243,217,138,.5),0 3px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,240,210,.3)!important}
+#setup input:not([type=checkbox]):focus{background:var(--woodOn)!important;background-clip:padding-box!important;border-color:#f6e3a1!important}
 #home .sport,#pick .sport{box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,210,.25)!important}
 #guide{display:none;max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));text-shadow:0 1px 6px rgba(0,0,0,.9)}
 #guide h1{color:#f3d98a;font-size:28px;margin:6px 0 6px}#guide .sub{color:#e8e8e8;line-height:1.7;font-size:15px}
-#gBack{background:var(--wood) padding-box,var(--goldB) border-box;border:2px solid transparent;color:#f1f1f1;border-radius:22px;padding:10px 16px;font-size:15px;margin-bottom:8px}
+#gBack{background:var(--wood);background-clip:padding-box;border:2px solid #d9b35a;color:#f1f1f1;border-radius:22px;padding:10px 16px;font-size:15px;margin-bottom:8px}
 #guide details{margin:12px 0;border:2px solid transparent;border-radius:14px;background:linear-gradient(rgba(8,8,10,.55),rgba(8,8,10,.55)) padding-box,var(--goldB) border-box;overflow:hidden}
 #guide summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:700;font-size:17px;color:#fff3d0;background:var(--wood);letter-spacing:.04em}
 #guide summary::-webkit-details-marker{display:none}#guide summary::after{content:"＋";float:right;color:#f3d98a}#guide details[open] summary::after{content:"−"}
@@ -228,7 +228,7 @@ body[data-view=guide] #bg .done{opacity:1}
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
-  <button class="sport" id="goSoft"><span class="ic"><img class="ball" src="ball-soft.png?v=3" alt=""></span><span>ソフトテニス</span></button>
+  <button class="sport" id="goSoft"><span class="ic"><img class="ball" src="ball-soft.png?v=4" alt=""></span><span>ソフトテニス</span></button>
   <button class="sport" id="goTen"><span class="ic"><img class="ball" src="ball-hard.png?v=3" alt=""></span><span>テニス</span></button>
   <button class="sport" id="goGuide"><span class="ic" style="font-size:34px">📖</span><span>使い方・説明</span></button>
   <div id="recover">保存していない録画が残っています。<div id="recInfo" style="margin:8px 0;line-height:1.7"></div><button id="recBtn">その録画を取り出す</button> <button id="recDel" style="background:#555;color:#fff">消す</button></div>
@@ -895,7 +895,7 @@ let woodN=0;
 function woodAll(){
   document.querySelectorAll('.segs:not(.sw) button,#setup input:not([type=checkbox]),#back,#pBack,#done button.ghost,#done .dtop button,.hi button,.chk,.sport,#gBack,#guide details').forEach(el=>{
     if(el.dataset.w)return;const k=woodN++;el.dataset.w=1;
-    const n=k%48;el.style.setProperty("--wimg",`url(wood-${n}.webp)`);el.style.setProperty("--wimgOn",`url(wood-on-${n}.webp)`);
+    const n=k%48;el.style.setProperty("--wimg",`url(wood-${n}.webp?v=4)`);el.style.setProperty("--wimgOn",`url(wood-on-${n}.webp?v=4)`);
     el.style.setProperty("--wpos",`${-((k*173)%600)}px ${-((k*61)%250)}px`);});
 }
 ["A1","A2","B1","B2"].forEach(i=>$(i).addEventListener("input",segAll));
