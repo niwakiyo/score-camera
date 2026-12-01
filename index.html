@@ -27,11 +27,13 @@ button{font:inherit;border:0;border-radius:14px;cursor:pointer;touch-action:mani
 #goSoft{background:linear-gradient(135deg,#1f6f3f,#2e9e4f)}#goTen{background:linear-gradient(135deg,#1f4fa8,#2a7de1)}
 #back{background:#333;color:#fff;padding:10px 14px;font-size:15px;margin-bottom:8px}
 #setup{display:none}
-#bg{position:fixed;inset:0;z-index:-1;background:#000 center/cover no-repeat}
-body[data-view=home] #bg{background-image:linear-gradient(180deg,rgba(0,0,0,.78),rgba(0,0,0,.45) 30%,rgba(0,0,0,.2) 55%,rgba(0,0,0,.8)),url(bg-home.jpg)}
-body[data-view=setup-soft] #bg{background-image:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.72)),url(bg-soft.jpg),url(bg-setup.jpg)}
-body[data-view=setup-tennis] #bg{background-image:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.72)),url(bg-tennis.jpg),url(bg-setup.jpg)}
-body[data-view=done] #bg{background-image:linear-gradient(180deg,rgba(0,0,0,.65),rgba(0,0,0,.78)),url(bg-done.jpg),url(bg-setup.jpg)}
+#bg{position:fixed;inset:0;z-index:-1;background:#000;overflow:hidden}
+#bg .l{position:absolute;inset:0;background:center 59%/cover no-repeat;opacity:0;transition:opacity .45s ease;will-change:opacity}
+#bg .home{background-image:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.4) 30%,rgba(0,0,0,.2) 55%,rgba(0,0,0,.8)),url(bg-home.jpg)}
+#bg .soft{background-image:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.72)),url(bg-soft.jpg)}
+#bg .tennis{background-image:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.72)),url(bg-tennis.jpg)}
+#bg .done{background-image:linear-gradient(180deg,rgba(0,0,0,.65),rgba(0,0,0,.78)),url(bg-done.jpg)}
+body[data-view=home] #bg .home,body[data-view=setup-soft] #bg .soft,body[data-view=setup-tennis] #bg .tennis,body[data-view=done] #bg .done{opacity:1}
 body{background:transparent!important}
 #home h1,#setup h1,#done h1{color:#f3d98a;letter-spacing:.04em;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 .pair,#recover,.stat{background:rgba(10,14,24,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -189,7 +191,7 @@ body,button,input,select{font-family:"Shippori Mincho B1","Hiragino Mincho ProN"
 </style>
 </head>
 <body data-view="home">
-<div id="bg"></div>
+<div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i></div>
 
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
