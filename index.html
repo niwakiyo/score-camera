@@ -227,6 +227,9 @@ body,button,input,select{font-family:"Shippori Mincho B1","Hiragino Mincho ProN"
   <label class="chk"><span>ナイス・ミス<small>良い場面・悪い場面に印を付けて後で見る</small></span><input type="checkbox" id="useMark" checked></label>
   <label>大会名など(なくてもOK)</label>
   <input id="title" placeholder="例:札幌市中学新人戦 2回戦" maxlength="30">
+  <label>大会会場(なくてもOK)</label>
+  <input id="venue" list="venues" placeholder="入力すると候補が出ます。手入力もOK" maxlength="30" autocomplete="off">
+  <datalist id="venues"><option value="札幌市円山庭球場">北海道</option><option value="札幌市平岸庭球場">北海道</option><option value="コミュニティドーム つどーむ(札幌)">北海道</option><option value="道立野幌総合運動公園(江別)">北海道</option><option value="サン・スポーツランド美唄テニスコート">北海道</option><option value="北見市東陵公園庭球場">北海道</option><option value="帯広市総合体育館">北海道</option><option value="湿原の風アリーナ釧路">北海道</option><option value="滝川市スポーツセンター">北海道</option><option value="有明テニスの森公園(東京)">東北・関東</option><option value="昭和の森テニスセンター(東京)">東北・関東</option><option value="石川スポーツグラウンドくろいそ(栃木)">東北・関東</option><option value="東山公園テニスセンター(名古屋)">中部・近畿</option><option value="岐阜メモリアルセンター 長良川テニスプラザ">中部・近畿</option><option value="四日市テニスセンター(三重)">中部・近畿</option><option value="伊勢市市営庭球場(三重)">中部・近畿</option><option value="靱テニスセンター(大阪)">中部・近畿</option><option value="ブルボンビーンズドーム(兵庫・三木)">中部・近畿</option><option value="広島広域公園テニスコート">中国・四国・九州</option><option value="博多の森テニス競技場(福岡)">中国・四国・九州</option><option value="佐賀県立森林公園テニスコート">中国・四国・九州</option><option value="SAGAサンライズパーク テニスフィールド(佐賀)">中国・四国・九州</option></datalist>
   <label>画質</label>
   <select id="q" class="seg"><option value="480">低画質(1時間で約0.5GB)</option><option value="720" selected>標準(1時間で約1.1GB)</option><option value="1080">高画質(1時間で約2.4GB)</option></select>
   <button class="big" id="go">カメラを起動</button>
@@ -431,6 +434,12 @@ function drawBoard(){
     cx.fillStyle="#fff";cx.fillText(ptText(M,p),x+nameW+ns*setW+cellW+ptW/2,ry+rowH/2);
     cx.textAlign="left";
   });
+  if(S.venue){   // 会場名
+    cx.font=`bold ${15*u}px sans-serif`;const t="📍 "+S.venue,tw=Math.min(cx.measureText(t).width,W*0.5),bx=x,by=y+h+8*u+(portrait&&(inTB(M)||M.done)?28*u:0);   // 点数板のすぐ下
+    cx.globalAlpha=.8;cx.fillStyle="#050505";roundRect(bx,by,tw+20*u,30*u,15*u);cx.fill();cx.globalAlpha=1;
+    cx.strokeStyle="rgba(243,217,138,.8)";cx.lineWidth=1.2*u;roundRect(bx,by,tw+20*u,30*u,15*u);cx.stroke();
+    cx.fillStyle="#f3d98a";cx.fillText(fit(t,W*0.5),bx+10*u,by+15*u);
+  }
   const lx=portrait?x:x+w+10*u,ly=portrait?y+h+18*u:yy+rowH;   // 縦のときは点数板の下に出す
   if(inTB(M)&&!M.done){cx.fillStyle="#ffd54a";cx.font=`bold ${16*u}px sans-serif`;cx.fillText(ten?"タイブレーク":"ファイナルゲーム",lx,ly);}
   if(M.done){cx.fillStyle="#ffd54a";cx.font=`bold ${18*u}px sans-serif`;cx.fillText((M.winner==="A"?S.nA:S.nB)+" の勝ち",lx,ly);}
@@ -565,7 +574,7 @@ function info(ev_,Mm,Ss,bytes){
   const d=ev_[0]&&ev_[0].w?new Date(ev_[0].w):null;
   const ds=d?`${d.getMonth()+1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`:"不明";
   const wall=st&&st.w&&wEnd?(wEnd-st.w)/1000:null;
-  return `撮影:${ds}${Ss.title?" "+esc(Ss.title):""}<br><b>${scoreLine(Mm,Ss)}</b>${Mm.done?"(試合終了)":"(途中)"}<br>ポイント数:${pts.length}<br>プレー時間(動画の長さ):${hms(last)}<br>`+(wall!=null?`試合にかかった時間:${hms(wall)}<br>`:"")+`動画の大きさ:約${Math.max(1,Math.round(bytes/1048576))}MB`;
+  return `撮影:${ds}${Ss.title?" "+esc(Ss.title):""}<br>${Ss.venue?"会場:"+esc(Ss.venue)+"<br>":""}<b>${scoreLine(Mm,Ss)}</b>${Mm.done?"(試合終了)":"(途中)"}<br>ポイント数:${pts.length}<br>プレー時間(動画の長さ):${hms(last)}<br>`+(wall!=null?`試合にかかった時間:${hms(wall)}<br>`:"")+`動画の大きさ:約${Math.max(1,Math.round(bytes/1048576))}MB`;
 }
 function statsTable(ev_,Ss){
   const st=serveStats(ev_,Ss);
@@ -696,7 +705,7 @@ $("rec").onclick=async()=>{
 };
 $("go").onclick=async()=>{
   const v=id=>$(id).value.trim();
-  S={useServe:$("useServe").checked,useMark:$("useMark").checked,sport,fmt:$("fmt").value,games:+$("fmt").value||0,noad:$("noad").value==="1",a1:v("A1"),a2:v("A2"),tA:v("tA"),b1:v("B1"),b2:v("B2"),tB:v("tB"),cA:$("cA").value,cB:$("cB").value,title:v("title"),q:$("q").value,first:$("first").value,oA:+$("oA").value,oB:+$("oB").value};
+  S={useServe:$("useServe").checked,useMark:$("useMark").checked,sport,fmt:$("fmt").value,games:+$("fmt").value||0,noad:$("noad").value==="1",a1:v("A1"),a2:v("A2"),tA:v("tA"),b1:v("B1"),b2:v("B2"),tB:v("tB"),cA:$("cA").value,cB:$("cB").value,title:v("title"),venue:v("venue"),q:$("q").value,first:$("first").value,oA:+$("oA").value,oB:+$("oB").value};
   S.nA=[S.a1,S.a2].filter(Boolean).join("・")||"A";S.nB=[S.b1,S.b2].filter(Boolean).join("・")||"B";
   try{localStorage.setItem("scorecam_set",JSON.stringify(S));}catch(e){}
   $("home").style.display="none";setView("cam");
@@ -752,7 +761,7 @@ $("homeB").onclick=()=>{
   if(recording){alert("録画中です。右の「■ 終了」で録画を終えてから、ホームに戻ってください。");return;}
   if(!confirm("ホームに戻りますか?(この試合の点数はリセットされます)"))return;
   try{stream&&stream.getTracks().forEach(t=>t.stop());}catch(e){}cancelAnimationFrame(raf);goHome();};
-try{const o=JSON.parse(localStorage.getItem("scorecam_set")||"null");if(o){if(o.noad)$("noad").value="1";if(o.useServe===false)$("useServe").checked=false;if(o.useMark===false)$("useMark").checked=false;[["A1","a1"],["A2","a2"],["tA","tA"],["B1","b1"],["B2","b2"],["tB","tB"],["title","title"]].forEach(([i,k])=>{if(o[k])$(i).value=o[k];});["cA","cB","q","first"].forEach(k=>{if(o[k]!=null)$(k).value=o[k];});if(o.oA!=null)$("oA").value=o.oA;if(o.oB!=null)$("oB").value=o.oB;}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem("scorecam_set")||"null");if(o){if(o.noad)$("noad").value="1";if(o.useServe===false)$("useServe").checked=false;if(o.useMark===false)$("useMark").checked=false;[["venue","venue"],["A1","a1"],["A2","a2"],["tA","tA"],["B1","b1"],["B2","b2"],["tB","tB"],["title","title"]].forEach(([i,k])=>{if(o[k])$(i).value=o[k];});["cA","cB","q","first"].forEach(k=>{if(o[k]!=null)$(k).value=o[k];});if(o.oA!=null)$("oA").value=o.oA;if(o.oB!=null)$("oB").value=o.oB;}}catch(e){}
 
 $("doneHome").onclick=()=>{try{$("pv").pause();}catch(e){}goHome();checkRecover();};
 /* ---------- 起動時:止まった録画が残っていないか ---------- */
