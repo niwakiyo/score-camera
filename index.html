@@ -199,13 +199,23 @@ body,button,input,select{font-family:"Shippori Mincho B1","Hiragino Mincho ProN"
 #pick #pBack{background:var(--metal) padding-box,var(--silver) border-box;border:2px solid transparent;color:#f1f1f1;border-radius:22px;padding:10px 16px;font-size:15px;margin-bottom:8px}
 body.single .dbl{display:none!important}
 /* ===== 木目(見本の画像に合わせた) ===== */
-:root{--wood:linear-gradient(180deg,rgba(255,235,200,.16),rgba(255,255,255,0) 40%,rgba(0,0,0,.3)),url(wood.jpg) center/300% 300%;
- --woodOn:linear-gradient(180deg,rgba(255,240,210,.22),rgba(255,255,255,0) 40%,rgba(0,0,0,.22)),url(wood-on.jpg) center/300% 300%}
+:root{--wood:linear-gradient(180deg,rgba(255,235,200,.14),rgba(255,255,255,0) 40%,rgba(0,0,0,.28)),var(--wimg,url(wood-0.jpg)) var(--wpos,0 0)/700px auto;
+ --woodOn:linear-gradient(180deg,rgba(255,240,210,.2),rgba(255,255,255,0) 40%,rgba(0,0,0,.2)),var(--wimgOn,url(wood-on-0.jpg)) var(--wpos,0 0)/700px auto}
 .segs:not(.sw) button,#setup input:not([type=checkbox]),#back,#pBack,#done button.ghost,#done .dtop button,.hi button,.chk,#pick .sport,#home .sport{
  background:var(--wood) padding-box,var(--goldB) border-box!important;border:2px solid transparent!important}
 .segs:not(.sw) button.on{background:var(--woodOn) padding-box,var(--goldB) border-box!important;color:#fff7df!important;box-shadow:0 0 16px rgba(243,217,138,.5),0 3px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,240,210,.3)!important}
 #setup input:not([type=checkbox]):focus{background:var(--woodOn) padding-box,var(--goldB) border-box!important}
 #home .sport,#pick .sport{box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,210,.25)!important}
+#guide{display:none;max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));text-shadow:0 1px 6px rgba(0,0,0,.9)}
+#guide h1{color:#f3d98a;font-size:28px;margin:6px 0 6px}#guide .sub{color:#e8e8e8;line-height:1.7;font-size:15px}
+#gBack{background:var(--wood) padding-box,var(--goldB) border-box;border:2px solid transparent;color:#f1f1f1;border-radius:22px;padding:10px 16px;font-size:15px;margin-bottom:8px}
+#guide details{margin:12px 0;border:2px solid transparent;border-radius:14px;background:linear-gradient(rgba(8,8,10,.55),rgba(8,8,10,.55)) padding-box,var(--goldB) border-box;overflow:hidden}
+#guide summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:700;font-size:17px;color:#fff3d0;background:var(--wood);letter-spacing:.04em}
+#guide summary::-webkit-details-marker{display:none}#guide summary::after{content:"＋";float:right;color:#f3d98a}#guide details[open] summary::after{content:"−"}
+#guide ul,#guide ol,#guide p{margin:0;padding:12px 18px 14px 34px;line-height:1.75;font-size:15px;color:#eee}#guide p{padding-left:18px}
+#guide li{margin:4px 0}#guide b{color:#f6e3a1}
+#goGuide{justify-content:flex-start}
+body[data-view=guide] #bg .done{opacity:1}
 </style>
 </head>
 <body data-view="home">
@@ -216,8 +226,51 @@ body.single .dbl{display:none!important}
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
   <button class="sport" id="goSoft"><span class="ic"><svg class="ball" viewBox="0 0 64 64"><defs><radialGradient id="gs" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#eceff3"/><stop offset="1" stop-color="#b9bfc8"/></radialGradient></defs><circle cx="32" cy="32" r="29" fill="url(#gs)"/><text x="32" y="38.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="17" fill="#d8202a">N</text></svg></span><span>ソフトテニス</span></button>
   <button class="sport" id="goTen"><span class="ic"><svg class="ball" viewBox="0 0 64 64"><defs><radialGradient id="gh" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#f4ff8a"/><stop offset=".65" stop-color="#d4ec2c"/><stop offset="1" stop-color="#93a60f"/></radialGradient><clipPath id="ch"><circle cx="32" cy="32" r="29"/></clipPath></defs><circle cx="32" cy="32" r="29" fill="url(#gh)"/><g clip-path="url(#ch)" fill="none" stroke="#fff" stroke-width="3.2"><path d="M8 6c14 10 14 42 0 52"/><path d="M56 6c-14 10-14 42 0 52"/></g></svg></span><span>テニス</span></button>
+  <button class="sport" id="goGuide"><span class="ic" style="font-size:34px">📖</span><span>使い方・説明</span></button>
   <div id="recover">保存していない録画が残っています。<div id="recInfo" style="margin:8px 0;line-height:1.7"></div><button id="recBtn">その録画を取り出す</button> <button id="recDel" style="background:#555;color:#fff">消す</button></div>
-  <p class="note">・<b>アプリのように使うには</b>:Safariの下の共有ボタン(□に↑)→「ホーム画面に追加」。ホーム画面の「RALLY CUT」から開くと、アドレス欄が消えて全画面になります。<br>・撮った動画はスマホの中だけに保存されます。外には送られません。</p>
+  <p class="note">・<b>アプリのように使うには</b>:Safariの下の共有ボタン(□に↑)→「ホーム画面に追加」。ホーム画面の「RALLY CUT」から開くと、アドレス欄が消えて全画面になります。<br>・撮った動画は、このサイトに送られることはありません。いったんスマホの中に置かれ、「保存する」を押したときに、保存先(写真アプリ・LINEなど)を自分で選びます。</p>
+</div>
+
+<div id="guide">
+  <button id="gBack">← もどる</button>
+  <h1>使い方・説明</h1>
+  <p class="sub">RALLY CUT は、点数を映しながら試合を録画して、ポイントとポイントの間を自動でカットするサイトです。アプリを入れなくても、iPhoneでもAndroidでも使えます。</p>
+  <details open><summary>このサイトでできること</summary><ul>
+    <li>ソフトテニス・テニスの点数を、ルール通りに自動で数えて画面に映す(デュース、ファイナルゲーム、タイブレーク、ノーアド)</li>
+    <li>ポイントの間は録画を止めるので、出来上がりはプレーだけのサクサク見られる動画になる</li>
+    <li>ゲームが終わるとゲームカウントを表示し、ポイントの切れ目にはトランジション(場面の切り替え効果)が入る</li>
+    <li>サーブの1st・2nd・ダブルフォルトを記録して、選手ごとの確率を出す</li>
+    <li>ナイスプレー・ミスに印を付けて、あとでその場面だけを見たり、まとめた動画を作ったりできる</li>
+    <li>セットポイント・マッチポイントは点数の色が変わる</li></ul></details>
+  <details><summary>撮影までの流れ</summary><ol>
+    <li>ホームで「ソフトテニス」か「テニス」を選ぶ</li>
+    <li>「シングルス」か「ダブルス」を選ぶ</li>
+    <li>試合の形式・名前・色・サーブの順番・大会名・会場・画質を決めて「カメラを起動」</li>
+    <li>スマホを三脚などで固定する(縦でも横でもOK。最初に「▶開始」を押したときの向きで決まる)</li>
+    <li>「● 録画」を押す。まだ録画は回らない</li></ol></details>
+  <details><summary>試合中のボタン</summary><ul>
+    <li><b>▶ 開始</b>:サーブの前に押す。ここから録画が回る</li>
+    <li><b>1st入った・2nd入った</b>:サーブが入ったら押す</li>
+    <li><b>Wフォルト</b>:ダブルフォルト。相手の点になって録画が止まる</li>
+    <li><b>👍 ナイス・👎 ミス</b>:プレー中に押すと、そのポイントに印が付く</li>
+    <li><b>〇〇 取った</b>:ポイントが決まったら、取った方を押す。録画が一時停止する</li>
+    <li><b>戻す</b>:押し間違えたときに1つ前に戻す</li>
+    <li><b>サーバー⇄</b>:サーブの順番がずれたときに入れ替える(ポイントの間だけ)</li>
+    <li><b>−・＋</b>:ズーム。<b>🏠</b>:ホームへ(録画中は使えない)</li></ul></details>
+  <details><summary>録画が終わったら</summary><ul>
+    <li>「■ 終了」を押すと保存の画面になる</li>
+    <li>「動画を保存する」→ 出てきた画面で「ビデオを保存」を選ぶと写真アプリに入る。LINEなどに直接送ることもできる</li>
+    <li>ナイス・ミスの一覧から「▶ 見る」でその場面を再生。チェックした場面を1本の動画にもできる(場面の長さと同じくらい時間がかかる)</li>
+    <li>保存しないままホームに戻っても、次に開いたときに「保存していない録画」から取り出せる</li></ul></details>
+  <details><summary>画質と容量の目安(横向き・1時間)</summary><ul>
+    <li>低画質:約0.5GB/標準:約1.1GB/高画質:約2.4GB</li>
+    <li>ポイントの間は録画しないので、実際はこれより小さくなる</li></ul></details>
+  <details><summary>アプリのように使うには</summary><p>Safariの下の共有ボタン(□に↑)→「ホーム画面に追加」。ホーム画面の「RALLY CUT」から開くと、アドレス欄が消えて全画面になります。左右にスワイプすると、前の画面に戻ったり進んだりできます。</p></details>
+  <details><summary>注意すること</summary><ul>
+    <li>撮った動画はこのサイトに送られません。保存や共有の先は自分で選びます</li>
+    <li>録画中に電話に出たり別のアプリを開いたりすると、録画が止まることがあります(それまでの分は残ります)</li>
+    <li>録画中は電池をたくさん使います。モバイルバッテリーがあると安心です</li>
+    <li>大会によっては撮影や動画の公開に決まりがあります。事前に確認してください</li></ul></details>
 </div>
 
 <div id="pick">
@@ -835,7 +888,15 @@ function seg(sel){
     box.appendChild(b);
   });
 }
-function segAll(){document.querySelectorAll("select.seg").forEach(seg);}
+function segAll(){document.querySelectorAll("select.seg").forEach(seg);woodAll();}
+/* 木目:ボタンごとに違う板・違う場所を使う(同じ模様が並ばないように) */
+let woodN=0;
+function woodAll(){
+  document.querySelectorAll('.segs:not(.sw) button,#setup input:not([type=checkbox]),#back,#pBack,#done button.ghost,#done .dtop button,.hi button,.chk,.sport,#gBack,#guide details').forEach(el=>{
+    if(el.dataset.w)return;const k=woodN++;el.dataset.w=1;
+    el.style.setProperty("--wimg",`url(wood-${(k*7)%6}.jpg)`);el.style.setProperty("--wimgOn",`url(wood-on-${k%3}.jpg)`);
+    el.style.setProperty("--wpos",`${-((k*173)%600)}px ${-((k*61)%250)}px`);});
+}
 ["A1","A2","B1","B2"].forEach(i=>$(i).addEventListener("input",segAll));
 /* 会場の候補(iPhoneでも出るように自前で表示) */
 function showVenues(){
@@ -869,6 +930,7 @@ window.addEventListener("popstate",e=>{
     if(v==="home")goHome();
     else if(v.startsWith("setup-"))openSetup(v.slice(6));
     else if(v.startsWith("type-"))openPick(v.slice(5));
+    else if(v==="guide")openGuide();
     else if(v==="done"&&finalBlob){["home","pick","setup","cam"].forEach(i=>$(i).style.display="none");$("done").style.display="block";setView("done");}
     else if(v==="cam"&&camAlive()){["home","pick","setup","done"].forEach(i=>$(i).style.display="none");$("cam").style.display="block";setView("cam");}
     else if(v==="cam"){openSetup(sport);}
@@ -889,13 +951,13 @@ function openSetup(sp){setView("setup-"+sp);
   $("fmt").innerHTML=FMT[sp].map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
   $("tenOpt").style.display=sp==="tennis"?"":"none";
   try{const o=JSON.parse(localStorage.getItem("scorecam_set")||"null");if(o&&o.sport===sp&&o.fmt)$("fmt").value=o.fmt;}catch(e){}
-  ["home","pick","cam","done"].forEach(i=>$(i).style.display="none");$("setup").style.display="block";scrollTo(0,0);segAll();
+  ["home","guide","pick","cam","done"].forEach(i=>$(i).style.display="none");$("setup").style.display="block";scrollTo(0,0);segAll();
   try{localStorage.setItem("scorecam_sport",sp);}catch(e){}
 }
 let single=false;
 function openPick(sp){
   sport=sp;$("ptitle").textContent=sp==="tennis"?"テニス":"ソフトテニス";
-  ["home","setup","cam","done"].forEach(i=>$(i).style.display="none");$("pick").style.display="block";setView("type-"+sp);scrollTo(0,0);
+  ["home","guide","setup","cam","done"].forEach(i=>$(i).style.display="none");$("pick").style.display="block";setView("type-"+sp);scrollTo(0,0);
 }
 function setSingle(v){
   single=v;document.body.classList.toggle("single",v);
@@ -905,10 +967,12 @@ function setSingle(v){
   try{localStorage.setItem("scorecam_single",v?"1":"0");}catch(e){}
   segAll();
 }
+function openGuide(){["home","pick","setup","cam","done"].forEach(i=>$(i).style.display="none");$("guide").style.display="block";setView("guide");scrollTo(0,0);woodAll();}
+$("goGuide").onclick=openGuide;$("gBack").onclick=()=>history.back();
 $("goSoft").onclick=()=>openPick("soft");$("goTen").onclick=()=>openPick("tennis");
 $("goSingle").onclick=()=>{setSingle(true);openSetup(sport);};$("goDouble").onclick=()=>{setSingle(false);openSetup(sport);};
 $("pBack").onclick=()=>history.back();
-function goHome(){["pick","setup","cam","done"].forEach(i=>$(i).style.display="none");$("home").style.display="block";setView("home");scrollTo(0,0);}
+function goHome(){["guide","pick","setup","cam","done"].forEach(i=>$(i).style.display="none");$("home").style.display="block";setView("home");scrollTo(0,0);}
 $("back").onclick=()=>history.back();
 $("homeB").onclick=()=>{
   if(recording){alert("録画中です。右の「■ 終了」で録画を終えてから、ホームに戻ってください。");return;}
@@ -934,6 +998,7 @@ async function checkRecover(){
   }catch(e){}
 }
 checkRecover();
+woodAll();
 
 /* テスト用 */
 window.__t={newMatch,addPoint,isFinal,server,ptText,scoreLine};
