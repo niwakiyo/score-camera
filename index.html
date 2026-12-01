@@ -27,7 +27,7 @@ button{font:inherit;border:0;border-radius:14px;cursor:pointer;touch-action:mani
 #goSoft{background:linear-gradient(135deg,#1f6f3f,#2e9e4f)}#goTen{background:linear-gradient(135deg,#1f4fa8,#2a7de1)}
 #back{background:#333;color:#fff;padding:10px 14px;font-size:15px;margin-bottom:8px}
 #setup{display:none}
-#bg{position:fixed;inset:0;z-index:-1;background:#000;overflow:hidden}
+#bg{position:fixed;top:0;left:0;right:0;height:100lvh;min-height:100%;z-index:-1;background:#000;overflow:hidden}
 #bg .l{position:absolute;inset:0;background:center 59%/cover no-repeat;opacity:0;transition:opacity 1.3s ease;will-change:opacity}
 #bg .home{background-image:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.4) 30%,rgba(0,0,0,.2) 55%,rgba(0,0,0,.8)),url(bg-home.jpg)}
 #bg .soft{background-image:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.72)),url(bg-soft.jpg)}
@@ -152,7 +152,7 @@ body,button,input,select{font-family:"Shippori Mincho B1","Hiragino Mincho ProN"
 #home .brand .kana{font-size:12px;letter-spacing:.6em;color:#f3d98a;margin-top:2px}
 #home .sub{text-align:center}
 .sport .ic{display:flex;align-items:center;justify-content:center;width:56px;height:56px;flex:none}
-.ball{width:58px;height:58px}
+.ball{width:58px;height:58px;object-fit:contain}
 #done button.gold{background:linear-gradient(135deg,#b8862b,#f6e3a1 50%,#b8862b)!important;color:#17120a!important;border:1px solid #f6e3a1;letter-spacing:.06em;text-shadow:none;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 #done button.ghost{background:rgba(8,8,10,.45)!important;color:#f3d98a!important;border:1px solid rgba(243,217,138,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);letter-spacing:.04em}
 #done button.ghost.nice{border-color:#7be0a0;color:#a9f0c3!important}#done button.ghost.bad{border-color:#f08a8a;color:#f6b5b5!important}
