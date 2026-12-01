@@ -164,6 +164,28 @@ body,button,input,select{font-family:"Shippori Mincho B1","Hiragino Mincho ProN"
 .hi input{accent-color:#d9b35a}
 .hi button{background:transparent!important;border:1px solid #f3d98a!important;color:#f3d98a!important;border-radius:18px!important}
 #done button{border-radius:14px}
+/* ===== 金属調(見本の画像に合わせた) ===== */
+:root{
+ --metal:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 42%,rgba(0,0,0,.28)),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,rgba(0,0,0,.05) 1px 3px),linear-gradient(180deg,#3b3b3f,#1c1c1f);
+ --metalOn:linear-gradient(180deg,rgba(255,240,200,.18),rgba(255,255,255,0) 42%,rgba(0,0,0,.3)),repeating-linear-gradient(90deg,rgba(255,235,190,.05) 0 1px,rgba(0,0,0,.06) 1px 3px),linear-gradient(180deg,#5c4727,#2a1f10);
+ --silver:linear-gradient(180deg,#f2f2f4,#8b8b92 48%,#56565c 52%,#d3d3d8);
+ --goldB:linear-gradient(180deg,#fff1c2,#c39a45 48%,#7d5d22 52%,#ecd189);
+}
+.segs:not(.sw) button,#setup input:not([type=checkbox]),#back,#done button.ghost,#done .dtop button,.hi button{
+ background:var(--metal) padding-box,var(--silver) border-box!important;border:2px solid transparent!important;color:#f1f1f1!important;
+ box-shadow:0 3px 8px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 4px rgba(0,0,0,.45)!important;
+ text-shadow:0 1px 2px rgba(0,0,0,.9)!important;letter-spacing:.08em;border-radius:10px!important}
+.segs:not(.sw) button.on{background:var(--metalOn) padding-box,var(--goldB) border-box!important;color:#f6e3a1!important;
+ box-shadow:0 0 14px rgba(243,217,138,.35),0 3px 8px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,240,200,.2),inset 0 -2px 4px rgba(0,0,0,.5)!important}
+#setup input:not([type=checkbox]){color:#fff!important;font-size:16px}
+#setup input:not([type=checkbox]):focus{background:var(--metal) padding-box,var(--goldB) border-box!important}
+#setup input::placeholder{color:rgba(255,255,255,.45)}
+#back,#done .dtop button{border-radius:22px!important;color:#f1f1f1!important}
+#done button.ghost.nice{color:#a9f0c3!important}#done button.ghost.bad{color:#f6b5b5!important}
+.hi button{color:#f6e3a1!important;border-radius:18px!important}
+.segs.sw button{border:2px solid transparent!important;background:linear-gradient(var(--c),var(--c)) padding-box,var(--silver) border-box!important;box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 2px 4px rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.35)!important}
+.segs.sw button.on{background:linear-gradient(var(--c),var(--c)) padding-box,var(--goldB) border-box!important;box-shadow:0 0 0 2px rgba(243,217,138,.6),0 0 14px rgba(243,217,138,.5),inset 0 2px 4px rgba(255,255,255,.35)!important}
+.chk{background:var(--metal) padding-box,var(--silver) border-box!important;border:2px solid transparent!important;box-shadow:0 3px 8px rgba(0,0,0,.6)!important}
 </style>
 </head>
 <body data-view="home">
@@ -171,9 +193,9 @@ body,button,input,select{font-family:"Shippori Mincho B1","Hiragino Mincho ProN"
 
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
-  <p class="sub">点数を映しながら試合を録画。ポイントの間は自動でカット。</p>
-  <button class="sport" id="goSoft"><span class="ic"><svg class="ball" viewBox="0 0 64 64"><defs><radialGradient id="gs" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#eceff3"/><stop offset="1" stop-color="#b9bfc8"/></radialGradient></defs><circle cx="32" cy="32" r="29" fill="url(#gs)"/><text x="32" y="38.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="17" fill="#d8202a">N</text></svg></span><span>ソフトテニス<small>7・5ゲームマッチ/ファイナルゲーム/2本ずつのサーブ交代</small></span></button>
-  <button class="sport" id="goTen"><span class="ic"><svg class="ball" viewBox="0 0 64 64"><defs><radialGradient id="gh" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#f4ff8a"/><stop offset=".65" stop-color="#d4ec2c"/><stop offset="1" stop-color="#93a60f"/></radialGradient><clipPath id="ch"><circle cx="32" cy="32" r="29"/></clipPath></defs><circle cx="32" cy="32" r="29" fill="url(#gh)"/><g clip-path="url(#ch)" fill="none" stroke="#fff" stroke-width="3.2"><path d="M8 6c14 10 14 42 0 52"/><path d="M56 6c-14 10-14 42 0 52"/></g></svg></span><span>テニス(硬式)<small>15・30・40/セット/タイブレーク/ノーアド</small></span></button>
+  <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
+  <button class="sport" id="goSoft"><span class="ic"><svg class="ball" viewBox="0 0 64 64"><defs><radialGradient id="gs" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#eceff3"/><stop offset="1" stop-color="#b9bfc8"/></radialGradient></defs><circle cx="32" cy="32" r="29" fill="url(#gs)"/><text x="32" y="38.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="17" fill="#d8202a">N</text></svg></span><span>ソフトテニス</span></button>
+  <button class="sport" id="goTen"><span class="ic"><svg class="ball" viewBox="0 0 64 64"><defs><radialGradient id="gh" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#f4ff8a"/><stop offset=".65" stop-color="#d4ec2c"/><stop offset="1" stop-color="#93a60f"/></radialGradient><clipPath id="ch"><circle cx="32" cy="32" r="29"/></clipPath></defs><circle cx="32" cy="32" r="29" fill="url(#gh)"/><g clip-path="url(#ch)" fill="none" stroke="#fff" stroke-width="3.2"><path d="M8 6c14 10 14 42 0 52"/><path d="M56 6c-14 10-14 42 0 52"/></g></svg></span><span>テニス</span></button>
   <div id="recover">保存していない録画が残っています。<div id="recInfo" style="margin:8px 0;line-height:1.7"></div><button id="recBtn">その録画を取り出す</button> <button id="recDel" style="background:#555;color:#fff">消す</button></div>
   <p class="note">・<b>アプリのように使うには</b>:Safariの下の共有ボタン(□に↑)→「ホーム画面に追加」。ホーム画面の「RALLY CUT」から開くと、アドレス欄が消えて全画面になります。<br>・撮った動画はスマホの中だけに保存されます。外には送られません。</p>
 </div>
@@ -204,7 +226,7 @@ body,button,input,select{font-family:"Shippori Mincho B1","Hiragino Mincho ProN"
   <label>大会名など(なくてもOK)</label>
   <input id="title" placeholder="例:札幌市中学新人戦 2回戦" maxlength="30">
   <label>画質</label>
-  <select id="q" class="seg"><option value="720">標準(1時間で約1.1GB)</option><option value="1080">高画質(1時間で約2.2GB)</option></select>
+  <select id="q" class="seg"><option value="480">低画質(1時間で約0.5GB)</option><option value="720" selected>標準(1時間で約1.1GB)</option><option value="1080">高画質(1時間で約2.4GB)</option></select>
   <button class="big" id="go">カメラを起動</button>
   <p class="note">・シングルスは選手1だけ入れてください。<br>・横向きでも縦向きでも撮れます。最初に「▶開始」を押したときの向きで、その試合の動画の向きが決まります。三脚などで固定してください。<br>・録画中は画面が消えないようにしてあります。電話に出ると録画が止まることがあります(それまでの分は残ります)。<br>・ボタンの使い方:「● 録画」→ サーブの前に「▶開始」で録画が回ります。サーブが入ったら「1st入った」か「2nd入った」。ダブルフォルトは「Wフォルト」(相手の点になります)。良いプレーは「ナイス」、悪いプレーは「ミス」。ポイントが決まったら取った方のボタンで録画が一時停止します。押し間違えたら「戻す」。<br>・右上の「−」「＋」でズームできます(録画中も使えます)。ピントは自動で合います。<br>・サーブの順番がずれたら、ポイント間に右上の「サーバー⇄」で入れ替えられます。</p>
 </div>
@@ -447,15 +469,15 @@ $("zIn").onclick=()=>setZoom(zi+1);$("zOut").onclick=()=>setZoom(zi-1);
 // 縦横はスマホの持ち方に合わせる(最初の「開始」で固定)。縦横比はスマホの画面に合わせる(16:9〜21:9)
 let portrait=false;
 function sizeCanvas(){
-  const hq=S.q==="1080";
+  const hq=S.q==="1080",lq=S.q==="480";
   portrait=video.videoHeight>video.videoWidth;
   const sw=Math.max(screen.width,screen.height),sh=Math.min(screen.width,screen.height);
   const ar=Math.min(21/9,Math.max(16/9,sw/sh));
-  if(portrait){const sh2=hq?1080:720;cv.width=sh2;cv.height=Math.round(sh2*ar/2)*2;}   // 縦は文字がつぶれないよう幅を広めに
-  else{const lg=hq?1920:1280;cv.width=lg;cv.height=Math.round(lg/ar/2)*2;}
+  if(portrait){const sh2=hq?1080:lq?480:720;cv.width=sh2;cv.height=Math.round(sh2*ar/2)*2;}   // 縦は文字がつぶれないよう幅を広めに
+  else{const lg=hq?1920:lq?854:1280;cv.width=lg;cv.height=Math.round(lg/ar/2)*2;}
 }
 async function startCam(){
-  const h=S.q==="1080"?1080:720,w=h===1080?1920:1280;
+  const h=S.q==="1080"?1080:S.q==="480"?480:720,w=h===1080?1920:h===480?854:1280;
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:w},height:{ideal:h},frameRate:{ideal:30}},audio:true});
   }catch(e){
@@ -714,7 +736,7 @@ function segAll(){document.querySelectorAll("select.seg").forEach(seg);}
 ["A1","A2","B1","B2"].forEach(i=>$(i).addEventListener("input",segAll));
 function setView(v){document.body.dataset.view=v;}
 function openSetup(sp){setView("setup-"+sp);
-  sport=sp;$("stitle").textContent=sp==="tennis"?"テニス(硬式)":"ソフトテニス";
+  sport=sp;$("stitle").textContent=sp==="tennis"?"テニス":"ソフトテニス";
   $("fmt").innerHTML=FMT[sp].map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
   $("tenOpt").style.display=sp==="tennis"?"":"none";
   try{const o=JSON.parse(localStorage.getItem("scorecam_set")||"null");if(o&&o.sport===sp&&o.fmt)$("fmt").value=o.fmt;}catch(e){}
