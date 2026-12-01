@@ -152,7 +152,7 @@ body,button,input,select{font-family:"Shippori Mincho B1","Hiragino Mincho ProN"
 #home .brand .kana{font-size:12px;letter-spacing:.6em;color:#f3d98a;margin-top:2px}
 #home .sub{text-align:center}
 .sport .ic{display:flex;align-items:center;justify-content:center;width:56px;height:56px;flex:none}
-.ball{width:52px;height:52px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+.ball{width:58px;height:58px}
 #done button.gold{background:linear-gradient(135deg,#b8862b,#f6e3a1 50%,#b8862b)!important;color:#17120a!important;border:1px solid #f6e3a1;letter-spacing:.06em;text-shadow:none;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 #done button.ghost{background:rgba(8,8,10,.45)!important;color:#f3d98a!important;border:1px solid rgba(243,217,138,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);letter-spacing:.04em}
 #done button.ghost.nice{border-color:#7be0a0;color:#a9f0c3!important}#done button.ghost.bad{border-color:#f08a8a;color:#f6b5b5!important}
@@ -216,6 +216,8 @@ body.single .dbl{display:none!important}
 #guide li{margin:4px 0}#guide b{color:#f6e3a1}
 #goGuide{justify-content:flex-start}
 body[data-view=guide] #bg .done{opacity:1}
+#home,#pick,#setup,#done,#guide{animation:pgIn .55s ease both}
+@keyframes pgIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body data-view="home">
@@ -224,8 +226,8 @@ body[data-view=guide] #bg .done{opacity:1}
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
-  <button class="sport" id="goSoft"><span class="ic"><svg class="ball" viewBox="0 0 64 64"><defs><radialGradient id="gs" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#eceff3"/><stop offset="1" stop-color="#b9bfc8"/></radialGradient></defs><circle cx="32" cy="32" r="29" fill="url(#gs)"/><text x="32" y="38.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="17" fill="#d8202a">N</text></svg></span><span>ソフトテニス</span></button>
-  <button class="sport" id="goTen"><span class="ic"><svg class="ball" viewBox="0 0 64 64"><defs><radialGradient id="gh" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#f4ff8a"/><stop offset=".65" stop-color="#d4ec2c"/><stop offset="1" stop-color="#93a60f"/></radialGradient><clipPath id="ch"><circle cx="32" cy="32" r="29"/></clipPath></defs><circle cx="32" cy="32" r="29" fill="url(#gh)"/><g clip-path="url(#ch)" fill="none" stroke="#fff" stroke-width="3.2"><path d="M8 6c14 10 14 42 0 52"/><path d="M56 6c-14 10-14 42 0 52"/></g></svg></span><span>テニス</span></button>
+  <button class="sport" id="goSoft"><span class="ic"><img class="ball" src="ball-soft.png" alt=""></span><span>ソフトテニス</span></button>
+  <button class="sport" id="goTen"><span class="ic"><img class="ball" src="ball-hard.png" alt=""></span><span>テニス</span></button>
   <button class="sport" id="goGuide"><span class="ic" style="font-size:34px">📖</span><span>使い方・説明</span></button>
   <div id="recover">保存していない録画が残っています。<div id="recInfo" style="margin:8px 0;line-height:1.7"></div><button id="recBtn">その録画を取り出す</button> <button id="recDel" style="background:#555;color:#fff">消す</button></div>
   <p class="note">・<b>アプリのように使うには</b>:Safariの下の共有ボタン(□に↑)→「ホーム画面に追加」。ホーム画面の「RALLY CUT」から開くと、アドレス欄が消えて全画面になります。<br>・撮った動画は、このサイトに送られることはありません。いったんスマホの中に置かれ、「保存する」を押したときに、保存先(写真アプリ・LINEなど)を自分で選びます。</p>
