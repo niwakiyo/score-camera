@@ -28,12 +28,12 @@ button{font:inherit;border:0;border-radius:14px;cursor:pointer;touch-action:mani
 #back{background:#333;color:#fff;padding:10px 14px;font-size:15px;margin-bottom:8px}
 #setup{display:none}
 #bg{position:fixed;inset:0;z-index:-1;background:#000;overflow:hidden}
-#bg .l{position:absolute;inset:0;background:center 59%/cover no-repeat;opacity:0;transition:opacity .45s ease;will-change:opacity}
+#bg .l{position:absolute;inset:0;background:center 59%/cover no-repeat;opacity:0;transition:opacity .7s ease;will-change:opacity}
 #bg .home{background-image:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.4) 30%,rgba(0,0,0,.2) 55%,rgba(0,0,0,.8)),url(bg-home.jpg)}
 #bg .soft{background-image:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.72)),url(bg-soft.jpg)}
 #bg .tennis{background-image:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.72)),url(bg-tennis.jpg)}
 #bg .done{background-image:linear-gradient(180deg,rgba(0,0,0,.65),rgba(0,0,0,.78)),url(bg-done.jpg)}
-body[data-view=home] #bg .home,body[data-view=setup-soft] #bg .soft,body[data-view=setup-tennis] #bg .tennis,body[data-view=done] #bg .done{opacity:1}
+body[data-view=home] #bg .home,body[data-view=setup-soft] #bg .soft,body[data-view=setup-tennis] #bg .tennis,body[data-view=type-soft] #bg .soft,body[data-view=type-tennis] #bg .tennis,body[data-view=done] #bg .done{opacity:1}
 body{background:transparent!important}
 #home h1,#setup h1,#done h1{color:#f3d98a;letter-spacing:.04em;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 .pair,#recover,.stat{background:rgba(10,14,24,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -192,6 +192,14 @@ body,button,input,select{font-family:"Shippori Mincho B1","Hiragino Mincho ProN"
 #vsug.on{display:block}#vsug .g{font-size:11px;letter-spacing:.15em;color:#f3d98a;padding:8px 12px 2px}
 #vsug button{display:block;width:100%;text-align:left;background:transparent;color:#eee;padding:11px 14px;font-size:15px;border-radius:0;border-top:1px solid rgba(255,255,255,.06)}
 #vsug button:active{background:rgba(243,217,138,.2)}
+#home,#pick,#setup,#done{animation:pgIn .45s ease both}
+@keyframes pgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* シングルス・ダブルスの選択 */
+#pick{display:none;max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px 40px}
+#pick h1{color:#f3d98a;font-size:30px;margin:6px 0 4px}#pick .sub{color:#ddd;margin:0 0 22px;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+#pick .sport{justify-content:center;font-size:24px;padding:28px 18px}
+#pick #pBack{background:var(--metal) padding-box,var(--silver) border-box;border:2px solid transparent;color:#f1f1f1;border-radius:22px;padding:10px 16px;font-size:15px;margin-bottom:8px}
+body.single .dbl{display:none!important}
 </style>
 </head>
 <body data-view="home">
@@ -206,25 +214,33 @@ body,button,input,select{font-family:"Shippori Mincho B1","Hiragino Mincho ProN"
   <p class="note">・<b>アプリのように使うには</b>:Safariの下の共有ボタン(□に↑)→「ホーム画面に追加」。ホーム画面の「RALLY CUT」から開くと、アドレス欄が消えて全画面になります。<br>・撮った動画はスマホの中だけに保存されます。外には送られません。</p>
 </div>
 
+<div id="pick">
+  <button id="pBack">← ホームへ</button>
+  <h1 id="ptitle">ソフトテニス</h1>
+  <p class="sub">試合の種類を選んでください</p>
+  <button class="sport" id="goSingle"><span>シングルス</span></button>
+  <button class="sport" id="goDouble"><span>ダブルス</span></button>
+</div>
+
 <div id="setup">
-  <button id="back">← ホームへ</button>
+  <button id="back">← もどる</button>
   <h1 id="stitle">ソフトテニス</h1>
   <label>試合の形式</label>
   <select id="fmt" class="seg"></select>
   <div id="tenOpt"><label>デュース</label><select id="noad" class="seg"><option value="0">デュースあり(アドバンテージ)</option><option value="1">ノーアドバンテージ(40-40の次で決まる)</option></select></div>
-  <fieldset class="pair"><legend>ペアA</legend>
-    <div class="row"><div><label>選手1</label><input id="A1" placeholder="例:山田" maxlength="10"></div><div><label>選手2</label><input id="A2" placeholder="例:佐藤" maxlength="10"></div></div>
+  <fieldset class="pair"><legend id="lgA">ペアA</legend>
+    <div class="row"><div><label>選手1</label><input id="A1" placeholder="例:山田" maxlength="10"></div><div class="dbl"><label>選手2</label><input id="A2" placeholder="例:佐藤" maxlength="10"></div></div>
     <label>学校・チーム(なくてもOK)</label><input id="tA" placeholder="例:手稲中" maxlength="12">
     <label>色</label><select class="seg sw" id="cA"><option value="#d23030">赤</option><option value="#1f5fd1">青</option><option value="#e08a00">オレンジ</option><option value="#2e9e4f">緑</option><option value="#7a3fc4">紫</option><option value="#333333">黒</option></select>
-    <label>このペアで先にサーブする人</label><select id="oA" class="seg"><option value="0">選手1</option><option value="1">選手2</option></select>
+    <label class="dbl">このペアで先にサーブする人</label><select id="oA" class="seg dbl"><option value="0">選手1</option><option value="1">選手2</option></select>
   </fieldset>
-  <fieldset class="pair"><legend>ペアB</legend>
-    <div class="row"><div><label>選手1</label><input id="B1" placeholder="例:鈴木" maxlength="10"></div><div><label>選手2</label><input id="B2" placeholder="例:高橋" maxlength="10"></div></div>
+  <fieldset class="pair"><legend id="lgB">ペアB</legend>
+    <div class="row"><div><label>選手1</label><input id="B1" placeholder="例:鈴木" maxlength="10"></div><div class="dbl"><label>選手2</label><input id="B2" placeholder="例:高橋" maxlength="10"></div></div>
     <label>学校・チーム(なくてもOK)</label><input id="tB" placeholder="例:稲積中" maxlength="12">
     <label>色</label><select class="seg sw" id="cB"><option value="#1f5fd1">青</option><option value="#d23030">赤</option><option value="#e08a00">オレンジ</option><option value="#2e9e4f">緑</option><option value="#7a3fc4">紫</option><option value="#333333">黒</option></select>
-    <label>このペアで先にサーブする人</label><select id="oB" class="seg"><option value="0">選手1</option><option value="1">選手2</option></select>
+    <label class="dbl">このペアで先にサーブする人</label><select id="oB" class="seg dbl"><option value="0">選手1</option><option value="1">選手2</option></select>
   </fieldset>
-  <label>第1ゲームでサーブするペア</label>
+  <label id="firstL">第1ゲームでサーブするペア</label>
   <select id="first" class="seg"><option value="A">ペアA</option><option value="B">ペアB</option></select>
   <label>記録する内容</label>
   <label class="chk"><span>サーブを記録<small>1st・2nd・Wフォルトの確率を出す</small></span><input type="checkbox" id="useServe" checked></label>
@@ -472,6 +488,11 @@ function loop(){
     cx.fillStyle="#000";cx.fillRect(0,0,cv.width,cv.height);
     cx.drawImage(video,(cv.width-dw)/2,(cv.height-dh)/2,dw,dh);
     drawBoard();
+    // ポイントの切れ目の速いトランジション:録画が再開した直後の0.3秒、黒からさっと明るくする
+    const ft=isLive()?performance.now()-segStart:1e9;
+    if(ft<300){const a=1-ft/300;cx.fillStyle=`rgba(0,0,0,${(a*a).toFixed(3)})`;cx.fillRect(0,0,cv.width,cv.height);
+      const g=cx.createLinearGradient(0,0,cv.width,0),px=cv.width*(ft/300);g.addColorStop(0,"rgba(243,217,138,0)");g.addColorStop(.5,`rgba(246,227,161,${(.55*a).toFixed(3)})`);g.addColorStop(1,"rgba(243,217,138,0)");
+      cx.fillStyle=g;cx.fillRect(px-cv.width*0.25,0,cv.width*0.5,cv.height);}
   }
   raf=requestAnimationFrame(loop);
 }
@@ -728,6 +749,7 @@ $("rec").onclick=async()=>{
 $("go").onclick=async()=>{
   const v=id=>$(id).value.trim();
   S={useServe:$("useServe").checked,useMark:$("useMark").checked,sport,fmt:$("fmt").value,games:+$("fmt").value||0,noad:$("noad").value==="1",a1:v("A1"),a2:v("A2"),tA:v("tA"),b1:v("B1"),b2:v("B2"),tB:v("tB"),cA:$("cA").value,cB:$("cB").value,title:v("title"),venue:v("venue"),q:$("q").value,first:$("first").value,oA:+$("oA").value,oB:+$("oB").value};
+  if(single){S.a2="";S.b2="";S.oA=0;S.oB=0;}S.single=single;
   S.nA=[S.a1,S.a2].filter(Boolean).join("・")||"A";S.nB=[S.b1,S.b2].filter(Boolean).join("・")||"B";
   try{localStorage.setItem("scorecam_set",JSON.stringify(S));}catch(e){}
   $("home").style.display="none";setView("cam");
@@ -754,7 +776,7 @@ function optLabel(sel,o){
 }
 function seg(sel){
   let box=sel.nextElementSibling;
-  if(!box||!box.classList.contains("segs")){box=document.createElement("div");box.className="segs"+(sel.classList.contains("sw")?" sw":"");sel.after(box);}
+  if(!box||!box.classList.contains("segs")){box=document.createElement("div");box.className="segs"+(sel.classList.contains("sw")?" sw":"")+(sel.classList.contains("dbl")?" dbl":"");sel.after(box);}
   box.innerHTML="";
   [...sel.options].forEach(o=>{
     const b=document.createElement("button");b.type="button";
@@ -798,8 +820,9 @@ window.addEventListener("popstate",e=>{
   try{
     if(v==="home")goHome();
     else if(v.startsWith("setup-"))openSetup(v.slice(6));
-    else if(v==="done"&&finalBlob){["home","setup","cam"].forEach(i=>$(i).style.display="none");$("done").style.display="block";setView("done");}
-    else if(v==="cam"&&camAlive()){["home","setup","done"].forEach(i=>$(i).style.display="none");$("cam").style.display="block";setView("cam");}
+    else if(v.startsWith("type-"))openPick(v.slice(5));
+    else if(v==="done"&&finalBlob){["home","pick","setup","cam"].forEach(i=>$(i).style.display="none");$("done").style.display="block";setView("done");}
+    else if(v==="cam"&&camAlive()){["home","pick","setup","done"].forEach(i=>$(i).style.display="none");$("cam").style.display="block";setView("cam");}
     else if(v==="cam"){openSetup(sport);}
     else goHome();
   }finally{popping=false;}
@@ -818,12 +841,26 @@ function openSetup(sp){setView("setup-"+sp);
   $("fmt").innerHTML=FMT[sp].map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
   $("tenOpt").style.display=sp==="tennis"?"":"none";
   try{const o=JSON.parse(localStorage.getItem("scorecam_set")||"null");if(o&&o.sport===sp&&o.fmt)$("fmt").value=o.fmt;}catch(e){}
-  ["home","cam","done"].forEach(i=>$(i).style.display="none");$("setup").style.display="block";scrollTo(0,0);segAll();
+  ["home","pick","cam","done"].forEach(i=>$(i).style.display="none");$("setup").style.display="block";scrollTo(0,0);segAll();
   try{localStorage.setItem("scorecam_sport",sp);}catch(e){}
 }
-$("goSoft").onclick=()=>openSetup("soft");$("goTen").onclick=()=>openSetup("tennis");
-function goHome(){["setup","cam","done"].forEach(i=>$(i).style.display="none");$("home").style.display="block";setView("home");scrollTo(0,0);}
-$("back").onclick=goHome;
+let single=false;
+function openPick(sp){
+  sport=sp;$("ptitle").textContent=sp==="tennis"?"テニス":"ソフトテニス";
+  ["home","setup","cam","done"].forEach(i=>$(i).style.display="none");$("pick").style.display="block";setView("type-"+sp);scrollTo(0,0);
+}
+function setSingle(v){
+  single=v;document.body.classList.toggle("single",v);
+  $("lgA").textContent=v?"選手A":"ペアA";$("lgB").textContent=v?"選手B":"ペアB";
+  $("firstL").textContent=v?"第1ゲームでサーブする人":"第1ゲームでサーブするペア";
+  document.querySelectorAll('#A1,#B1').forEach(i=>i.previousElementSibling.textContent=v?"名前":"選手1");
+  try{localStorage.setItem("scorecam_single",v?"1":"0");}catch(e){}
+}
+$("goSoft").onclick=()=>openPick("soft");$("goTen").onclick=()=>openPick("tennis");
+$("goSingle").onclick=()=>{setSingle(true);openSetup(sport);};$("goDouble").onclick=()=>{setSingle(false);openSetup(sport);};
+$("pBack").onclick=()=>history.back();
+function goHome(){["pick","setup","cam","done"].forEach(i=>$(i).style.display="none");$("home").style.display="block";setView("home");scrollTo(0,0);}
+$("back").onclick=()=>history.back();
 $("homeB").onclick=()=>{
   if(recording){alert("録画中です。右の「■ 終了」で録画を終えてから、ホームに戻ってください。");return;}
   if(!confirm("ホームに戻りますか?(この試合の点数はリセットされます)"))return;
