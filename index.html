@@ -199,8 +199,8 @@ body,button,input,select{font-family:"Shippori Mincho B1","Hiragino Mincho ProN"
 #pick #pBack{background:var(--metal) padding-box,var(--silver) border-box;border:2px solid transparent;color:#f1f1f1;border-radius:22px;padding:10px 16px;font-size:15px;margin-bottom:8px}
 body.single .dbl{display:none!important}
 /* ===== 木目(見本の画像に合わせた) ===== */
-:root{--wood:linear-gradient(180deg,rgba(255,235,200,.14),rgba(255,255,255,0) 40%,rgba(0,0,0,.28)),var(--wimg,url(wood-0.jpg)) var(--wpos,0 0)/700px auto;
- --woodOn:linear-gradient(180deg,rgba(255,240,210,.2),rgba(255,255,255,0) 40%,rgba(0,0,0,.2)),var(--wimgOn,url(wood-on-0.jpg)) var(--wpos,0 0)/700px auto}
+:root{--wood:linear-gradient(180deg,rgba(255,235,200,.06),rgba(255,255,255,0) 40%,rgba(0,0,0,.18)),var(--wimg,url(wood-0.webp)) center/cover no-repeat;
+ --woodOn:linear-gradient(180deg,rgba(255,240,210,.2),rgba(255,255,255,0) 40%,rgba(0,0,0,.2)),var(--wimgOn,url(wood-on-0.webp)) center/cover no-repeat}
 .segs:not(.sw) button,#setup input:not([type=checkbox]),#back,#pBack,#done button.ghost,#done .dtop button,.hi button,.chk,#pick .sport,#home .sport{
  background:var(--wood) padding-box,var(--goldB) border-box!important;border:2px solid transparent!important}
 .segs:not(.sw) button.on{background:var(--woodOn) padding-box,var(--goldB) border-box!important;color:#fff7df!important;box-shadow:0 0 16px rgba(243,217,138,.5),0 3px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,240,210,.3)!important}
@@ -309,7 +309,7 @@ body[data-view=guide] #bg .done{opacity:1}
   <input id="title" placeholder="例:札幌市中学新人戦 2回戦" maxlength="30">
   <label>大会会場(なくてもOK)</label>
   <input id="venue" placeholder="入力すると候補が出ます。手入力もOK" maxlength="30" autocomplete="off">
-  <div id="vsug"></div><datalist id="venues"><option value="札幌市円山庭球場">北海道</option><option value="札幌市平岸庭球場">北海道</option><option value="コミュニティドーム つどーむ(札幌)">北海道</option><option value="道立野幌総合運動公園(江別)">北海道</option><option value="サン・スポーツランド美唄テニスコート">北海道</option><option value="北見市東陵公園庭球場">北海道</option><option value="帯広市総合体育館">北海道</option><option value="湿原の風アリーナ釧路">北海道</option><option value="滝川市スポーツセンター">北海道</option><option value="有明テニスの森公園(東京)">東北・関東</option><option value="昭和の森テニスセンター(東京)">東北・関東</option><option value="石川スポーツグラウンドくろいそ(栃木)">東北・関東</option><option value="東山公園テニスセンター(名古屋)">中部・近畿</option><option value="岐阜メモリアルセンター 長良川テニスプラザ">中部・近畿</option><option value="四日市テニスセンター(三重)">中部・近畿</option><option value="伊勢市市営庭球場(三重)">中部・近畿</option><option value="靱テニスセンター(大阪)">中部・近畿</option><option value="ブルボンビーンズドーム(兵庫・三木)">中部・近畿</option><option value="広島広域公園テニスコート">中国・四国・九州</option><option value="博多の森テニス競技場(福岡)">中国・四国・九州</option><option value="佐賀県立森林公園テニスコート">中国・四国・九州</option><option value="SAGAサンライズパーク テニスフィールド(佐賀)">中国・四国・九州</option></datalist>
+  <div id="vsug"></div><datalist id="venues"><option value="札幌市円山庭球場">北海道(札幌・近郊)</option><option value="札幌市平岸庭球場">北海道(札幌・近郊)</option><option value="モエレ沼公園テニスコート(札幌)">北海道(札幌・近郊)</option><option value="コミュニティドーム つどーむ(札幌)">北海道(札幌・近郊)</option><option value="道立野幌総合運動公園テニスコート(江別)">北海道(札幌・近郊)</option><option value="道立野幌総合運動公園体育館(江別)">北海道(札幌・近郊)</option><option value="サン・スポーツランド美唄テニスコート">北海道(道内各地)</option><option value="滝川市スポーツセンター">北海道(道内各地)</option><option value="北見市東陵公園庭球場">北海道(道内各地)</option><option value="帯広市総合体育館">北海道(道内各地)</option><option value="帯広の森テニスコート">北海道(道内各地)</option><option value="湿原の風アリーナ釧路">北海道(道内各地)</option><option value="釧路町総合体育館">北海道(道内各地)</option><option value="花咲スポーツ公園庭球場(旭川)">北海道(道内各地)</option><option value="千代台公園庭球場(函館)">北海道(道内各地)</option><option value="有明テニスの森公園(東京)">東北・関東</option><option value="昭和の森テニスセンター(東京)">東北・関東</option><option value="白子町サニーコート(千葉)">東北・関東</option><option value="石川スポーツグラウンドくろいそ(栃木)">東北・関東</option><option value="東山公園テニスセンター(名古屋)">中部・近畿</option><option value="岐阜メモリアルセンター 長良川テニスプラザ">中部・近畿</option><option value="四日市テニスセンター(三重)">中部・近畿</option><option value="伊勢市市営庭球場(三重)">中部・近畿</option><option value="靱テニスセンター(大阪)">中部・近畿</option><option value="ブルボンビーンズドーム(兵庫・三木)">中部・近畿</option><option value="京都府立丹波自然運動公園テニスコート">中部・近畿</option><option value="広島広域公園テニスコート">中国・四国・九州</option><option value="博多の森テニス競技場(福岡)">中国・四国・九州</option><option value="志免町総合運動公園テニスコート(福岡)">中国・四国・九州</option><option value="佐賀県立森林公園テニスコート">中国・四国・九州</option><option value="SAGAサンライズパーク テニスフィールド(佐賀)">中国・四国・九州</option></datalist>
   <label>画質</label>
   <select id="q" class="seg"><option value="480">低画質(1時間で約0.5GB)</option><option value="720" selected>標準(1時間で約1.1GB)</option><option value="1080">高画質(1時間で約2.4GB)</option></select>
   <button class="big" id="go">カメラを起動</button>
@@ -893,7 +893,7 @@ let woodN=0;
 function woodAll(){
   document.querySelectorAll('.segs:not(.sw) button,#setup input:not([type=checkbox]),#back,#pBack,#done button.ghost,#done .dtop button,.hi button,.chk,.sport,#gBack,#guide details').forEach(el=>{
     if(el.dataset.w)return;const k=woodN++;el.dataset.w=1;
-    el.style.setProperty("--wimg",`url(wood-${(k*7)%6}.jpg)`);el.style.setProperty("--wimgOn",`url(wood-on-${k%3}.jpg)`);
+    const n=(k*5)%12;el.style.setProperty("--wimg",`url(wood-${n}.webp)`);el.style.setProperty("--wimgOn",`url(wood-on-${n}.webp)`);
     el.style.setProperty("--wpos",`${-((k*173)%600)}px ${-((k*61)%250)}px`);});
 }
 ["A1","A2","B1","B2"].forEach(i=>$(i).addEventListener("input",segAll));
