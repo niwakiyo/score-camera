@@ -283,7 +283,6 @@ body.single .dbl{display:none!important}
   <p id="sum" style="font-size:16px;line-height:1.7"></p>
   <div id="stats"></div>
   <button id="saveV" class="gold">動画を保存する(試合まるごと)</button>
-  <button id="saveJ" class="ghost">記録(点数・サーブ・時間)を保存する</button>
   <div id="links"></div>
   <p id="prog" style="color:#ffd54a"></p>
   <video id="pv" playsinline controls></video>
@@ -813,10 +812,6 @@ $("go").onclick=async()=>{
   updateButtons();
 };
 $("saveV").onclick=()=>shareOrDownload(finalBlob,fname(mime.includes("mp4")?"mp4":"webm"));
-$("saveJ").onclick=()=>{
-  const data={app:"scorecam",version:2,settings:S,mime,events,final:snap(),winner:M.winner};
-  shareOrDownload(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}),fname("json"));
-};
 $("again").onclick=async()=>{if(!confirm("この試合の動画は保存しましたか?次の試合を撮ると消えます。"))return;await clearSaved();location.reload();};
 
 /* ---------- 前回の入力を戻す ---------- */
