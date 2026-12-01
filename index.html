@@ -220,11 +220,16 @@ body.single .dbl{display:none!important}
 body[data-view=guide] #bg .done{opacity:1}
 #home,#pick,#setup,#done,#guide{animation:pgIn .55s ease both}
 @keyframes pgIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+/* iPhoneで画面切り替え中にチカチカするので、すりガラス効果は使わない */
+.pair,.chk,#recover,.stat,.sport,#bar2 button,#done #sum,#done button.ghost,.hi,#vsug,#zoom,#state,#top button{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#home,#pick,#setup,#done,#guide{will-change:opacity,transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+#ver{position:fixed;right:10px;bottom:calc(6px + env(safe-area-inset-bottom));font-size:10px;color:rgba(255,255,255,.45);pointer-events:none;z-index:5}
 </style>
 </head>
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
+<div id="ver">ver 20261202-0900</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -1000,6 +1005,14 @@ async function checkRecover(){
 }
 checkRecover();
 woodAll();
+/* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
+const APP_V="20261202-0900";
+async function checkUpdate(){
+  if(recording||starting||document.body.dataset.view==="cam")return;
+  try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
+    if(j.v&&j.v!==APP_V){const key="upd-"+j.v;if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,"1");location.replace(location.pathname+"?v="+encodeURIComponent(j.v));}}catch(e){}
+}
+checkUpdate();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate();});
 
 /* テスト用 */
 window.__t={newMatch,addPoint,isFinal,server,ptText,scoreLine};
