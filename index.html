@@ -287,12 +287,15 @@ body.single .dbl{display:none!important}
 .chk:has(input:checked)::after{content:"ON";color:#1a1408;background:#f6e3a1;border-color:#f6e3a1}
 .chk:active{transform:translateY(6px)!important;box-shadow:var(--b3dn)!important}
 .chk{position:relative}
+#bar #bStart{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.9)!important}
+#zoom button.lim{transform:translateY(6px)!important;box-shadow:var(--b3dn)!important;opacity:.55}
+@media (orientation:landscape){#top{top:calc(18% + env(safe-area-inset-top))!important}}
 </style>
 </head>
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261202-2005</div>
+<div id="ver">ver 20261202-2025</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -550,7 +553,8 @@ function updateButtons(){
   const sv=cur.srv&&cur.srv.s;
   $("s1").classList.toggle("sel",sv==="1");$("s2").classList.toggle("sel",sv==="2");
   $("bNice").classList.toggle("sel",cur.nice);$("bBad").classList.toggle("sel",cur.bad);
-  $("swap").style.display=phase==="wait"&&!M.done?"":"none";
+  $("swap").style.display=phase==="wait"&&!M.done&&!S.single?"":"none";
+  $("rec").style.display=recording?"":"none";   // 録画は「▶開始」で始まる。終了ボタンだけ出す
   const st=!recording?"録画前":(rec&&rec.state==="recording")?"● 録画中":"Ⅱ 一時停止";
   setState(st+"  "+(M.done?"試合終了":"サーブ:"+server(M,S,ord).name));
 }
@@ -561,8 +565,8 @@ function roundRect(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w
 function fit(t,maxW){if(cx.measureText(t).width<=maxW)return t;while(t.length>1&&cx.measureText(t+"…").width>maxW)t=t.slice(0,-1);return t+"…";}
 let statCache=null,statN=-1;
 function drawBoard(){
-  const W=cv.width,u=portrait?W/592:W/1280;   // 横は幅1280、縦は幅592を基準に大きさを合わせる
-  const x=18*u+(portrait?0:cv.width*0.02),y=cv.height*(portrait?0.12:0.10),rowH=62*u,nameW=300*u,cellW=58*u,ptW=110*u,setW=40*u;
+  const W=cv.width,u=portrait?W/700:W/1280;   // 横は幅1280、縦は幅592を基準に大きさを合わせる
+  const x=18*u+(portrait?0:cv.width*0.01),y=cv.height*0.025,rowH=62*u,nameW=300*u,cellW=58*u,ptW=110*u,setW=40*u;
   const ten=M.sport==="tennis",ns=ten?M.sets.length:0,bp=bigPoint(M);
   const w=nameW+ns*setW+cellW+ptW,h=rowH*2+(S.title?34*u:0);
   if(statN!==events.length){statCache=serveStats(events,S);statN=events.length;}
@@ -599,12 +603,13 @@ function drawBoard(){
   ["A","B"].forEach((p,ri)=>{if(bp[p])tag((p==="A"?S.nA:S.nB)+" "+BPT[bp[p]],BPC[bp[p]],"#fff",ri);});
   if(inTB(M)&&!M.done&&!bp.A&&!bp.B||inTB(M)&&!M.done&&portrait)tag(ten?"タイブレーク":"ファイナルゲーム","rgba(255,213,74,.95)","#1a1408",null);
   if(M.done)tag((M.winner==="A"?S.nA:S.nB)+" の勝ち","rgba(255,213,74,.95)","#1a1408",null);
-  if(S.venue){   // 会場名
-    cx.font=`bold ${15*u}px sans-serif`;const t="📍 "+S.venue,tw=Math.min(cx.measureText(t).width,W*0.5),bx=x,by=portrait?below:Math.max(below,y+h+8*u);
-    cx.globalAlpha=.8;cx.fillStyle="#050505";roundRect(bx,by,tw+20*u,30*u,15*u);cx.fill();cx.globalAlpha=1;
-    cx.strokeStyle="rgba(243,217,138,.8)";cx.lineWidth=1.2*u;roundRect(bx,by,tw+20*u,30*u,15*u);cx.stroke();
-    cx.fillStyle="#f3d98a";cx.fillText(fit(t,W*0.5),bx+10*u,by+15*u);
-  }
+  // 右上(点数板と反対側):日付と会場
+  {const d=recDate||new Date(),ds=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+   const lines=[ds].concat(S.venue?[S.venue]:[]);cx.font=`bold ${16*u}px sans-serif`;
+   const maxW=portrait?W*0.27:W*0.32,tw=Math.min(maxW,Math.max(...lines.map(t=>cx.measureText(t).width))),bw=tw+24*u,bh=lines.length*26*u+14*u,bx=W-bw-18*u,by=y;
+   cx.globalAlpha=.86;cx.fillStyle="#050505";roundRect(bx,by,bw,bh,10*u);cx.fill();cx.globalAlpha=1;
+   const gG2=cx.createLinearGradient(bx,0,bx+bw,0);gG2.addColorStop(0,"#b8862b");gG2.addColorStop(.5,"#f6e3a1");gG2.addColorStop(1,"#b8862b");cx.strokeStyle=gG2;cx.lineWidth=2*u;roundRect(bx,by,bw,bh,10*u);cx.stroke();
+   cx.textAlign="right";lines.forEach((t,i)=>{cx.fillStyle=i===0?"#f3d98a":"#fff";cx.font=`${i===0?"bold ":""}${(i===0?16:15)*u}px sans-serif`;cx.fillText(fit(t,maxW),bx+bw-12*u,by+7*u+13*u+i*26*u);});cx.textAlign="left";}
   cx.restore();
 }
 /* ---------- ポイントの切れ目のトランジション(毎回ちがう種類) ---------- */
@@ -682,6 +687,7 @@ async function setZoom(i){
     try{await vTrack().applyConstraints({advanced:[{zoom:hz}]});digiZ=1;}catch(e){digiZ=z;}
   }else digiZ=z;
   $("zVal").textContent=(z%1?String(z):z.toFixed(1))+"x";
+  $("zOut").classList.toggle("lim",zi===0);$("zIn").classList.toggle("lim",zi===ZS.length-1);
 }
 $("zIn").onclick=()=>setZoom(zi+1);$("zOut").onclick=()=>setZoom(zi-1);
 
@@ -737,7 +743,7 @@ async function startRec(){
   rec.ondataavailable=async e=>{if(e.data&&e.data.size&&db){try{await idb("chunks","readwrite",s=>s.add(e.data));}catch(x){memChunks.push(e.data);}}else if(e.data&&e.data.size)memChunks.push(e.data);};
   rec.onstop=finishRec;
   memChunks=[];
-  acc=0;segStart=0;recording=true;           // 実際に回すのは「開始」を押したとき
+  acc=0;segStart=0;recording=true;recDate=new Date();           // 実際に回すのは「開始」を押したとき
   ev({t:0,type:"rec_start",score:snap()});
   await saveMeta();
   keepAwake();
@@ -745,7 +751,7 @@ async function startRec(){
   $("rec").textContent="■ 終了";$("rec").classList.add("on");updateButtons();
 }
 function ev(o){o.w=Date.now();events.push(o);return o;}
-let acc=0,segStart=0;
+let acc=0,segStart=0,recDate=null;
 function isLive(){return rec&&rec.state==="recording";}
 // 動画の中の時間(一時停止していた分は入らない)
 function nowT(){if(!recording)return null;return Math.round(acc+(isLive()?performance.now()-segStart:0))/1000;}
@@ -1086,7 +1092,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261202-2005";
+const APP_V="20261202-2025";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
