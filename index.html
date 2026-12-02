@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="RALLY CUT">
 <title>RALLY CUT</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&display=swap" rel="stylesheet">
@@ -239,18 +239,46 @@ body.single .dbl{display:none!important}
 #setup input:not([type=checkbox]):focus{border-color:#f6e3a1!important;box-shadow:inset 0 3px 8px rgba(0,0,0,.55),0 0 12px rgba(243,217,138,.4)!important}
 #guide summary{border:0!important;border-radius:0!important;box-shadow:none!important}
 .chk:active{transform:none!important}
+/* ===== もっと立体的なボタン(縁の丸み・厚み・押すと沈む) ===== */
+:root{
+ --b3bg:radial-gradient(130% 95% at 50% -10%,rgba(255,255,255,.42),rgba(255,255,255,.10) 42%,rgba(255,255,255,0) 58%),linear-gradient(180deg,rgba(46,40,30,.55),rgba(8,7,6,.72));
+ --b3on:radial-gradient(130% 95% at 50% -10%,rgba(255,246,214,.55),rgba(246,214,140,.22) 42%,rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(176,132,52,.62),rgba(82,58,18,.78));
+ --b3up:0 7px 0 #6e501c,0 9px 0 rgba(0,0,0,.35),0 14px 24px rgba(0,0,0,.5),inset 0 2px 1px rgba(255,255,255,.6),inset 0 -5px 9px rgba(0,0,0,.55),inset 4px 0 7px rgba(255,255,255,.10),inset -4px 0 7px rgba(0,0,0,.3);
+ --b3dn:0 1px 0 #6e501c,0 2px 5px rgba(0,0,0,.45),inset 0 5px 12px rgba(0,0,0,.6),inset 0 -1px 2px rgba(255,255,255,.18),0 0 16px rgba(243,217,138,.35)}
+.segs:not(.sw) button,#setup input:not([type=checkbox]),#back,#pBack,#done button.ghost,#done button.gold,#done .dtop button,.hi button,.sport,#home .sport,#pick .sport,#gBack,#go,
+#bar button,#bar2 button,#top button,#vsug button{
+ background:var(--b3bg)!important;background-clip:padding-box!important;border:1.5px solid rgba(236,208,140,.9)!important;border-radius:16px!important;
+ box-shadow:var(--b3up)!important;transform:translateY(0);transition:transform .08s ease,box-shadow .08s ease!important;color:#fff7e6!important;text-shadow:0 1px 2px rgba(0,0,0,.9)!important}
+.segs:not(.sw) button:active,#back:active,#pBack:active,#done button.ghost:active,#done button.gold:active,#done .dtop button:active,.hi button:active,#home .sport:active,#pick .sport:active,#gBack:active,#go:active,
+#bar button:active,#bar2 button:active,#top button:active,#vsug button:active{transform:translateY(6px)!important;box-shadow:var(--b3dn)!important}
+/* 選んでいる・入力済み=押した状態のまま */
+.segs:not(.sw) button.on,#bar2 button.sel,#setup input:not([type=checkbox]):not(:placeholder-shown){background:var(--b3on)!important;transform:translateY(6px)!important;box-shadow:var(--b3dn)!important;border-color:#f6e3a1!important}
+#setup input:not([type=checkbox]):focus{transform:translateY(3px)!important;box-shadow:0 4px 0 #6e501c,inset 0 4px 10px rgba(0,0,0,.55),0 0 14px rgba(243,217,138,.5)!important}
+#setup input::placeholder{color:rgba(255,247,230,.55)!important}
+#go,#done button.gold{background:var(--b3on)!important}
+/* 撮影画面:ペアの色を生かした立体ボタン */
+#bar #bA{background:radial-gradient(130% 95% at 50% -10%,rgba(255,255,255,.4),rgba(255,255,255,0) 55%),linear-gradient(180deg,color-mix(in srgb,var(--ca) 70%,#000),color-mix(in srgb,var(--ca) 35%,#000))!important}
+#bar #bB{background:radial-gradient(130% 95% at 50% -10%,rgba(255,255,255,.4),rgba(255,255,255,0) 55%),linear-gradient(180deg,color-mix(in srgb,var(--cb) 70%,#000),color-mix(in srgb,var(--cb) 35%,#000))!important}
+#bar.wait #bA,#bar.wait #bB,#bar.play #bStart{filter:saturate(.25) brightness(.75)}
+#bar #bStart{background:var(--b3on)!important}
+#bar2 #bNice.sel{background:radial-gradient(130% 95% at 50% -10%,rgba(255,255,255,.45),rgba(255,255,255,0) 55%),linear-gradient(180deg,#2f9a58,#0f4a26)!important}
+#bar2 #bBad.sel{background:radial-gradient(130% 95% at 50% -10%,rgba(255,255,255,.45),rgba(255,255,255,0) 55%),linear-gradient(180deg,#b23434,#5a1010)!important}
+#rec{background:radial-gradient(130% 95% at 50% -10%,rgba(255,255,255,.45),rgba(255,255,255,0) 55%),linear-gradient(180deg,#c42a2a,#5e0d0d)!important}
+#bar{padding-bottom:calc(14px + env(safe-area-inset-bottom))!important}
+#bar2{bottom:calc(86px + env(safe-area-inset-bottom))!important}
+.gico{width:40px;height:40px}
 </style>
 </head>
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261202-1300</div>
+<div id="ver">ver 20261202-1345</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
   <button class="sport" id="goSoft"><span class="ic"><img class="ball" src="ball-soft.png?v=4" alt=""></span><span>ソフトテニス</span></button>
   <button class="sport" id="goTen"><span class="ic"><img class="ball" src="ball-hard.png?v=5" alt=""></span><span>テニス</span></button>
-  <button class="sport" id="goGuide"><span class="ic" style="font-size:34px">📖</span><span>使い方・説明</span></button>
+  <button class="sport" id="goGuide"><span class="ic"><svg class="gico" viewBox="0 0 48 48"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#e2b75a"/><stop offset=".55" stop-color="#a87a28"/><stop offset="1" stop-color="#f0d282"/></linearGradient></defs><path d="M6 10c6-2 12-2 18 2v28c-6-4-12-4-18-2z" fill="url(#gg)" stroke="#5a4012" stroke-width="1"/><path d="M42 10c-6-2-12-2-18 2v28c6-4 12-4 18-2z" fill="url(#gg)" stroke="#5a4012" stroke-width="1"/><path d="M10 16c4-1 8-1 11 1M10 21c4-1 8-1 11 1M10 26c4-1 8-1 11 1M27 17c3-2 7-2 11-1M27 22c3-2 7-2 11-1M27 27c3-2 7-2 11-1" stroke="#6b4a14" stroke-width="1.2" fill="none" opacity=".6"/></svg></span><span>使い方・説明</span></button>
   <div id="recover">保存していない録画が残っています。<div id="recInfo" style="margin:8px 0;line-height:1.7"></div><button id="recBtn">その録画を取り出す</button> <button id="recDel" style="background:#555;color:#fff">消す</button></div>
 </div>
 
@@ -1036,7 +1064,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261202-1300";
+const APP_V="20261202-1345";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
