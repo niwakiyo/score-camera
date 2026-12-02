@@ -28,14 +28,16 @@ button{font:inherit;border:0;border-radius:14px;cursor:pointer;touch-action:mani
 #back{background:#333;color:#fff;padding:10px 14px;font-size:15px;margin-bottom:8px}
 #setup{display:none}
 #bg{position:fixed;top:0;left:0;right:0;height:100lvh;min-height:100%;z-index:-1;background:#000;overflow:hidden}
-#bg .l{position:absolute;inset:0;background:center 59%/cover no-repeat;opacity:0;transition:opacity 1.3s ease;will-change:opacity}
+#bg .l{position:absolute;inset:-3%;background:center 59%/cover no-repeat;opacity:0;z-index:0}
+#bg .l.on{opacity:1;z-index:1}
+#bg .l.in{opacity:1;z-index:2;animation:bgIn 1.4s cubic-bezier(.25,.6,.3,1) both}
+@keyframes bgIn{0%{opacity:0;filter:blur(18px);transform:scale(1.06)}35%{opacity:.55;filter:blur(10px)}70%{opacity:.9;filter:blur(3px)}100%{opacity:1;filter:blur(0);transform:scale(1)}}
 #bg .home{background-image:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.4) 30%,rgba(0,0,0,.2) 55%,rgba(0,0,0,.8)),url(bg-home.jpg)}
 #bg .soft{background-image:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.72)),url(bg-soft.jpg)}
 #bg .tennis{background-image:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.72)),url(bg-tennis.jpg)}
 #bg .ssoft{background-image:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.65)),url(bg-ssoft.jpg)}
 #bg .sten{background-image:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,.6)),url(bg-sten.jpg)}
 #bg .done{background-image:linear-gradient(180deg,rgba(0,0,0,.65),rgba(0,0,0,.78)),url(bg-done.jpg)}
-body[data-view=home] #bg .home,body[data-view=setup-soft] #bg .ssoft,body[data-view=setup-tennis] #bg .sten,body[data-view=type-soft] #bg .soft,body[data-view=type-tennis] #bg .tennis,body[data-view=done] #bg .done{opacity:1}
 body{background:transparent!important}
 #home h1,#setup h1,#done h1{color:#f3d98a;letter-spacing:.04em;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 .pair,#recover,.stat{background:rgba(10,14,24,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -216,19 +218,33 @@ body.single .dbl{display:none!important}
 #guide ul,#guide ol,#guide p{margin:0;padding:12px 18px 14px 34px;line-height:1.75;font-size:15px;color:#eee}#guide p{padding-left:18px}
 #guide li{margin:4px 0}#guide b{color:#f6e3a1}
 #goGuide{justify-content:flex-start}
-body[data-view=guide] #bg .done{opacity:1}
 #home,#pick,#setup,#done,#guide{animation:pgIn .55s ease both}
 @keyframes pgIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 /* iPhoneで画面切り替え中にチカチカするので、すりガラス効果は使わない */
 .pair,.chk,#recover,.stat,.sport,#bar2 button,#done #sum,#done button.ghost,.hi,#vsug,#zoom,#state,#top button{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #home,#pick,#setup,#done,#guide{will-change:opacity,transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 #ver{position:fixed;right:10px;bottom:calc(6px + env(safe-area-inset-bottom));font-size:10px;color:rgba(255,255,255,.45);pointer-events:none;z-index:5}
+/* ===== 立体的なボタン(木目はやめた) ===== */
+.segs:not(.sw) button,#setup input:not([type=checkbox]),#back,#pBack,#done button.ghost,#done .dtop button,.hi button,.chk,.sport,#home .sport,#pick .sport,#gBack,#guide summary{
+ background:linear-gradient(180deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.10) 46%,rgba(0,0,0,.12) 54%,rgba(0,0,0,.38) 100%),rgba(20,17,12,.52)!important;
+ background-clip:padding-box!important;border:1.5px solid rgba(233,205,140,.85)!important;
+ box-shadow:0 6px 0 rgba(128,94,32,.95),0 12px 20px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.45),inset 0 -3px 6px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,235,180,.15)!important;
+ transition:transform .08s ease,box-shadow .08s ease,background .15s ease;transform:translateY(0)}
+.segs:not(.sw) button:active,#back:active,#pBack:active,#done button.ghost:active,#done .dtop button:active,.hi button:active,.sport:active,#gBack:active,#guide summary:active,.chk:active,#home .sport:active,#pick .sport:active{
+ transform:translateY(5px)!important;box-shadow:0 1px 0 rgba(60,44,18,.75),0 3px 6px rgba(0,0,0,.45),inset 0 3px 8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1)!important}
+.segs:not(.sw) button.on{background:linear-gradient(180deg,rgba(255,240,200,.45) 0%,rgba(232,196,110,.28) 48%,rgba(160,118,40,.32) 52%,rgba(110,78,20,.45) 100%),rgba(60,45,15,.35)!important;
+ color:#fff7df!important;border-color:#f6e3a1!important;
+ box-shadow:0 2px 0 rgba(60,44,18,.75),0 0 18px rgba(243,217,138,.45),inset 0 3px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)!important;transform:translateY(4px)}
+#setup input:not([type=checkbox]){box-shadow:inset 0 3px 8px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.15)!important;background:rgba(0,0,0,.35)!important;transform:none}
+#setup input:not([type=checkbox]):focus{border-color:#f6e3a1!important;box-shadow:inset 0 3px 8px rgba(0,0,0,.55),0 0 12px rgba(243,217,138,.4)!important}
+#guide summary{border:0!important;border-radius:0!important;box-shadow:none!important}
+.chk:active{transform:none!important}
 </style>
 </head>
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261202-1215</div>
+<div id="ver">ver 20261202-1300</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -898,15 +914,13 @@ function seg(sel){
 function segAll(){document.querySelectorAll("select.seg").forEach(seg);woodAll();}
 /* 木目:画面ごとに上から順番に違う板を割り当てる(同じ画面に同じ木目は出ない・毎回同じ割り当て) */
 const WOOD_SEL='.segs:not(.sw) button,input:not([type=checkbox]),#back,#pBack,button.ghost,.dtop button,.hi button,.chk,.sport,#gBack,details';
-function woodAll(){
+function woodAll(){return;
   ["home","pick","setup","done","guide"].forEach(id=>{
     $(id).querySelectorAll(WOOD_SEL).forEach((el,k)=>{const n=(k+(id==="setup"?0:id==="home"?7:id==="pick"?19:id==="done"?29:37))%48;
       if(el.dataset.w==String(n))return;el.dataset.w=n;
       el.style.setProperty("--wimg",`url(wood-${n}.webp?v=5)`);el.style.setProperty("--wimgOn",`url(wood-on-${n}.webp?v=5)`);});
   });
 }
-/* 木目の画像を最初に全部読み込んでおく(切り替え時に画像が後から出てチカチカしないように) */
-for(let n=0;n<48;n++){new Image().src=`wood-${n}.webp?v=5`;new Image().src=`wood-on-${n}.webp?v=5`;}
 ["A1","A2","B1","B2"].forEach(i=>$(i).addEventListener("input",segAll));
 /* 会場の候補(iPhoneでも出るように自前で表示) */
 function showVenues(){
@@ -923,11 +937,23 @@ $("venue").addEventListener("blur",()=>setTimeout(()=>{$("vsug").className="";},
    画面が変わるたびに履歴に残す。Safariでは画面の端からのスワイプ、
    ホーム画面から開いたときは画面のどこでも左右スワイプで戻る・進む。 */
 let popping=false;
-function setView(v){
+const BGL={home:"home","type-soft":"soft","type-tennis":"tennis","setup-soft":"ssoft","setup-tennis":"sten",done:"done",guide:"done"};
+let bgNow=null;
+function bgTo(v){
+  const k=BGL[v];if(!k||k===bgNow)return;
+  const nl=document.querySelector("#bg ."+k),old=bgNow&&document.querySelector("#bg ."+bgNow);bgNow=k;
+  document.querySelectorAll("#bg .l").forEach(l=>{if(l!==nl&&l!==old)l.className=l.className.replace(/ (on|in)/g,"");});
+  if(old){old.classList.remove("in");old.classList.add("on");}   // 前の背景は消さずに下に残す
+  nl.classList.remove("on","in");void nl.offsetWidth;nl.classList.add("in");
+  nl.addEventListener("animationend",function f(){nl.removeEventListener("animationend",f);if(bgNow!==k)return;nl.classList.remove("in");nl.classList.add("on");
+    if(old&&old!==nl)old.classList.remove("on");},{once:false});
+}
+function setView(v){bgTo(v);
   document.body.dataset.view=v;
   if(!popping&&!(history.state&&history.state.v===v)){try{history.pushState({v},"");}catch(e){}}
 }
 try{history.replaceState({v:"home"},"");}catch(e){}
+bgTo("home");
 function camAlive(){return stream&&stream.getVideoTracks().some(t=>t.readyState==="live");}
 window.addEventListener("popstate",e=>{
   const v=(e.state&&e.state.v)||"home",now=document.body.dataset.view;
@@ -1010,7 +1036,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261202-1215";
+const APP_V="20261202-1300";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
