@@ -118,7 +118,6 @@ select.seg{display:none}
 /* ===== 明朝体と、背景が透けるボタン ===== */
 body,button,input,select{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif}
 .sport{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04))!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important;border:1px solid rgba(243,217,138,.6)!important;text-shadow:0 2px 8px rgba(0,0,0,.85)}
-#goSoft,#goTen{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.03))!important}
 #goSoft{box-shadow:inset 4px 0 0 #3fbf6a,0 8px 30px rgba(0,0,0,.35)!important}#goTen{box-shadow:inset 4px 0 0 #4a8ff0,0 8px 30px rgba(0,0,0,.35)!important}
 .pair{background:linear-gradient(rgba(10,12,20,.28),rgba(10,12,20,.28)) padding-box,linear-gradient(135deg,rgba(243,217,138,.8),rgba(243,217,138,.1) 50%,rgba(243,217,138,.6)) border-box!important;backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important}
 .chk,#recover,.stat{background:rgba(10,12,20,.3)!important;backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important}
@@ -201,7 +200,7 @@ body,button,input,select{font-family:"Shippori Mincho B1","Hiragino Mincho ProN"
 #pick #pBack{background:var(--metal) padding-box,var(--silver) border-box;border:2px solid transparent;color:#f1f1f1;border-radius:22px;padding:10px 16px;font-size:15px;margin-bottom:8px}
 body.single .dbl{display:none!important}
 /* ===== 木目(見本の画像に合わせた) ===== */
-:root{--wood:linear-gradient(180deg,rgba(255,235,200,.06),rgba(255,255,255,0) 40%,rgba(0,0,0,.18)),var(--wimg,url(wood-0.webp)) center/cover no-repeat;
+*{--wood:linear-gradient(180deg,rgba(255,235,200,.06),rgba(255,255,255,0) 40%,rgba(0,0,0,.18)),var(--wimg,url(wood-0.webp)) center/cover no-repeat;
  --woodOn:linear-gradient(180deg,rgba(255,240,210,.2),rgba(255,255,255,0) 40%,rgba(0,0,0,.2)),var(--wimgOn,url(wood-on-0.webp)) center/cover no-repeat}
 .segs:not(.sw) button,#setup input:not([type=checkbox]),#back,#pBack,#done button.ghost,#done .dtop button,.hi button,.chk,#pick .sport,#home .sport{
  background:var(--wood)!important;background-clip:padding-box!important;border:2px solid #d9b35a!important}
@@ -229,12 +228,12 @@ body[data-view=guide] #bg .done{opacity:1}
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261202-0900</div>
+<div id="ver">ver 20261202-1215</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
   <button class="sport" id="goSoft"><span class="ic"><img class="ball" src="ball-soft.png?v=4" alt=""></span><span>ソフトテニス</span></button>
-  <button class="sport" id="goTen"><span class="ic"><img class="ball" src="ball-hard.png?v=3" alt=""></span><span>テニス</span></button>
+  <button class="sport" id="goTen"><span class="ic"><img class="ball" src="ball-hard.png?v=5" alt=""></span><span>テニス</span></button>
   <button class="sport" id="goGuide"><span class="ic" style="font-size:34px">📖</span><span>使い方・説明</span></button>
   <div id="recover">保存していない録画が残っています。<div id="recInfo" style="margin:8px 0;line-height:1.7"></div><button id="recBtn">その録画を取り出す</button> <button id="recDel" style="background:#555;color:#fff">消す</button></div>
 </div>
@@ -884,25 +883,30 @@ function optLabel(sel,o){
 function seg(sel){
   let box=sel.nextElementSibling;
   if(!box||!box.classList.contains("segs")){box=document.createElement("div");box.className="segs"+(sel.classList.contains("sw")?" sw":"")+(sel.classList.contains("dbl")?" dbl":"");sel.after(box);}
-  box.innerHTML="";
-  [...sel.options].forEach(o=>{
-    const b=document.createElement("button");b.type="button";
-    if(sel.classList.contains("sw")){b.style.setProperty("--c",o.value);b.title=o.text;b.setAttribute("aria-label",o.text);}
-    else{const m=optLabel(sel,o).match(/^(.*?)\((.*)\)$/);if(m){b.textContent=m[1];const sm=document.createElement("small");sm.textContent=m[2];b.appendChild(sm);}else b.textContent=optLabel(sel,o);}
-    b.classList.toggle("on",o.value===sel.value);
-    b.onclick=()=>{sel.value=o.value;sel.dispatchEvent(new Event("change"));segAll();};
-    box.appendChild(b);
-  });
+  const opts=[...sel.options];
+  // ボタンを作り直さず、中身と選択だけ変える(作り直すと木目が読み込み直しになってチカチカする)
+  if(box.children.length!==opts.length||box.dataset.k!==opts.map(o=>o.value).join("|")){
+    box.innerHTML="";box.dataset.k=opts.map(o=>o.value).join("|");
+    opts.forEach(o=>{const b=document.createElement("button");b.type="button";
+      if(sel.classList.contains("sw")){b.style.setProperty("--c",o.value);b.title=o.text;b.setAttribute("aria-label",o.text);}
+      b.onclick=()=>{sel.value=o.value;sel.dispatchEvent(new Event("change"));segAll();};box.appendChild(b);});
+  }
+  opts.forEach((o,i)=>{const b=box.children[i];
+    if(!sel.classList.contains("sw")){const lb=optLabel(sel,o),m=lb.match(/^(.*?)\((.*)\)$/),html=m?esc(m[1])+"<small>"+esc(m[2])+"</small>":esc(lb);if(b.innerHTML!==html)b.innerHTML=html;}
+    b.classList.toggle("on",o.value===sel.value);});
 }
 function segAll(){document.querySelectorAll("select.seg").forEach(seg);woodAll();}
-/* 木目:ボタンごとに違う板・違う場所を使う(同じ模様が並ばないように) */
-let woodN=0;
+/* 木目:画面ごとに上から順番に違う板を割り当てる(同じ画面に同じ木目は出ない・毎回同じ割り当て) */
+const WOOD_SEL='.segs:not(.sw) button,input:not([type=checkbox]),#back,#pBack,button.ghost,.dtop button,.hi button,.chk,.sport,#gBack,details';
 function woodAll(){
-  document.querySelectorAll('.segs:not(.sw) button,#setup input:not([type=checkbox]),#back,#pBack,#done button.ghost,#done .dtop button,.hi button,.chk,.sport,#gBack,#guide details').forEach(el=>{
-    if(el.dataset.w)return;const k=woodN++;el.dataset.w=1;
-    const n=k%48;el.style.setProperty("--wimg",`url(wood-${n}.webp?v=4)`);el.style.setProperty("--wimgOn",`url(wood-on-${n}.webp?v=4)`);
-    el.style.setProperty("--wpos",`${-((k*173)%600)}px ${-((k*61)%250)}px`);});
+  ["home","pick","setup","done","guide"].forEach(id=>{
+    $(id).querySelectorAll(WOOD_SEL).forEach((el,k)=>{const n=(k+(id==="setup"?0:id==="home"?7:id==="pick"?19:id==="done"?29:37))%48;
+      if(el.dataset.w==String(n))return;el.dataset.w=n;
+      el.style.setProperty("--wimg",`url(wood-${n}.webp?v=5)`);el.style.setProperty("--wimgOn",`url(wood-on-${n}.webp?v=5)`);});
+  });
 }
+/* 木目の画像を最初に全部読み込んでおく(切り替え時に画像が後から出てチカチカしないように) */
+for(let n=0;n<48;n++){new Image().src=`wood-${n}.webp?v=5`;new Image().src=`wood-on-${n}.webp?v=5`;}
 ["A1","A2","B1","B2"].forEach(i=>$(i).addEventListener("input",segAll));
 /* 会場の候補(iPhoneでも出るように自前で表示) */
 function showVenues(){
@@ -1006,7 +1010,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261202-0900";
+const APP_V="20261202-1215";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
