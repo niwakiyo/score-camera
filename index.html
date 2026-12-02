@@ -312,12 +312,17 @@ body.single .dbl{display:none!important}
 #fsq .et{font-size:20px;color:#f3d98a;font-weight:700;margin-bottom:14px}#fsq .ebtn{display:flex;gap:12px}
 #fsq button{flex:1;padding:16px 10px;font-size:17px;font-weight:700;color:#fff;background:var(--b3bg);border:1.5px solid rgba(236,208,140,.9);border-radius:16px;box-shadow:var(--b3up)}
 #fsq button:active{transform:translateY(6px);box-shadow:var(--b3dn)}
+@media (orientation:portrait){
+ #bar2{flex-wrap:wrap;row-gap:12px!important}
+ #bar2 #s1,#bar2 #s2,#bar2 #sdf{flex:1 1 30%!important}
+ #bar2 #bNice,#bar2 #bBad{flex:1 1 45%!important}
+ #top{bottom:calc(230px + env(safe-area-inset-bottom))!important}#cam.land #rec{bottom:calc(230px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261203-0830</div>
+<div id="ver">ver 20261203-0930</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -549,7 +554,7 @@ let S={},M=null,hist=[],events=[],phase="wait",ord={A:0,B:0};
 let cur={srv:null,nice:false,bad:false};   // 今のポイントの記録
 let stream=null,rec=null,recording=false,wakeLock=null,raf=0,mime="";
 let video=document.createElement("video");video.muted=true;video.playsInline=true;video.setAttribute("playsinline","");
-const cv=$("view"),cx=cv.getContext("2d");
+const cv=$("view"),vcx=cv.getContext("2d"),rc=document.createElement("canvas"),rcx=rc.getContext("2d");let cx=vcx;   // rc=録画用(見えない)
 let finalBlob=null;
 
 /* ---------- 録画の一時保存(電源が落ちても残す) ---------- */
@@ -592,14 +597,15 @@ function drawBoard(){
   const W=cv.width,u=portrait?W/700:W/1280;   // 横は幅1280、縦は幅592を基準に大きさを合わせる
   const x=18*u+(portrait?0:cv.width*0.01),y=cv.height*0.025+(portrait?40*u:0),rowH=62*u,nameW=300*u,cellW=58*u,ptW=110*u,setW=40*u;
   const ten=M.sport==="tennis",ns=ten?M.sets.length:0,bp=bigPoint(M);
-  const w=nameW+ns*setW+cellW+ptW,h=rowH*2+(S.title?34*u:0);
+  const w=nameW+ns*setW+cellW+ptW,h=rowH*2+34*u;
   if(statN!==events.length){statCache=serveStats(events,S);statN=events.length;}
   const sv=M.done?null:server(M,S,ord);
   cx.save();cx.textBaseline="middle";
   cx.globalAlpha=.86;const bgG=cx.createLinearGradient(0,y,0,y+h);bgG.addColorStop(0,"#1a1a1d");bgG.addColorStop(1,"#030304");cx.fillStyle=bgG;roundRect(x,y,w,h,10*u);cx.fill();cx.globalAlpha=1;
   const gG=cx.createLinearGradient(x,0,x+w,0);gG.addColorStop(0,"#b8862b");gG.addColorStop(.5,"#f6e3a1");gG.addColorStop(1,"#b8862b");cx.strokeStyle=gG;cx.lineWidth=2*u;roundRect(x,y,w,h,10*u);cx.stroke();
   let yy=y;
-  if(S.title){cx.fillStyle="#f3d98a";cx.font=`bold ${19*u}px sans-serif`;cx.fillText(fit(S.title,w-24*u),x+12*u,yy+18*u);yy+=34*u;}
+  {const fm=fmtName();cx.font=`bold ${15*u}px sans-serif`;const fw=cx.measureText(fm).width;cx.fillStyle="#ffd54a";cx.textAlign="right";cx.fillText(fm,x+w-12*u,yy+18*u);cx.textAlign="left";
+   if(S.title){cx.fillStyle="#f3d98a";cx.font=`bold ${19*u}px sans-serif`;cx.fillText(fit(S.title,w-fw-40*u),x+12*u,yy+18*u);}yy+=34*u;}
   [["A",S.nA,S.cA,M.gA,S.tA],["B",S.nB,S.cB,M.gB,S.tB]].forEach((r,ri)=>{
     const ry=yy+ri*rowH,p=r[0];
     {const rg=cx.createLinearGradient(x,0,x+nameW,0);rg.addColorStop(0,r[2]+"cc");rg.addColorStop(1,r[2]+"22");cx.fillStyle=rg;roundRect(x+4*u,ry+4*u,nameW-6*u,rowH-8*u,6*u);cx.fill();}
@@ -639,21 +645,9 @@ function drawBoard(){
 }
 /* ---------- ポイントの切れ目のトランジション(毎回ちがう種類) ---------- */
 const TR=6,TRMS=600;let trType=0;
-const TRC=[["#0d2a6b","#1f4fb3"],["#0f4a2c","#2e8a52"],["#5a0f1c","#a3263a"],["#3a2a08","#b8862b"],["#7a2e12","#c4602c"],["#2a1650","#6a3fb0"]];
-function drawTransition(p){   // p:0→1  始めは濃く、だんだん透明に
-  const W=cv.width,H=cv.height,u=Math.min(W,H)/600,a=Math.pow(1-p,1.6),e=1-Math.pow(1-p,3),c=TRC[trType%TRC.length];
-  cx.save();cx.globalAlpha=a;
-  const g=cx.createLinearGradient(0,0,W,H);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);cx.fillStyle=g;cx.fillRect(0,0,W,H);
-  // 模様(種類ごとに変える)
-  cx.globalAlpha=a*.5;cx.strokeStyle="#f6e3a1";cx.lineWidth=2*u;
-  if(trType===1||trType===4){cx.strokeStyle="rgba(255,255,255,.8)";cx.strokeRect(W*.12,H*.18,W*.76,H*.64);cx.beginPath();cx.moveTo(W/2,H*.18);cx.lineTo(W/2,H*.82);cx.stroke();}
-  else if(trType===2){for(let r=1;r<5;r++){cx.beginPath();cx.arc(W/2,H/2,Math.min(W,H)*.12*r*(.8+.4*e),0,Math.PI*2);cx.stroke();}}
-  else{cx.translate(W*(e-.5)*.4,0);for(let i=-6;i<12;i++){cx.beginPath();cx.moveTo(i*W*.12,0);cx.lineTo(i*W*.12+H*.6,H);cx.stroke();}cx.setTransform(1,0,0,1,0,0);}
-  // 真ん中に金のロゴ
-  cx.globalAlpha=a;cx.textAlign="center";cx.textBaseline="middle";cx.font=`bold ${46*u}px serif`;
-  const lg=cx.createLinearGradient(0,H/2-30*u,0,H/2+30*u);lg.addColorStop(0,"#fff3c4");lg.addColorStop(.5,"#e2b75a");lg.addColorStop(1,"#a87a28");cx.fillStyle=lg;
-  cx.fillText("RALLY CUT",W/2,H/2-6*u*(1-e));cx.fillRect(W/2-90*u,H/2+34*u,180*u,2*u);
-  cx.restore();
+function drawTransition(p,next){   // p:0→1
+  if(!frozen)return;const a=Math.pow(1-p,1.6),W=cv.width,H=cv.height,z=1+.04*p;
+  cx.save();cx.globalAlpha=a;cx.drawImage(frozen,(W-W*z)/2,(H-H*z)/2,W*z,H*z);cx.restore();
 }
 /* ---------- ゲームが終わったときのカード(ゲームカウントを見せてから止める) ---------- */
 let boardBox=null,dateBox=null,placeN=0;
@@ -666,7 +660,7 @@ function placeOverlays(){
   st.style.left=(ox+boardBox.x*sc)+"px";st.style.top=(oy+(boardBox.y+boardBox.h)*sc+8)+"px";
   zm.style.left=(ox+dateBox.bx*sc-zm.offsetWidth-10)+"px";zm.style.top=(oy+dateBox.by*sc)+"px";
 }
-let card=null,cardTimer=0;const CARD_MS=1800;
+let card=null,cardTimer=0;const CARD_MS=2000;
 function drawCard(){
   const W=cv.width,H=cv.height,u=Math.min(W,H)/600,t=performance.now()-card.at,a=Math.min(1,t/200);
   const rows=card.rows,pw=Math.min(W*.94,760*u),rh=70*u,ph=60*u+rows.length*rh+(card.sub?34*u:10*u),px=(W-pw)/2,py=(H-ph)/2;
@@ -708,6 +702,7 @@ function poolPut(c){if(pool.length<40)pool.push(c);}
 function drawLive(g,W,H){const vw=video.videoWidth,vh=video.videoHeight,k=Math.max(W/vw,H/vh)*digiZ,dw=vw*k,dh=vh*k;g.fillStyle="#000";g.fillRect(0,0,W,H);g.drawImage(video,(W-dw)/2,(H-dh)/2,dw,dh);}
 function freeze(){if(!frozen||frozen.width!==cv.width||frozen.height!==cv.height){frozen=document.createElement("canvas");frozen.width=cv.width;frozen.height=cv.height;}
   const g=frozen.getContext("2d");drawLive(g,cv.width,cv.height);}
+function keepLast(){if(!frozen||frozen.width!==rc.width||frozen.height!==rc.height){frozen=document.createElement("canvas");frozen.width=rc.width;frozen.height=rc.height;}frozen.getContext("2d").drawImage(rc,0,0);}
 function clearBuf(){buf.forEach(f=>poolPut(f.c));buf=[];}
 function scoreAt(t){let s0=null;for(const h of scoreHist){if(h.t<=t)s0=h;else break;}return s0;}
 function pushScore(){scoreHist.push({t:performance.now(),M:JSON.parse(JSON.stringify(M)),ord:{...ord}});if(scoreHist.length>400)scoreHist.splice(0,200);}
@@ -716,17 +711,21 @@ function loop(){
     const vw=video.videoWidth,vh=video.videoHeight,W=cv.width,H=cv.height,now=performance.now();
     if(!(rec&&rec.state!=="inactive")&&(vh>vw)!==portrait)sizeCanvas();   // 録画が始まるまでは向きに合わせる
     const liveRec=isLive(),ft=liveRec?now-segStart:1e9;
-    if(liveRec&&now-lastCap>=30){const c=poolGet();drawLive(c.getContext("2d"),W,H);buf.push({t:now,c});lastCap=now;}   // 今の映像をためる
-    let dispT=now;
-    if(!liveRec){drawLive(cx,W,H);if(buf.length)clearBuf();}
-    else if(ft<DLY){if(frozen)cx.drawImage(frozen,0,0,W,H);else drawLive(cx,W,H);dispT=segStart;}
-    else{dispT=now-DLY;while(buf.length>1&&buf[1].t<=dispT)poolPut(buf.shift().c);if(buf.length)cx.drawImage(buf[0].c,0,0,W,H);}
-    // 点数板は、映っている場面の時点の点数を出す
-    const sh=liveRec?scoreAt(dispT):null;
-    if(sh){const rM=M,rO=ord;M=sh.M;ord=sh.ord;try{drawBoard();}finally{M=rM;ord=rO;}}else drawBoard();
-    if(ft<DLY)drawTransition(ft/DLY);   // ポイントの切れ目のトランジション
+    // --- 録画用:0.6秒遅れの映像+前の場面からのなめらかな切り替え+ゲームカウントの札 ---
+    if(liveRec){
+      if(now-lastCap>=30){const c=poolGet();drawLive(c.getContext("2d"),W,H);buf.push({t:now,c});lastCap=now;}
+      cx=rcx;let dispT;
+      if(ft<DLY){if(buf.length)rcx.drawImage(buf[0].c,0,0,W,H);dispT=segStart;}
+      else{dispT=now-DLY;while(buf.length>1&&buf[1].t<=dispT)poolPut(buf.shift().c);if(buf.length)rcx.drawImage(buf[0].c,0,0,W,H);}
+      const sh=scoreAt(dispT);
+      if(sh){const rM=M,rO=ord;M=sh.M;ord=sh.ord;try{drawBoard();}finally{M=rM;ord=rO;}}else drawBoard();
+      if(ft<DLY)drawTransition(ft/DLY);
+      if(card)drawCard();
+      cx=vcx;
+    }else if(buf.length)clearBuf();
+    // --- 撮影中に見る画面:今の映像そのまま(トランジションなし) ---
+    drawLive(vcx,W,H);drawBoard();
     if((++placeN)%6===0)placeOverlays();
-    if(card)drawCard();
   }
   raf=requestAnimationFrame(loop);
 }
@@ -761,6 +760,7 @@ function sizeCanvas(){
   const ar=Math.min(21/9,Math.max(16/9,sw/sh));
   if(portrait){const sh2=hq?1080:lq?480:720;cv.width=sh2;cv.height=Math.round(sh2*ar/2)*2;}   // 縦は文字がつぶれないよう幅を広めに
   else{const lg=hq?1920:lq?854:1280;cv.width=lg;cv.height=Math.round(lg/ar/2)*2;}
+  rc.width=cv.width;rc.height=cv.height;
 }
 async function startCam(){
   const h=S.q==="1080"?1080:S.q==="480"?480:720,w=h===1080?1920:h===480?854:1280;
@@ -796,7 +796,7 @@ let starting=false;
 async function startRec(){
   starting=true;
   await clearSaved();
-  const cs=cv.captureStream(30);
+  const cs=rc.captureStream(30);
   stream.getAudioTracks().forEach(t=>cs.addTrack(t));
   rec=newRecorder(cs,bitrate(cv.width,cv.height));
   mime=rec.mimeType||pickMime()||"video/mp4";
@@ -820,11 +820,11 @@ function live(on){
   try{
     if(on){
       if(rec.state==="recording")return;
-      freeze();clearBuf();pushScore();
+      clearBuf();pushScore();
       if(rec.state==="inactive")rec.start(2000);else if(rec.state==="paused")rec.resume();
       segStart=performance.now();trType=(trType+1+Math.floor(Math.random()*(TR-1)))%TR;
     }else if(rec.state==="recording"){
-      rec.pause();acc+=performance.now()-segStart;
+      keepLast();rec.pause();acc+=performance.now()-segStart;
       try{rec.requestData();}catch(e){}       // 止めた所までを保存
     }
   }catch(e){}
@@ -832,23 +832,53 @@ function live(on){
 function nowTotal(){const e=events.filter(x=>x.t!=null);return e.length?Math.max(...e.map(x=>x.t)):0;}
 /* 写真アプリで長さが「9,942時間」のようにおかしくならないよう、MP4の中の長さの数字を実際の長さに書き換える */
 async function fixDuration(blob,sec){
-  if(!sec||!/mp4/.test(blob.type))return blob;
-  const rd=async(o,n)=>new DataView(await blob.slice(o,o+n).arrayBuffer());
-  let off=0,moov=null;
-  while(off+8<=blob.size){const h=await rd(off,16);let sz=h.getUint32(0),hd=8;const t=String.fromCharCode(h.getUint8(4),h.getUint8(5),h.getUint8(6),h.getUint8(7));
-    if(sz===1){sz=Number(h.getBigUint64(8));hd=16;}if(sz===0)sz=blob.size-off;if(sz<8)break;
-    if(t==="moov"){moov={off,sz};break;}off+=sz;}
-  if(!moov||moov.sz>8e6)return blob;
-  const buf=new Uint8Array(await blob.slice(moov.off,moov.off+moov.sz).arrayBuffer()),dv=new DataView(buf.buffer);
-  let mts=1000;
-  const put=(p,v,big)=>{if(big)dv.setBigUint64(p,BigInt(Math.round(v)));else dv.setUint32(p,Math.min(4294967295,Math.round(v)));};
-  (function walk(o,end){while(o+8<=end){const sz=dv.getUint32(o),t=String.fromCharCode(buf[o+4],buf[o+5],buf[o+6],buf[o+7]);if(sz<8)return;const b=o+8,v=buf[b];
-    if(t==="mvhd"){if(v===1){mts=dv.getUint32(b+20);put(b+24,sec*mts,true);}else{mts=dv.getUint32(b+12);put(b+16,sec*mts);}}
-    else if(t==="tkhd"){if(v===1)put(b+28,sec*mts,true);else put(b+20,sec*mts);}
-    else if(t==="mdhd"){if(v===1){const ts=dv.getUint32(b+20);put(b+24,sec*ts,true);}else{const ts=dv.getUint32(b+12);put(b+16,sec*ts);}}
-    else if(t==="mehd"){if(v===1)put(b+4,sec*mts,true);else put(b+4,sec*mts);}
-    if(["moov","trak","mdia","mvex"].includes(t))walk(b,o+sz);o+=sz;}})(8,buf.length);
-  return new Blob([blob.slice(0,moov.off),buf,blob.slice(moov.off+moov.sz)],{type:blob.type});
+  // iPhoneの録画ファイルは、中の時刻が「スマホが起動してからの時間」などから始まり、止めた時間も入ってしまう。
+  // 断片(moof)ごとの時刻を0から順番につなぎ直し、全体の長さも書き直す。
+  if(!/mp4/.test(blob.type))return blob;
+  const rd=async(o,n)=>new Uint8Array(await blob.slice(o,o+n).arrayBuffer());
+  const boxes=[];let off=0;
+  while(off+8<=blob.size){const h=await rd(off,16),dv=new DataView(h.buffer);let sz=dv.getUint32(0),hd=8;const t=String.fromCharCode(h[4],h[5],h[6],h[7]);
+    if(sz===1){sz=Number(dv.getBigUint64(8));hd=16;}if(sz===0)sz=blob.size-off;if(sz<8||off+sz>blob.size+8)break;boxes.push({t,off,sz});off+=sz;}
+  const mv=boxes.find(b=>b.t==="moov");if(!mv||mv.sz>16e6)return blob;
+  const moov=await rd(mv.off,mv.sz),mdv=new DataView(moov.buffer);
+  const kids=(buf,dv,o,end,cb)=>{while(o+8<=end){const sz=dv.getUint32(o);if(sz<8)return;cb(String.fromCharCode(buf[o+4],buf[o+5],buf[o+6],buf[o+7]),o,sz);o+=sz;}};
+  let mvts=1000;const tr={};let curId=0;const trex={};
+  const g64=(dv,p)=>Number(dv.getBigUint64(p));
+  (function walk(o,end){kids(moov,mdv,o,end,(t,b,sz)=>{const v=moov[b+8];
+    if(t==="mvhd")mvts=mdv.getUint32(b+8+(v===1?20:12));
+    if(t==="tkhd"){curId=mdv.getUint32(b+8+(v===1?20:12));tr[curId]=tr[curId]||{};tr[curId].tkhd=b;}
+    if(t==="mdhd"){tr[curId].ts=mdv.getUint32(b+8+(v===1?20:12));tr[curId].mdhd=b;}
+    if(t==="trex"){const id=mdv.getUint32(b+12);trex[id]={dur:mdv.getUint32(b+20)};}
+    if(["moov","trak","mdia","mvex"].includes(t))walk(b+8,b+sz);});})(8,moov.length);
+  const acc={};const parts=[];let changed=false;
+  for(const b of boxes){
+    if(b.t!=="moof"){parts.push(b.t==="moov"?null:blob.slice(b.off,b.off+b.sz));continue;}
+    const m=await rd(b.off,b.sz),dv=new DataView(m.buffer);
+    kids(m,dv,8,m.length,(t,o,sz)=>{if(t!=="traf")return;let id=0,defDur=0,tfdt=-1,tv=0;const runs=[];
+      kids(m,dv,o+8,o+sz,(t2,o2,sz2)=>{const fl=dv.getUint32(o2+8)&0xffffff,v=m[o2+8];
+        if(t2==="tfhd"){id=dv.getUint32(o2+12);let q=o2+16;if(fl&1)q+=8;if(fl&2)q+=4;if(fl&8)defDur=dv.getUint32(q);}
+        if(t2==="tfdt"){tfdt=o2+12;tv=v;}
+        if(t2==="trun"){const n=dv.getUint32(o2+12);let q=o2+16;if(fl&1)q+=4;if(fl&4)q+=4;const per=((fl&0x100)?4:0)+((fl&0x200)?4:0)+((fl&0x400)?4:0)+((fl&0x800)?4:0);runs.push({n,q,per,hasDur:!!(fl&0x100)});}});
+      if(!defDur&&trex[id])defDur=trex[id].dur;
+      const ts=(tr[id]&&tr[id].ts)||mvts,cap=ts/2;let sum=0;const ds=[];
+      runs.forEach(r=>{for(let i=0;i<r.n;i++){const p=r.q+i*r.per;ds.push(r.hasDur?{p,d:dv.getUint32(p)}:{p:-1,d:defDur});}});
+      const normal=ds.map(x=>x.d).filter(d=>d>0&&d<=cap).sort((a,b)=>a-b),med=normal.length?normal[normal.length>>1]:Math.round(ts/30);
+      ds.forEach(x=>{let d=x.d;if(!(d>0)||d>cap){d=med;if(x.p>=0){dv.setUint32(x.p,d);}}sum+=d;});   // 止めていた間の長すぎる1コマを普通の長さに
+      if(tfdt>=0){const base=acc[id]||0;if(tv===1)dv.setBigUint64(tfdt,BigInt(base));else dv.setUint32(tfdt,base>>>0);changed=true;}
+      acc[id]=(acc[id]||0)+sum;});
+    parts.push(m);
+  }
+  // 全体の長さ
+  let total=0;if(changed)Object.keys(acc).forEach(id=>{const ts=(tr[id]&&tr[id].ts)||mvts;total=Math.max(total,acc[id]/ts);});else total=sec;if(!total)return blob;
+  const put=(p,v,big)=>{if(big)mdv.setBigUint64(p,BigInt(Math.round(v)));else mdv.setUint32(p,Math.min(4294967295,Math.round(v)));};
+  (function walk(o,end){kids(moov,mdv,o,end,(t,b,sz)=>{const q=b+8,v=moov[q];
+    if(t==="mvhd"){if(v===1)put(q+24,total*mvts,true);else put(q+16,total*mvts);}
+    else if(t==="tkhd"){if(v===1)put(q+28,total*mvts,true);else put(q+20,total*mvts);}
+    else if(t==="mdhd"){const ts=mdv.getUint32(q+(v===1?20:12));if(v===1)put(q+24,total*ts,true);else put(q+16,total*ts);}
+    else if(t==="mehd"){if(v===1)put(q+4,total*mvts,true);else put(q+4,total*mvts);}
+    if(["moov","trak","mdia","mvex"].includes(t))walk(q,b+sz);});})(8,moov.length);
+  const mi=boxes.findIndex(b=>b.t==="moov");parts[mi]=moov;
+  return new Blob(parts,{type:blob.type});
 }
 function snap(){const o={gA:M.gA,gB:M.gB,pA:M.pA,pB:M.pB};if(M.sport==="tennis"){o.sA=M.sA;o.sB=M.sB;}return o;}
 
@@ -1195,7 +1225,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261203-0830";
+const APP_V="20261203-0930";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
