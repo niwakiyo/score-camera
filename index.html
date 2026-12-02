@@ -267,12 +267,32 @@ body.single .dbl{display:none!important}
 #bar{padding-bottom:calc(14px + env(safe-area-inset-bottom))!important}
 #bar2{bottom:calc(86px + env(safe-area-inset-bottom))!important}
 .gico{width:40px;height:40px}
+/* 使い方の項目もボタンに */
+#guide details{background:transparent!important;border:0!important;margin:14px 0!important;overflow:visible!important}
+#guide summary{background:var(--b3bg)!important;border:1.5px solid rgba(236,208,140,.9)!important;border-radius:16px!important;box-shadow:var(--b3up)!important;transition:transform .08s,box-shadow .08s}
+#guide summary:active{transform:translateY(6px);box-shadow:var(--b3dn)!important}
+#guide details[open] summary{background:var(--b3on)!important;transform:translateY(6px);box-shadow:var(--b3dn)!important}
+#guide details>ul,#guide details>ol,#guide details>p{margin-top:12px;background:rgba(8,8,10,.55);border:1px solid rgba(236,208,140,.35);border-radius:14px}
+/* 色もボタンに */
+.segs.sw{gap:10px!important;padding:4px 0 10px}
+.segs.sw button{width:42px!important;height:42px!important;border-radius:50%!important;border:1.5px solid rgba(236,208,140,.9)!important;
+ background:radial-gradient(90% 80% at 35% 25%,rgba(255,255,255,.65),rgba(255,255,255,0) 45%),linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 45%,#000))!important;
+ box-shadow:0 5px 0 #6e501c,0 8px 14px rgba(0,0,0,.5),inset 0 -4px 6px rgba(0,0,0,.45)!important;transform:translateY(0)!important;transition:transform .08s,box-shadow .08s}
+.segs.sw button.on,.segs.sw button:active{transform:translateY(5px)!important;box-shadow:0 0 0 3px rgba(246,227,161,.9),0 0 14px rgba(243,217,138,.6),inset 0 4px 8px rgba(0,0,0,.55)!important}
+/* サーブを記録・ナイス/ミスもボタンに(押すとオン) */
+.chk{background:var(--b3bg)!important;border:1.5px solid rgba(236,208,140,.9)!important;border-radius:16px!important;box-shadow:var(--b3up)!important;transition:transform .08s,box-shadow .08s;cursor:pointer;margin:10px 0 14px!important}
+.chk input{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important}
+.chk::after{content:"OFF";font-size:13px;letter-spacing:.1em;color:#bbb;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:3px 10px;flex:none}
+.chk:has(input:checked){background:var(--b3on)!important;transform:translateY(6px);box-shadow:var(--b3dn)!important}
+.chk:has(input:checked)::after{content:"ON";color:#1a1408;background:#f6e3a1;border-color:#f6e3a1}
+.chk:active{transform:translateY(6px)!important;box-shadow:var(--b3dn)!important}
+.chk{position:relative}
 </style>
 </head>
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261202-1345</div>
+<div id="ver">ver 20261202-2005</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -983,7 +1003,8 @@ function setView(v){bgTo(v);
 try{history.replaceState({v:"home"},"");}catch(e){}
 bgTo("home");
 function camAlive(){return stream&&stream.getVideoTracks().some(t=>t.readyState==="live");}
-window.addEventListener("popstate",e=>{
+let lastNav=0;
+window.addEventListener("popstate",e=>{lastNav=Date.now();
   const v=(e.state&&e.state.v)||"home",now=document.body.dataset.view;
   if(now==="cam"&&v!=="cam"){
     if(recording||starting){try{history.pushState({v:"cam"},"");}catch(x){}alert("録画中です。「■ 終了」で録画を終えてから移動してください。");return;}
@@ -991,12 +1012,13 @@ window.addEventListener("popstate",e=>{
   }
   popping=true;
   try{
-    if(v==="home")goHome();
+    if(v==="home"&&now.startsWith("setup-")){openPick(now.slice(6));try{history.pushState({v:"type-"+now.slice(6)},"");}catch(x){}}
+    else if(v==="home")goHome();
     else if(v.startsWith("setup-"))openSetup(v.slice(6));
     else if(v.startsWith("type-"))openPick(v.slice(5));
     else if(v==="guide")openGuide();
-    else if(v==="done"&&finalBlob){["home","pick","setup","cam"].forEach(i=>$(i).style.display="none");$("done").style.display="block";setView("done");}
-    else if(v==="cam"&&camAlive()){["home","pick","setup","done"].forEach(i=>$(i).style.display="none");$("cam").style.display="block";setView("cam");}
+    else if(v==="done"&&finalBlob){["home","guide","pick","setup","cam"].forEach(i=>$(i).style.display="none");$("done").style.display="block";setView("done");}
+    else if(v==="cam"&&camAlive()){["home","guide","pick","setup","done"].forEach(i=>$(i).style.display="none");$("cam").style.display="block";setView("cam");}
     else if(v==="cam"){openSetup(sport);}
     else goHome();
   }finally{popping=false;}
@@ -1006,9 +1028,9 @@ window.addEventListener("popstate",e=>{
   let sx=0,sy=0,st=0,ok=false;
   document.addEventListener("touchstart",e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now();
     // Safariでは画面の端はSafari自身のスワイプに任せる。撮影画面では誤操作を防ぐため使わない
-    ok=e.touches.length===1&&document.body.dataset.view!=="cam"&&(standalone||(sx>30&&sx<innerWidth-30))&&!(e.target.closest&&e.target.closest("input,#vsug,video"));},{passive:true});
+    ok=e.touches.length===1&&document.body.dataset.view!=="cam"&&sx>30&&sx<innerWidth-30&&Date.now()-lastNav>700&&!(e.target.closest&&e.target.closest("input,#vsug,video"));},{passive:true});
   document.addEventListener("touchend",e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
-    if(Date.now()-st<700&&Math.abs(dx)>90&&Math.abs(dy)<Math.abs(dx)*0.5){if(dx>0)history.back();else history.forward();}},{passive:true});
+    if(Date.now()-st<700&&Math.abs(dx)>90&&Math.abs(dy)<Math.abs(dx)*0.5&&Date.now()-lastNav>700){lastNav=Date.now();if(dx>0)history.back();else history.forward();}},{passive:true});
 })();
 function openSetup(sp){setView("setup-"+sp);
   sport=sp;$("stitle").textContent=sp==="tennis"?"テニス":"ソフトテニス";
@@ -1031,7 +1053,7 @@ function setSingle(v){
   try{localStorage.setItem("scorecam_single",v?"1":"0");}catch(e){}
   segAll();
 }
-function openGuide(){["home","pick","setup","cam","done"].forEach(i=>$(i).style.display="none");$("guide").style.display="block";setView("guide");scrollTo(0,0);woodAll();}
+function openGuide(){document.querySelectorAll("#guide details").forEach((d,i)=>d.open=i===0);["home","pick","setup","cam","done"].forEach(i=>$(i).style.display="none");$("guide").style.display="block";setView("guide");scrollTo(0,0);woodAll();}
 $("goGuide").onclick=openGuide;$("gBack").onclick=()=>history.back();
 $("goSoft").onclick=()=>openPick("soft");$("goTen").onclick=()=>openPick("tennis");
 $("goSingle").onclick=()=>{setSingle(true);openSetup(sport);};$("goDouble").onclick=()=>{setSingle(false);openSetup(sport);};
@@ -1064,7 +1086,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261202-1345";
+const APP_V="20261202-2005";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
