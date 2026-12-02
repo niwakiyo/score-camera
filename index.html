@@ -289,13 +289,24 @@ body.single .dbl{display:none!important}
 .chk{position:relative}
 #bar #bStart{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.9)!important}
 #zoom button.lim{transform:translateY(6px)!important;box-shadow:var(--b3dn)!important;opacity:.55}
-@media (orientation:landscape){#top{top:calc(18% + env(safe-area-inset-top))!important}}
+@media (orientation:landscape){#top{top:calc(40% + env(safe-area-inset-top))!important}}
+#endq{display:none;position:absolute;inset:0;z-index:20;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+#endq .eb{background:rgba(10,9,7,.88);border:1.5px solid rgba(236,208,140,.9);border-radius:20px;padding:22px 20px;text-align:center;min-width:280px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+#endq .et{font-size:28px;color:#f3d98a;letter-spacing:.1em;font-weight:700}#endq .es{color:#ddd;margin:8px 0 16px;font-size:14px}
+#endq .ebtn{display:flex;gap:12px}#endq button{flex:1;padding:14px 10px;font-size:16px;font-weight:700;color:#fff;background:var(--b3bg);border:1.5px solid rgba(236,208,140,.9);border-radius:16px;box-shadow:var(--b3up)}
+#endq button:active{transform:translateY(6px);box-shadow:var(--b3dn)}#endq #eNext{background:var(--b3on)}
+/* 保存していない録画:ボタン式 */
+#recover{background:rgba(10,9,7,.7)!important;border:1.5px solid rgba(236,208,140,.9)!important;border-radius:18px!important;padding:16px!important;color:#f3d98a;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+#recInfo{color:#eee}
+#recover button{display:inline-block;margin:10px 8px 4px 0!important;padding:13px 18px!important;font-size:16px!important;font-weight:700;color:#fff7e6!important;border-radius:16px!important;border:1.5px solid rgba(236,208,140,.9)!important;background:var(--b3bg)!important;box-shadow:var(--b3up)!important;transition:transform .08s,box-shadow .08s}
+#recover #recBtn{background:var(--b3on)!important}
+#recover button:active{transform:translateY(6px);box-shadow:var(--b3dn)!important}
 </style>
 </head>
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261202-2025</div>
+<div id="ver">ver 20261202-2130</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -390,7 +401,9 @@ body.single .dbl{display:none!important}
 
 <div id="cam">
   <canvas id="view"></canvas>
-  <div id="top"><button id="homeB">🏠</button><span id="state">待機中</span><span id="zoom"><button id="zOut">−</button><b id="zVal">1.0x</b><button id="zIn">＋</button></span><button id="swap">サーバー⇄</button><button id="rec">● 録画</button></div>
+  <div id="top"><button id="homeB">🏠</button><span id="state">待機中</span><span id="zoom"><button id="zOut">−</button><b id="zVal">1.0x</b><button id="zIn">＋</button></span><button id="rec">● 録画</button></div>
+  <div id="endq"><div class="eb"><div class="et">試合終了</div><div class="es" id="ecount"></div>
+    <div class="ebtn"><button id="eUndo">↩ 間違い・戻す</button><button id="eNext">次へ ▶</button></div></div></div>
   <div id="bar2" class="bar">
     <button id="s1">1st入った</button><button id="s2">2nd入った</button><button id="sdf">Wフォルト</button>
     <button id="bNice">👍 ナイス</button><button id="bBad">👎 ミス</button>
@@ -553,8 +566,7 @@ function updateButtons(){
   const sv=cur.srv&&cur.srv.s;
   $("s1").classList.toggle("sel",sv==="1");$("s2").classList.toggle("sel",sv==="2");
   $("bNice").classList.toggle("sel",cur.nice);$("bBad").classList.toggle("sel",cur.bad);
-  $("swap").style.display=phase==="wait"&&!M.done&&!S.single?"":"none";
-  $("rec").style.display=recording?"":"none";   // 録画は「▶開始」で始まる。終了ボタンだけ出す
+    $("rec").style.display=recording?"":"none";   // 録画は「▶開始」で始まる。終了ボタンだけ出す
   const st=!recording?"録画前":(rec&&rec.state==="recording")?"● 録画中":"Ⅱ 一時停止";
   setState(st+"  "+(M.done?"試合終了":"サーブ:"+server(M,S,ord).name));
 }
@@ -578,6 +590,7 @@ function drawBoard(){
   if(S.title){cx.fillStyle="#f3d98a";cx.font=`bold ${19*u}px sans-serif`;cx.fillText(fit(S.title,w-24*u),x+12*u,yy+18*u);yy+=34*u;}
   [["A",S.nA,S.cA,M.gA,S.tA],["B",S.nB,S.cB,M.gB,S.tB]].forEach((r,ri)=>{
     const ry=yy+ri*rowH,p=r[0];
+    {const rg=cx.createLinearGradient(x,0,x+nameW,0);rg.addColorStop(0,r[2]+"cc");rg.addColorStop(1,r[2]+"22");cx.fillStyle=rg;roundRect(x+4*u,ry+4*u,nameW-6*u,rowH-8*u,6*u);cx.fill();}
     cx.fillStyle=r[2];cx.fillRect(x,ry+6*u,8*u,rowH-12*u);
     cx.fillStyle="#fff";cx.font=`bold ${23*u}px sans-serif`;
     cx.fillText(fit(r[1],nameW-28*u),x+20*u,ry+rowH*0.34);
@@ -898,6 +911,7 @@ function mark(type,side,noPush){
     addPoint(M,side);phase="wait";cur={srv:null,nice:false,bad:false};
     const gameEnd=M.gA+M.gB!==before.g||(M.sets&&M.sets.length!==before.sets)||M.done;
     if(gameEnd&&isLive()){card=makeCard(before);clearTimeout(cardTimer);cardTimer=setTimeout(endCard,CARD_MS);}
+    if(M.done)setTimeout(()=>{if(M.done)askEnd();},CARD_MS+100);
     else live(false);
     e.score=snap();e.done=M.done;
     if(navigator.vibrate)navigator.vibrate(40);
@@ -916,8 +930,19 @@ $("bA").onclick=()=>mark("point","A");
 $("bB").onclick=()=>mark("point","B");
 $("s1").onclick=()=>setServe("1");$("s2").onclick=()=>setServe("2");$("sdf").onclick=()=>setServe("df");
 $("bNice").onclick=()=>toggle("nice");$("bBad").onclick=()=>toggle("bad");
-$("swap").onclick=()=>{if(phase!=="wait"||M.done)return;const sv=server(M,S,ord);if(players(S,sv.p).length<2)return;push();ord[sv.p]=1-ord[sv.p];updateButtons();saveMeta();};
-$("bUndo").onclick=()=>{const h=hist.pop();if(!h)return;if(card){clearTimeout(cardTimer);card=null;}M=h.M;phase=h.phase;events.length=h.n;cur=h.cur;ord=h.ord;if(recording)live(phase==="play");updateButtons();saveMeta();};
+if($("swap"))$("swap").onclick=()=>{if(phase!=="wait"||M.done)return;const sv=server(M,S,ord);if(players(S,sv.p).length<2)return;push();ord[sv.p]=1-ord[sv.p];updateButtons();saveMeta();};
+$("bUndo").onclick=()=>{hideEnd();const h=hist.pop();if(!h)return;if(card){clearTimeout(cardTimer);card=null;}M=h.M;phase=h.phase;events.length=h.n;cur=h.cur;ord=h.ord;if(recording)live(phase==="play");updateButtons();saveMeta();};
+/* 試合が終わったら:6秒で自動で保存画面へ。間違えたときは「戻す」 */
+let endT=0;
+function askEnd(){
+  let n=6;$("endq").style.display="flex";$("ecount").textContent=n+"秒後に保存の画面へ進みます";
+  clearInterval(endT);endT=setInterval(()=>{n--;if(n<=0){clearInterval(endT);finishMatch();}else $("ecount").textContent=n+"秒後に保存の画面へ進みます";},1000);
+}
+function hideEnd(){clearInterval(endT);$("endq").style.display="none";}
+async function finishMatch(){hideEnd();if(!recording)return;if(card){clearTimeout(cardTimer);card=null;}
+  ev({t:nowT(),type:"rec_end",score:snap()});await saveMeta();if(rec&&rec.state!=="inactive")rec.stop();}
+$("eNext").onclick=finishMatch;
+$("eUndo").onclick=()=>{hideEnd();$("bUndo").onclick();};
 $("rec").onclick=async()=>{
   if(!recording){await startRec();}
   else if(confirm("録画を終わりますか?")){
@@ -1092,7 +1117,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261202-2025";
+const APP_V="20261202-2130";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
