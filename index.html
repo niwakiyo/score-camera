@@ -341,7 +341,7 @@ body.single .dbl{display:none!important}
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261203-1230</div>
+<div id="ver">ver 20261203-1300</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -546,7 +546,8 @@ function scoreLine(m,Ss){
 /* ---------- サーブの順番 ----------
    通常ゲーム:1ゲームを片方のペアがサーブ。ペアの2人が2ポイントずつ交代。
    ファイナルゲーム:2ポイントごとに両ペアが交互にサーブ。ペアの中も順番に交代。 */
-function players(Ss,p){const a=p==="A"?[Ss.a1,Ss.a2]:[Ss.b1,Ss.b2];const f=a.filter(Boolean);return f.length?f:[p==="A"?"A":"B"];}
+function players(Ss,p){const a=p==="A"?[Ss.a1,Ss.a2]:[Ss.b1,Ss.b2],t=(p==="A"?Ss.tA:Ss.tB)||p;if(Ss.single)return[a[0]||t];   // 名前が空なら学校・チーム名で代わりに出す
+  return[a[0]||t+"①",a[1]||t+"②"];}
 function server(m,Ss,ord){
   if(m.sport==="tennis"){
     const f=Ss.first,o=other(f),pf=players(Ss,f),po=players(Ss,o);
@@ -647,7 +648,7 @@ function drawBoard(){
       cx.font=`bold ${14*u}px ${GF}`;cx.fillStyle="#ffd54a";cx.fillText(svl,bx2+bs+5*u,ry+rowH*0.34);cx.font=`bold ${23*u}px ${GF}`;}
     // 2行目:学校名 と 選手ごとのファースト確率(●=今のサーバー)
     const parts=players(S,p).map((nm,i)=>{const o=statCache[p+i];return (sv&&sv.p===p&&sv.i===i&&!S.single?"▶":"")+nm+(S.useServe!==false?" 1st "+pct(o.f1,o.n):"");});
-    const line=(r[4]?r[4]+"  ":"")+parts.join("  ");
+    const hasNm=p==="A"?(S.a1||S.a2):(S.b1||S.b2),line=(r[4]&&hasNm?r[4]+"  ":"")+parts.join("  ");
     cx.fillStyle="#b8c2d6";cx.font=`${14*u}px ${GF}`;
     cx.fillText(fit(line,nameW-26*u),x+20*u,ry+rowH*0.74);
     cx.textAlign="center";
@@ -1253,10 +1254,11 @@ $("rec").onclick=async()=>{
     await recordSummary();rec.stop();}
 };
 $("go").onclick=async()=>{
+  try{document.activeElement&&document.activeElement.blur();}catch(e){}   // 変換中の文字も確定させてから読む
   const v=id=>$(id).value.trim();
   S={useServe:$("useServe").checked,useMark:$("useMark").checked,useStab:$("useStab").checked,sport,fmt:$("fmt").value,games:+$("fmt").value||0,noad:$("noad").value==="1",a1:v("A1"),a2:v("A2"),tA:v("tA"),b1:v("B1"),b2:v("B2"),tB:v("tB"),cA:$("cA").value,cB:$("cB").value,title:v("title"),venue:v("venue"),q:$("q").value,first:$("first").value,oA:+$("oA").value,oB:+$("oB").value};
   if(single){S.a2="";S.b2="";S.oA=0;S.oB=0;}S.single=single;
-  S.nA=[S.a1,S.a2].filter(Boolean).join("・")||"A";S.nB=[S.b1,S.b2].filter(Boolean).join("・")||"B";
+  S.nA=[S.a1,S.a2].filter(Boolean).join("・")||S.tA||"A";S.nB=[S.b1,S.b2].filter(Boolean).join("・")||S.tB||"B";
   try{localStorage.setItem("scorecam_set",JSON.stringify(S));}catch(e){}
   $("home").style.display="none";setView("cam");
   M=newMatch(S);firstSet=false;hist=[];events=[];phase="wait";ord={A:S.oA,B:S.oB};cur={srv:null,nice:false,bad:false};
@@ -1418,7 +1420,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261203-1230";
+const APP_V="20261203-1300";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
