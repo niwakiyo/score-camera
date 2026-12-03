@@ -335,18 +335,29 @@ body.single .dbl{display:none!important}
 .fimg{width:100%;display:block}.gw{font-size:12px;text-align:center;color:#fff}
 .gs{font-size:12.5px;color:#cfd6e4;margin-top:4px}.gm.fin{border-color:#f3d98a}
 .hi img.th{width:96px;height:54px;object-fit:cover;border-radius:8px;flex:none;background:#111;border:1px solid rgba(243,217,138,.35)}
+#fctl{display:none;position:fixed;left:8px;right:8px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:31;background:rgba(8,8,10,.72);border:1px solid rgba(243,217,138,.4);border-radius:14px;padding:8px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body.filemode #fctl.show{display:block}
+#fctl .fr{display:flex;gap:6px;align-items:center}#fctl .fr+.fr{margin-top:8px}
+#fctl button{flex:1;min-width:0;padding:10px 2px!important;font-size:14px!important;border-radius:10px;height:auto!important}
+#fctl button,#fsp #fspX{background:linear-gradient(180deg,#2c2516,#0d0a05)!important;color:#f3d98a!important;border:1px solid rgba(243,217,138,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 3px 0 #5a4416!important}
+#fctl input[type=range]{flex:1;accent-color:#d4af37}#fctl #fTime{color:#f3d98a;font-size:13px;white-space:nowrap}
+#fsp{display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:16px}#fsp.on{display:flex}
+#fsp .eb{background:rgba(12,10,6,.95);border:1px solid #d4af37;border-radius:18px;padding:18px;width:min(420px,100%)}#fsp .et{color:#f3d98a;font-size:20px;text-align:center;margin-bottom:14px}#fsp .ebtn{display:flex;gap:10px}#fsp .ebtn button{flex:1;padding:16px 4px}
 #state.onair{color:#ff5a5a!important}
 </style>
 </head>
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261203-1730</div>
+<div id="ver">ver 20261203-1800</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
   <button class="sport" id="goSoft"><span class="ic"><img class="ball" src="ball-soft.png?v=4" alt=""></span><span>ソフトテニス</span></button>
   <button class="sport" id="goTen"><span class="ic"><img class="ball" src="ball-hard.png?v=5" alt=""></span><span>テニス</span></button>
+  <button class="sport" id="goFile"><span class="ic">🎞️</span><span>撮影済みの動画から作る<small>写真アプリの試合動画を再生しながら点数を付けて編集</small></span></button>
+  <input type="file" id="fileIn" accept="video/*" style="display:none">
+  <div id="fsp"><div class="eb"><div class="et">どちらの試合の動画?</div><div class="ebtn"><button id="fspS" class="gold">ソフトテニス</button><button id="fspT" class="gold">テニス</button></div><button id="fspX" class="ghost" style="margin-top:10px;width:100%">やめる</button></div></div>
   <button class="sport" id="goGuide"><span class="ic"><svg class="gico" viewBox="0 0 48 48"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#e2b75a"/><stop offset=".55" stop-color="#a87a28"/><stop offset="1" stop-color="#f0d282"/></linearGradient></defs><path d="M6 10c6-2 12-2 18 2v28c-6-4-12-4-18-2z" fill="url(#gg)" stroke="#5a4012" stroke-width="1"/><path d="M42 10c-6-2-12-2-18 2v28c6-4 12-4 18-2z" fill="url(#gg)" stroke="#5a4012" stroke-width="1"/><path d="M10 16c4-1 8-1 11 1M10 21c4-1 8-1 11 1M10 26c4-1 8-1 11 1M27 17c3-2 7-2 11-1M27 22c3-2 7-2 11-1M27 27c3-2 7-2 11-1" stroke="#6b4a14" stroke-width="1.2" fill="none" opacity=".6"/></svg></span><span>使い方・説明</span></button>
   <div id="recover">保存していない録画が残っています。<div id="recInfo" style="margin:8px 0;line-height:1.7"></div><button id="recBtn">その録画を取り出す</button> <button id="recDel" style="background:#555;color:#fff">消す</button></div>
 </div>
@@ -438,6 +449,8 @@ body.single .dbl{display:none!important}
 <div id="cam">
   <canvas id="view"></canvas>
   <div id="top"><button id="homeB">🏠</button><span id="state">待機中</span><span id="zoom"><button id="zOut">−</button><b id="zVal">1.0x</b><button id="zIn">＋</button></span><button id="rec">● 録画</button></div>
+  <div id="fctl"><div class="fr"><button id="fB10">⏪10秒</button><button id="fB2">◀2秒</button><button id="fPP">▶ 確認</button><button id="fF2">2秒▶</button><button id="fF10">10秒⏩</button></div>
+    <div class="fr"><input type="range" id="fSeek" min="0" max="1000" value="0"><span id="fTime">0:00 / 0:00</span></div></div>
   <div id="fsq"><div class="eb"><div class="et" id="fsT">第1ゲームでサーブするのは?</div><div class="ebtn"><button id="fsA">A</button><button id="fsB">B</button></div></div></div>
   <div id="endq"><div class="eb"><div class="et">試合終了</div><div class="es" id="ecount"></div>
     <div class="ebtn"><button id="eUndo">↩ 間違い・戻す</button><button id="eNext">次へ ▶</button></div></div></div>
@@ -580,6 +593,8 @@ let S={},M=null,hist=[],events=[],phase="wait",ord={A:0,B:0};
 let cur={srv:null,nice:false,bad:false};   // 今のポイントの記録
 let stream=null,rec=null,recording=false,wakeLock=null,raf=0,mime="";
 let video=document.createElement("video");video.muted=true;video.playsInline=true;video.setAttribute("playsinline","");
+const camVideo=video,fileVideo=document.createElement("video");fileVideo.playsInline=true;fileVideo.setAttribute("playsinline","");fileVideo.preload="auto";
+let fileMode=false,fileURL=null,fileDate=null,fAC=null,fDst=null,fSeeking=false;
 const cv=$("view"),vcx=cv.getContext("2d"),rc=document.createElement("canvas"),rcx=rc.getContext("2d");let cx=vcx;   // rc=録画用(見えない)
 let finalBlob=null;
 
@@ -605,6 +620,7 @@ function applyNames(){
 let startLock=false,startLockT=0,playLock=false,playLockT=0;
 function updateButtons(){
   $("bStart").textContent=`▶ ${events.filter(e=>e.type==="point").length+1}本目 開始`;
+  $("fctl").classList.toggle("show",fileMode&&phase!=="play"&&!M.done);
   $("bar").className="bar "+(phase==="play"?"play":"wait")+(startLock&&phase!=="play"?" lock":"")+(playLock&&phase==="play"?" lock":"");
   const uS=S.useServe!==false,uM=S.useMark!==false;
   ["s1","s2","sdf"].forEach(i=>$(i).style.display=uS?"":"none");["bNice","bBad"].forEach(i=>$(i).style.display=uM?"":"none");
@@ -714,6 +730,7 @@ function placeOverlays(){
     const bar=$("bar").getBoundingClientRect(),b2=$("bar2"),ih=innerHeight;let top=bar.top;
     if(bar.height){b2.style.setProperty("bottom",(ih-bar.top+10)+"px","important");}
     const r2=b2.getBoundingClientRect();if(r2.height)top=r2.top;
+    const fc=$("fctl");if(fc.classList.contains("show")){fc.style.bottom=(ih-bar.top+10)+"px";const r3=fc.getBoundingClientRect();if(r3.height)top=Math.min(top,r3.top);}
     $("top").style.setProperty("bottom",(ih-top+10)+"px","important");
     if(dateBox){const r=cv.getBoundingClientRect(),sc=Math.min(r.width/cv.width,r.height/cv.height),ox=r.left+(r.width-cv.width*sc)/2,oy=r.top+(r.height-cv.height*sc)/2;
       zm0.style.position="fixed";zm0.classList.add("fitw");zm0.style.width=(dateBox.bw*sc)+"px";zm0.style.left=(ox+dateBox.bx*sc)+"px";zm0.style.top=(oy+(dateBox.by+dateBox.bh)*sc+6)+"px";}
@@ -851,12 +868,26 @@ function sizeCanvas(){
   const hq=S.q==="1080",lq=S.q==="480";
   portrait=video.videoHeight>video.videoWidth;
   const sw=Math.max(screen.width,screen.height),sh=Math.min(screen.width,screen.height);
-  const ar=Math.min(21/9,Math.max(16/9,sw/sh));
+  let ar=Math.min(21/9,Math.max(16/9,sw/sh));if(fileMode&&video.videoWidth)ar=Math.max(video.videoWidth,video.videoHeight)/Math.min(video.videoWidth,video.videoHeight);   // 動画から作る時は元の形のまま
   if(portrait){const sh2=hq?1080:lq?480:720;cv.width=sh2;cv.height=Math.round(sh2*ar/2)*2;}   // 縦は文字がつぶれないよう幅を広めに
   else{const lg=hq?1920:lq?854:1280;cv.width=lg;cv.height=Math.round(lg/ar/2)*2;}
   rc.width=cv.width;rc.height=cv.height;
 }
+async function startFile(){   // 撮影済みの動画をカメラの代わりに使う
+  try{if(!fAC){fAC=new (window.AudioContext||window.webkitAudioContext)();const src=fAC.createMediaElementSource(fileVideo);fDst=fAC.createMediaStreamDestination();src.connect(fDst);src.connect(fAC.destination);}fAC.resume();}catch(e){}
+  video=fileVideo;if(fileVideo.src!==fileURL)fileVideo.src=fileURL;
+  await new Promise(r=>{if(fileVideo.readyState>=1)r();else{fileVideo.onloadedmetadata=r;fileVideo.onerror=r;}});
+  if(!fileVideo.videoWidth){alert("この動画は読み込めませんでした");return false;}
+  await fileVideo.play().catch(()=>{});fileVideo.pause();try{fileVideo.currentTime=0;}catch(e){}
+  stream=new MediaStream(fDst?fDst.stream.getAudioTracks():[]);
+  sizeCanvas();initZoom();cancelAnimationFrame(raf);loop();fUpd();
+  return true;
+}
+function fUpd(){const d=fileVideo.duration||0,t=fileVideo.currentTime||0,f=x=>`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,"0")}`;
+  $("fTime").textContent=`${f(t)} / ${f(d)}`;if(!fSeeking)$("fSeek").value=d?Math.round(t/d*1000):0;$("fPP").textContent=fileVideo.paused?"▶ 確認":"❚❚ 止める";}
 async function startCam(){
+  if(fileMode)return startFile();
+  video=camVideo;
   const h=S.q==="1080"?1080:S.q==="480"?480:720,w=h===1080?1920:h===480?854:1280;
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:w},height:{ideal:h},frameRate:{ideal:30}},audio:true});
@@ -897,7 +928,7 @@ async function startRec(){
   rec.ondataavailable=async e=>{if(e.data&&e.data.size&&db){try{await idb("chunks","readwrite",s=>s.add(e.data));}catch(x){memChunks.push(e.data);}}else if(e.data&&e.data.size)memChunks.push(e.data);};
   rec.onstop=finishRec;
   memChunks=[];
-  acc=0;segStart=0;recording=true;recDate=new Date();savedFlag=false;           // 実際に回すのは「開始」を押したとき
+  acc=0;segStart=0;recording=true;recDate=(fileMode&&fileDate)||new Date();savedFlag=false;           // 実際に回すのは「開始」を押したとき
   ev({t:0,type:"rec_start",score:snap()});
   await saveMeta();
   keepAwake();
@@ -915,10 +946,11 @@ function live(on){
     if(on){
       if(rec.state==="recording")return;
       clearBuf();pushScore();
+      if(fileMode){fileVideo.play().catch(()=>{});}
       if(rec.state==="inactive")rec.start(2000);else if(rec.state==="paused")rec.resume();
       segStart=performance.now();trType=(trType+1+Math.floor(Math.random()*(TR-1)))%TR;
     }else if(rec.state==="recording"){
-      keepLast();rec.pause();acc+=performance.now()-segStart;
+      keepLast();rec.pause();acc+=performance.now()-segStart;if(fileMode)fileVideo.pause();
       try{rec.requestData();}catch(e){}       // 止めた所までを保存
     }
   }catch(e){}
@@ -1297,6 +1329,17 @@ $("go").onclick=async()=>{
 $("saveV").onclick=async()=>{const ok=await shareOrDownload(finalBlob,fname(mime.includes("mp4")?"mp4":"webm"));if(ok){savedFlag=true;await saveMeta();}};
 $("again").onclick=async()=>{if(!confirm("この試合の動画は保存しましたか?次の試合を撮ると消えます。"))return;closeTail();await clearSaved();location.reload();};
 
+/* ---------- 撮影済みの動画から作る ---------- */
+fileVideo.addEventListener("timeupdate",fUpd);fileVideo.addEventListener("play",fUpd);fileVideo.addEventListener("pause",fUpd);
+const fJump=d=>{if(phase==="play")return;fileVideo.currentTime=Math.max(0,Math.min((fileVideo.duration||0)-.1,fileVideo.currentTime+d));fUpd();};
+$("fB10").onclick=()=>fJump(-10);$("fB2").onclick=()=>fJump(-2);$("fF2").onclick=()=>fJump(2);$("fF10").onclick=()=>fJump(10);
+$("fPP").onclick=()=>{if(phase==="play")return;if(fileVideo.paused)fileVideo.play().catch(()=>{});else fileVideo.pause();};
+$("fSeek").oninput=()=>{fSeeking=true;if(fileVideo.duration)fileVideo.currentTime=$("fSeek").value/1000*fileVideo.duration;};
+$("fSeek").onchange=()=>{fSeeking=false;fUpd();};
+$("goFile").onclick=()=>{$("fileIn").value="";$("fileIn").click();};
+$("fileIn").onchange=()=>{const f=$("fileIn").files[0];if(!f)return;if(fileURL)URL.revokeObjectURL(fileURL);fileURL=URL.createObjectURL(f);fileDate=f.lastModified?new Date(f.lastModified):null;$("fsp").classList.add("on");};
+const fStart=sp=>{$("fsp").classList.remove("on");fileMode=true;document.body.classList.add("filemode");openPick(sp);};
+$("fspS").onclick=()=>fStart("soft");$("fspT").onclick=()=>fStart("tennis");$("fspX").onclick=()=>$("fsp").classList.remove("on");
 /* ---------- 前回の入力を戻す ---------- */
 let sport="soft";
 /* 選択肢(select)を、押せるボタンの並びに変える */
@@ -1399,7 +1442,7 @@ window.addEventListener("popstate",e=>{lastNav=Date.now();
     if(Date.now()-st<700&&Math.abs(dx)>90&&Math.abs(dy)<Math.abs(dx)*0.5&&Date.now()-lastNav>700){lastNav=Date.now();if(dx>0)history.back();else history.forward();}},{passive:true});
 })();
 function openSetup(sp){setView("setup-"+sp);
-  sport=sp;$("stitle").textContent=sp==="tennis"?"テニス":"ソフトテニス";
+  sport=sp;$("stitle").textContent=(sp==="tennis"?"テニス":"ソフトテニス")+(fileMode?"(撮影済みの動画)":"");
   $("fmt").innerHTML=FMT[sp].map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
   $("tenOpt").style.display=sp==="tennis"?"":"none";
   try{const o=JSON.parse(localStorage.getItem("scorecam_set")||"null");if(o&&o.sport===sp&&o.fmt)$("fmt").value=o.fmt;}catch(e){}
@@ -1424,7 +1467,8 @@ $("goGuide").onclick=openGuide;$("gBack").onclick=()=>history.back();
 $("goSoft").onclick=()=>openPick("soft");$("goTen").onclick=()=>openPick("tennis");
 $("goSingle").onclick=()=>{setSingle(true);openSetup(sport);};$("goDouble").onclick=()=>{setSingle(false);openSetup(sport);};
 $("pBack").onclick=()=>history.back();
-function goHome(){["guide","pick","setup","cam","done"].forEach(i=>$(i).style.display="none");$("home").style.display="block";setView("home");scrollTo(0,0);}
+function goHome(){if(fileMode&&!recording){fileMode=false;document.body.classList.remove("filemode");try{fileVideo.pause();}catch(e){}}
+["guide","pick","setup","cam","done"].forEach(i=>$(i).style.display="none");$("home").style.display="block";setView("home");scrollTo(0,0);}
 $("back").onclick=()=>history.back();
 $("homeB").onclick=()=>{
   if(recording){alert("録画中です。右の「■ 終了」で録画を終えてから、ホームに戻ってください。");return;}
@@ -1453,7 +1497,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261203-1730";
+const APP_V="20261203-1800";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
