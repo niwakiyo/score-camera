@@ -341,7 +341,7 @@ body.single .dbl{display:none!important}
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261203-1330</div>
+<div id="ver">ver 20261203-1630</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -360,7 +360,7 @@ body.single .dbl{display:none!important}
     <li>ポイントの間は録画を止めるので、出来上がりはプレーだけのサクサク見られる動画になる</li>
     <li>ゲームが終わるとゲームカウントを表示し、ポイントの切れ目にはトランジション(場面の切り替え効果)が入る</li>
     <li>サーブの1st・2nd・ダブルフォルトを記録して、選手ごとの確率を出す</li>
-    <li>ナイスプレー・ミスに印を付けて、あとでその場面だけを見たり、まとめた動画を作ったりできる</li>
+    <li>ナイスプレー・ミスプレーに印を付けて、あとでその場面だけを見たり、まとめた動画を作ったりできる</li>
     <li>セットポイント・マッチポイントは点数の色が変わる</li></ul></details>
   <details><summary>撮影までの流れ</summary><ol>
     <li>ホームで「ソフトテニス」か「テニス」を選ぶ</li>
@@ -372,7 +372,7 @@ body.single .dbl{display:none!important}
     <li><b>▶ 開始</b>:サーブの前に押す。ここから録画が回る</li>
     <li><b>1st入った・2nd入った</b>:サーブが入ったら押す</li>
     <li><b>Wフォルト</b>:ダブルフォルト。相手の点になって録画が止まる</li>
-    <li><b>👍 ナイス・👎 ミス</b>:プレー中に押すと、そのポイントに印が付く</li>
+    <li><b>👍 ナイスプレー・👎 ミスプレー</b>:プレー中に押すと、そのポイントに印が付く</li>
     <li><b>〇〇 取った</b>:ポイントが決まったら、取った方を押す。録画が一時停止する</li>
     <li><b>戻す</b>:押し間違えたときに1つ前に戻す</li>
     <li><b>サーバー⇄</b>:サーブの順番がずれたときに入れ替える(ポイントの間だけ)</li>
@@ -380,7 +380,7 @@ body.single .dbl{display:none!important}
   <details><summary>録画が終わったら</summary><ul>
     <li>「■ 終了」を押すと保存の画面になる</li>
     <li>「動画を保存する」→ 出てきた画面で「ビデオを保存」を選ぶと写真アプリに入る。LINEなどに直接送ることもできる</li>
-    <li>ナイス・ミスの一覧から「▶ 見る」でその場面を再生。チェックした場面を1本の動画にもできる(場面の長さと同じくらい時間がかかる)</li>
+    <li>ナイスプレー・ミスプレーの一覧から「▶ 見る」でその場面を再生。チェックした場面を1本の動画にもできる(場面の長さと同じくらい時間がかかる)</li>
     <li>保存しないままホームに戻っても、次に開いたときに「保存していない録画」から取り出せる</li></ul></details>
   <details><summary>画質と容量の目安(横向き・1時間)</summary><ul>
     <li>低画質:約0.5GB/標準:約1.1GB/高画質:約2.4GB</li>
@@ -423,7 +423,7 @@ body.single .dbl{display:none!important}
   <select id="first" class="seg" style="display:none" data-hide="1"><option value="A">ペアA</option><option value="B">ペアB</option></select>
   <label>記録する内容</label>
   <label class="chk"><span>サーブを記録<small>1st・2nd・Wフォルトの確率を出す</small></span><input type="checkbox" id="useServe" checked></label>
-  <label class="chk"><span>ナイス・ミス<small>良い場面・悪い場面に印を付けて後で見る</small></span><input type="checkbox" id="useMark" checked></label>
+  <label class="chk"><span>ナイスプレー・ミスプレー<small>良い場面・悪い場面に印を付けて後で見る</small></span><input type="checkbox" id="useMark" checked></label>
   <label class="chk"><span>手ブレ補正<small>揺れを打ち消す。画面が少しアップになり、電池を多く使う</small></span><input type="checkbox" id="useStab"></label>
   <label>大会名など(なくてもOK)</label>
   <input id="title" placeholder="例:札幌市中学新人戦 2回戦" maxlength="30">
@@ -443,10 +443,10 @@ body.single .dbl{display:none!important}
     <div class="ebtn"><button id="eUndo">↩ 間違い・戻す</button><button id="eNext">次へ ▶</button></div></div></div>
   <div id="bar2" class="bar">
     <button id="s1">1st入った</button><button id="s2">2nd入った</button><button id="sdf">Wフォルト</button>
-    <button id="bNice">👍 ナイス</button><button id="bBad">👎 ミス</button>
+    <button id="bNice">👍 ナイスプレー</button><button id="bBad">👎 ミスプレー</button>
   </div>
   <div id="bar" class="bar wait">
-    <button id="bStart">▶ 開始</button>
+    <button id="bStart">▶ 1本目 開始</button>
     <button id="bA">A 取った</button>
     <button id="bB">B 取った</button>
     <button id="bUndo">戻す</button>
@@ -454,7 +454,7 @@ body.single .dbl{display:none!important}
 </div>
 
 <div id="done">
-  <div class="dtop"><button id="doneHome" class="ghost">← ホームへ</button></div>
+  
   <h1>録画が終わりました</h1>
   <p id="sum" style="font-size:16px;line-height:1.7"></p>
   <div id="stats"></div>
@@ -464,6 +464,7 @@ body.single .dbl{display:none!important}
   <p id="prog" style="color:#ffd54a"></p>
   <video id="pv" playsinline controls></video>
   <div id="hl"></div>
+  <button id="doneHome" class="ghost">← ホームへ</button>
   <button id="again" class="ghost">次の試合を撮る</button>
 </div>
 
@@ -587,7 +588,8 @@ let db=null;
 function openDB(){return new Promise(r=>{try{const q=indexedDB.open("scorecam",1);q.onupgradeneeded=()=>{q.result.createObjectStore("chunks",{autoIncrement:true});q.result.createObjectStore("meta");};q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);}catch(e){r(null);}});}
 function idb(store,mode,fn){return new Promise((res,rej)=>{const tx=db.transaction(store,mode);const s=tx.objectStore(store);const out=fn(s);tx.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);tx.onerror=()=>rej(tx.error);});}
 async function clearSaved(){if(!db)return;await idb("chunks","readwrite",s=>s.clear());await idb("meta","readwrite",s=>s.clear());}
-async function saveMeta(){if(!db)return;try{await idb("meta","readwrite",s=>s.put({S,events,mime,M,hist,ord},"m"));}catch(e){}}
+let savedFlag=false;
+async function saveMeta(){if(!db)return;try{await idb("meta","readwrite",s=>s.put({S,events,mime,M,hist,ord,saved:savedFlag},"m"));}catch(e){}}
 async function loadAll(){
   const chunks=await idb("chunks","readonly",s=>s.getAll());
   const meta=await idb("meta","readonly",s=>s.get("m"));
@@ -602,6 +604,7 @@ function applyNames(){
 }
 let startLock=false,startLockT=0,playLock=false,playLockT=0;
 function updateButtons(){
+  $("bStart").textContent=`▶ ${events.filter(e=>e.type==="point").length+1}本目 開始`;
   $("bar").className="bar "+(phase==="play"?"play":"wait")+(startLock&&phase!=="play"?" lock":"")+(playLock&&phase==="play"?" lock":"");
   const uS=S.useServe!==false,uM=S.useMark!==false;
   ["s1","s2","sdf"].forEach(i=>$(i).style.display=uS?"":"none");["bNice","bBad"].forEach(i=>$(i).style.display=uM?"":"none");
@@ -893,7 +896,7 @@ async function startRec(){
   rec.ondataavailable=async e=>{if(e.data&&e.data.size&&db){try{await idb("chunks","readwrite",s=>s.add(e.data));}catch(x){memChunks.push(e.data);}}else if(e.data&&e.data.size)memChunks.push(e.data);};
   rec.onstop=finishRec;
   memChunks=[];
-  acc=0;segStart=0;recording=true;recDate=new Date();           // 実際に回すのは「開始」を押したとき
+  acc=0;segStart=0;recording=true;recDate=new Date();savedFlag=false;           // 実際に回すのは「開始」を押したとき
   ev({t:0,type:"rec_start",score:snap()});
   await saveMeta();
   keepAwake();
@@ -944,16 +947,17 @@ async function fixDuration(blob,sec){
   for(const b of boxes){
     if(b.t!=="moof"){parts.push(b.t==="moov"?null:blob.slice(b.off,b.off+b.sz));continue;}
     const m=await rd(b.off,b.sz),dv=new DataView(m.buffer);
-    kids(m,dv,8,m.length,(t,o,sz)=>{if(t!=="traf")return;let id=0,defDur=0,tfdt=-1,tv=0;const runs=[];
+    kids(m,dv,8,m.length,(t,o,sz)=>{if(t!=="traf")return;let id=0,defDur=0,defPos=-1,tfdt=-1,tv=0;const runs=[];
       kids(m,dv,o+8,o+sz,(t2,o2,sz2)=>{const fl=dv.getUint32(o2+8)&0xffffff,v=m[o2+8];
-        if(t2==="tfhd"){id=dv.getUint32(o2+12);let q=o2+16;if(fl&1)q+=8;if(fl&2)q+=4;if(fl&8)defDur=dv.getUint32(q);}
+        if(t2==="tfhd"){id=dv.getUint32(o2+12);let q=o2+16;if(fl&1)q+=8;if(fl&2)q+=4;if(fl&8){defDur=dv.getUint32(q);defPos=q;}}
         if(t2==="tfdt"){tfdt=o2+12;tv=v;}
         if(t2==="trun"){const n=dv.getUint32(o2+12);let q=o2+16;if(fl&1)q+=4;if(fl&4)q+=4;const per=((fl&0x100)?4:0)+((fl&0x200)?4:0)+((fl&0x400)?4:0)+((fl&0x800)?4:0);runs.push({n,q,per,hasDur:!!(fl&0x100)});}});
       if(!defDur&&trex[id])defDur=trex[id].dur;
       const ts=(tr[id]&&tr[id].ts)||mvts,cap=ts/2;let sum=0;const ds=[];
       runs.forEach(r=>{for(let i=0;i<r.n;i++){const p=r.q+i*r.per;ds.push(r.hasDur?{p,d:dv.getUint32(p)}:{p:-1,d:defDur});}});
       const normal=ds.map(x=>x.d).filter(d=>d>0&&d<=cap).sort((a,b)=>a-b),med=normal.length?normal[normal.length>>1]:Math.round(ts/30);
-      ds.forEach(x=>{let d=x.d;if(!(d>0)||d>cap){d=med;if(x.p>=0){dv.setUint32(x.p,d);}}sum+=d;});   // 止めていた間の長すぎる1コマを普通の長さに
+      ds.forEach(x=>{let d=x.d;if(!(d>0)||d>cap){d=med;if(x.p>=0){dv.setUint32(x.p,d);}}sum+=d;});
+      if(defPos>=0&&(defDur>cap||!(defDur>0))){dv.setUint32(defPos,med);changed=true;}   // 既定の1コマの長さに止めていた時間が入っている場合   // 止めていた間の長すぎる1コマを普通の長さに
       if(tfdt>=0){const base=acc[id]||0;if(tv===1)dv.setBigUint64(tfdt,BigInt(base));else dv.setUint32(tfdt,base>>>0);changed=true;}
       acc[id]=(acc[id]||0)+sum;});
     parts.push(m);
@@ -1086,8 +1090,9 @@ async function addSummary(){
   (function draw(){if(stop)return;const a=Math.min(1,(performance.now()-t0)/400);rcx.fillStyle="#000";rcx.fillRect(0,0,rc.width,rc.height);rcx.globalAlpha=a;rcx.drawImage(pg,0,0);rcx.globalAlpha=1;requestAnimationFrame(draw);})();
   try{rec.resume();}catch(e){}
   await new Promise(r=>setTimeout(r,SUM_MS+400));
-  rec.onstop=async()=>{stop=true;tailOpen=false;sumAdded=true;try{stream&&stream.getTracks().forEach(t=>t.stop());}catch(e){}await finishRec();};
-  try{rec.stop();}catch(e){stop=true;}
+  let fin=false;const done=async()=>{if(fin)return;fin=true;stop=true;tailOpen=false;sumAdded=true;savedFlag=false;try{stream&&stream.getTracks().forEach(t=>t.stop());}catch(e){}await finishRec();};
+  rec.onstop=done;try{if(rec.state!=="inactive"){rec.requestData();rec.stop();}else done();}catch(e){done();}
+  setTimeout(done,4000);   // 止まった知らせが来なくても先へ進む
 }
 function closeTail(){if(rec&&rec.state!=="inactive"){rec.onstop=null;try{rec.stop();}catch(e){}}tailOpen=false;try{stream&&stream.getTracks().forEach(t=>t.stop());}catch(e){}}
 async function endRec(){   // 録画を止めずに一時停止のまま動画を作る(あとで「試合内容」を足せるように)
@@ -1113,13 +1118,13 @@ function showDone(){
   pvURL=URL.createObjectURL(finalBlob);$("pv").src=pvURL;
   const sc=scenes();
   let h="";
-  [["nice","👍 ナイスプレー"],["bad","👎 ミス"]].forEach(([k,t])=>{
+  [["nice","👍 ナイスプレー"],["bad","👎 ミスプレー"]].forEach(([k,t])=>{
     const list=sc.filter(x=>x[k]);
     h+=`<h2>${t}(${list.length})</h2>`;
     if(!list.length){h+=`<p class="note">ありません</p>`;return;}
     list.forEach(x=>{const sco=(x.score.sA!=null?`セット ${x.score.sA}-${x.score.sB} / `:"")+`ゲーム ${x.score.gA}-${x.score.gB}`;
       h+=`<label class="hi"><input type="checkbox" data-k="${k}" data-s="${x.s}" data-e="${x.e}" checked><img class="th" data-t="${(x.s+x.e)/2}" ${x.th?`src="${x.th}"`:""} alt=""><span>${x.no}本目(${(x.side==="A"?esc(S.nA):esc(S.nB))}の点)<br><small style="color:#aaa">取った後 ${sco}・${Math.round(x.e-x.s)}秒</small></span><button type="button" data-play="${x.s},${x.e}">▶ 見る</button></label>`;});
-    h+=`<button type="button" data-make="${k}" class="ghost ${k}">チェックした${k==="nice"?"ナイスプレー":"ミス"}を1本の動画にして保存</button>`;
+    h+=`<button type="button" data-make="${k}" class="ghost ${k}">チェックした${k==="nice"?"ナイスプレー":"ミスプレー"}を1本の動画にして保存</button>`;
   });
   $("hl").innerHTML=S.useMark!==false?h:"";makeThumbs();
   setView("done");
@@ -1173,7 +1178,7 @@ async function makeClip(segs,k){
     try{ac&&ac.close();}catch(e){}
     const blob=new Blob(parts,{type:(r.mimeType||mime).split(";")[0]});
     prog.textContent="できました。保存の画面を開きます。";
-    await shareOrDownload(blob,fname((blob.type.includes("mp4")?"mp4":"webm"),k==="nice"?"ナイス":"ミス"),true);
+    await shareOrDownload(blob,fname((blob.type.includes("mp4")?"mp4":"webm"),k==="nice"?"ナイスプレー":"ミスプレー"),true);
   }catch(e){prog.textContent="動画を作れませんでした("+e.message+")";}
   making=false;
 }
@@ -1185,10 +1190,10 @@ async function shareOrDownload(blob,name,needTap){
       const b=document.createElement("button");b.textContent="📥 "+name+" を保存";b.className="gold";
       b.onclick=async()=>{try{await navigator.share({files:[file]});}catch(e){}};$("links").appendChild(b);b.scrollIntoView({block:"center"});$("prog").textContent="できました。下のボタンで保存してください。";return;
     }
-    try{await navigator.share({files:[file]});return;}catch(e){if(e.name==="AbortError")return;}
+    try{await navigator.share({files:[file]});return true;}catch(e){if(e.name==="AbortError")return false;}
   }
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.className="dl";a.textContent="うまく保存できない時はここを押す:"+name;
-  $("links").appendChild(a);a.click();
+  $("links").appendChild(a);a.click();return true;
 }
 
 /* ---------- ボタン ---------- */
@@ -1271,7 +1276,7 @@ $("go").onclick=async()=>{
   if(!(await startCam())){$("cam").style.display="none";$("setup").style.display="block";setView("setup-"+sport);return;}
   updateButtons();
 };
-$("saveV").onclick=()=>shareOrDownload(finalBlob,fname(mime.includes("mp4")?"mp4":"webm"));
+$("saveV").onclick=async()=>{const ok=await shareOrDownload(finalBlob,fname(mime.includes("mp4")?"mp4":"webm"));if(ok){savedFlag=true;await saveMeta();}};
 $("again").onclick=async()=>{if(!confirm("この試合の動画は保存しましたか?次の試合を撮ると消えます。"))return;closeTail();await clearSaved();location.reload();};
 
 /* ---------- 前回の入力を戻す ---------- */
@@ -1417,7 +1422,7 @@ async function checkRecover(){
   $("recover").style.display="none";
   try{
     const {chunks,meta}=await loadAll();
-    if(chunks.length&&meta){
+    if(chunks.length&&meta&&!meta.saved){
       $("recover").style.display="block";
       $("recInfo").innerHTML=info(meta.events||[],meta.M,meta.S,chunks.reduce((a,c)=>a+c.size,0));
       $("recBtn").onclick=()=>{portrait=false;S=meta.S;events=meta.events;mime=meta.mime;M=meta.M;hist=meta.hist||[];ord=meta.ord||{A:0,B:0};
@@ -1429,7 +1434,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261203-1330";
+const APP_V="20261203-1630";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
