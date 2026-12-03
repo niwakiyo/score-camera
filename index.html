@@ -317,12 +317,15 @@ body.single .dbl{display:none!important}
  #bar2 #s1,#bar2 #s2,#bar2 #sdf{flex:1 1 30%!important}
  #bar2 #bNice,#bar2 #bBad{flex:1 1 45%!important}
  #top{bottom:calc(230px + env(safe-area-inset-bottom))!important}#cam.land #rec{bottom:calc(230px + env(safe-area-inset-bottom))}}
+#setup .segs.sw{flex-wrap:wrap!important;gap:12px!important}
+#setup .segs.sw button{width:auto!important;height:44px!important;flex:1 1 28%!important;border-radius:12px!important;color:#fff!important;font-size:15px!important;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.8)!important}
+@media (orientation:portrait){#top{flex-wrap:nowrap!important;justify-content:space-between!important;left:8px!important;right:8px!important;align-items:center}#top #state{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}#cam.land #top{position:absolute!important}#cam.land #rec,#cam #rec{position:static!important}#top #zoom{flex:0 0 auto}}
 </style>
 </head>
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261203-0930</div>
+<div id="ver">ver 20261203-1000</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -391,13 +394,13 @@ body.single .dbl{display:none!important}
   <fieldset class="pair"><legend id="lgA">ペアA</legend>
     <div class="row"><div><label>選手1</label><input id="A1" placeholder="例:山田" maxlength="10"></div><div class="dbl"><label>選手2</label><input id="A2" placeholder="例:佐藤" maxlength="10"></div></div>
     <label>学校・チーム(なくてもOK)</label><input id="tA" placeholder="例:手稲中" maxlength="12">
-    <label>色</label><select class="seg sw" id="cA"><option value="#d23030">赤</option><option value="#1f5fd1">青</option><option value="#e08a00">オレンジ</option><option value="#2e9e4f">緑</option><option value="#7a3fc4">紫</option><option value="#333333">黒</option></select>
+    <label>点数板の色</label><select class="seg sw" id="cA"><option value="#d23030">赤</option><option value="#1f5fd1">青</option><option value="#e08a00">オレンジ</option><option value="#2e9e4f">緑</option><option value="#7a3fc4">紫</option><option value="#333333">黒</option></select>
     <label class="dbl">このペアで先にサーブする人</label><select id="oA" class="seg dbl"><option value="0">選手1</option><option value="1">選手2</option></select>
   </fieldset>
   <fieldset class="pair"><legend id="lgB">ペアB</legend>
     <div class="row"><div><label>選手1</label><input id="B1" placeholder="例:鈴木" maxlength="10"></div><div class="dbl"><label>選手2</label><input id="B2" placeholder="例:高橋" maxlength="10"></div></div>
     <label>学校・チーム(なくてもOK)</label><input id="tB" placeholder="例:稲積中" maxlength="12">
-    <label>色</label><select class="seg sw" id="cB"><option value="#1f5fd1">青</option><option value="#d23030">赤</option><option value="#e08a00">オレンジ</option><option value="#2e9e4f">緑</option><option value="#7a3fc4">紫</option><option value="#333333">黒</option></select>
+    <label>点数板の色</label><select class="seg sw" id="cB"><option value="#1f5fd1">青</option><option value="#d23030">赤</option><option value="#e08a00">オレンジ</option><option value="#2e9e4f">緑</option><option value="#7a3fc4">紫</option><option value="#333333">黒</option></select>
     <label class="dbl">このペアで先にサーブする人</label><select id="oB" class="seg dbl"><option value="0">選手1</option><option value="1">選手2</option></select>
   </fieldset>
   <label id="firstL" style="display:none">第1ゲームでサーブするペア</label>
@@ -593,6 +596,7 @@ function setState(t){$("state").textContent=t;}
 function roundRect(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();}
 function fit(t,maxW){if(cx.measureText(t).width<=maxW)return t;while(t.length>1&&cx.measureText(t+"…").width>maxW)t=t.slice(0,-1);return t+"…";}
 let statCache=null,statN=-1;
+const BALL={soft:new Image(),tennis:new Image()};BALL.soft.src="ball-soft.png?v=4";BALL.tennis.src="ball-hard.png?v=5";
 function drawBoard(){
   const W=cv.width,u=portrait?W/700:W/1280;   // 横は幅1280、縦は幅592を基準に大きさを合わせる
   const x=18*u+(portrait?0:cv.width*0.01),y=cv.height*0.025+(portrait?40*u:0),rowH=62*u,nameW=300*u,cellW=58*u,ptW=110*u,setW=40*u;
@@ -611,9 +615,12 @@ function drawBoard(){
     {const rg=cx.createLinearGradient(x,0,x+nameW,0);rg.addColorStop(0,r[2]+"cc");rg.addColorStop(1,r[2]+"22");cx.fillStyle=rg;roundRect(x+4*u,ry+4*u,nameW-6*u,rowH-8*u,6*u);cx.fill();}
     cx.fillStyle=r[2];cx.fillRect(x,ry+6*u,8*u,rowH-12*u);
     cx.fillStyle="#fff";cx.font=`bold ${23*u}px sans-serif`;
-    cx.fillText(fit(r[1],nameW-28*u),x+20*u,ry+rowH*0.34);
+    const nm1=fit(r[1],nameW-60*u);cx.fillText(nm1,x+20*u,ry+rowH*0.34);
+    if(sv&&sv.p===p){const im=ten?BALL.tennis:BALL.soft,bs=24*u,bx2=x+20*u+cx.measureText(nm1).width+10*u,by2=ry+rowH*0.34-bs/2;   // サーブ側の名前の横にボール
+      if(im.complete&&im.naturalWidth)cx.drawImage(im,bx2,by2,bs,bs);else{cx.fillStyle="#e8f04a";cx.beginPath();cx.arc(bx2+bs/2,by2+bs/2,bs/2,0,7);cx.fill();}
+      cx.font=`bold ${13*u}px sans-serif`;cx.fillStyle="#ffd54a";cx.fillText("サーブ",bx2+bs+5*u,ry+rowH*0.34);cx.font=`bold ${23*u}px sans-serif`;}
     // 2行目:学校名 と 選手ごとのファースト確率(●=今のサーバー)
-    const parts=players(S,p).map((nm,i)=>{const o=statCache[p+i];return (sv&&sv.p===p&&sv.i===i?"●":"")+nm+(S.useServe!==false?" 1st "+pct(o.f1,o.n):"");});
+    const parts=players(S,p).map((nm,i)=>{const o=statCache[p+i];return (sv&&sv.p===p&&sv.i===i&&!S.single?"▶":"")+nm+(S.useServe!==false?" 1st "+pct(o.f1,o.n):"");});
     const line=(r[4]?r[4]+"  ":"")+parts.join("  ");
     cx.fillStyle="#b8c2d6";cx.font=`${14*u}px sans-serif`;
     cx.fillText(fit(line,nameW-26*u),x+20*u,ry+rowH*0.74);
@@ -644,10 +651,12 @@ function drawBoard(){
   cx.restore();
 }
 /* ---------- ポイントの切れ目のトランジション(毎回ちがう種類) ---------- */
-const TR=6,TRMS=600;let trType=0;
+const TR=6,TRMS=1000;let trType=0;let blurPrev=null,blurNew=null,blurSeg=-1,cardBase=null,keepSrc=null;
 function drawTransition(p,next){   // p:0→1
-  if(!frozen)return;const a=Math.pow(1-p,1.6),W=cv.width,H=cv.height,z=1+.04*p;
-  cx.save();cx.globalAlpha=a;cx.drawImage(frozen,(W-W*z)/2,(H-H*z)/2,W*z,H*z);cx.restore();
+  // 始め:前の場面と次の場面を強くぼかして中身が見えない → だんだん透明。その間、次の場面は最初のコマで止めておく
+  const W=cv.width,H=cv.height,a=p<.35?1:Math.pow(1-(p-.35)/.65,1.3),b=Math.max(0,1-p*2);
+  cx.save();if(blurNew){cx.globalAlpha=Math.min(1,a*1.15);cx.drawImage(blurNew,0,0,W,H);}
+  if(blurPrev&&b>0){cx.globalAlpha=b;cx.drawImage(blurPrev,0,0,W,H);}cx.restore();
 }
 /* ---------- ゲームが終わったときのカード(ゲームカウントを見せてから止める) ---------- */
 let boardBox=null,dateBox=null,placeN=0;
@@ -692,7 +701,7 @@ function makeCard(before){
   const rows=ten?[{label:"セットカウント",a:M.sA,b:M.sB},{label:"ゲームカウント",a:M.gA,b:M.gB}]:[{label:"ゲームカウント",a:M.gA,b:M.gB}];
   return {head,rows,sub:!ten&&isFinal(M)?"次はファイナルゲーム":"",at};
 }
-function endCard(){clearTimeout(cardTimer);card=null;if(phase!=="play")live(false);}
+function endCard(){clearTimeout(cardTimer);card=null;keepSrc=cardBase;if(phase!=="play")live(false);keepSrc=null;}
 /* 録画中は映像を0.6秒遅らせて流す。
    「▶開始」を押した瞬間からの映像を少しためておき、トランジションが終わってから流すので、
    トランジションでプレーが隠れない。ポイントを押したあとも、たまった0.6秒分を流してから止める。 */
@@ -702,7 +711,11 @@ function poolPut(c){if(pool.length<40)pool.push(c);}
 function drawLive(g,W,H){const vw=video.videoWidth,vh=video.videoHeight,k=Math.max(W/vw,H/vh)*digiZ,dw=vw*k,dh=vh*k;g.fillStyle="#000";g.fillRect(0,0,W,H);g.drawImage(video,(W-dw)/2,(H-dh)/2,dw,dh);}
 function freeze(){if(!frozen||frozen.width!==cv.width||frozen.height!==cv.height){frozen=document.createElement("canvas");frozen.width=cv.width;frozen.height=cv.height;}
   const g=frozen.getContext("2d");drawLive(g,cv.width,cv.height);}
-function keepLast(){if(!frozen||frozen.width!==rc.width||frozen.height!==rc.height){frozen=document.createElement("canvas");frozen.width=rc.width;frozen.height=rc.height;}frozen.getContext("2d").drawImage(rc,0,0);}
+function blurOf(src,dst){const W=src.width,H=src.height,s=document.createElement("canvas");s.width=Math.max(4,W>>5);s.height=Math.max(4,H>>5);
+  const sx=s.getContext("2d");sx.imageSmoothingQuality="high";sx.drawImage(src,0,0,s.width,s.height);
+  const m=document.createElement("canvas");m.width=Math.max(8,W>>3);m.height=Math.max(8,H>>3);const mx=m.getContext("2d");mx.imageSmoothingQuality="high";mx.drawImage(s,0,0,m.width,m.height);
+  if(!dst||dst.width!==W||dst.height!==H){dst=document.createElement("canvas");dst.width=W;dst.height=H;}const dx=dst.getContext("2d");dx.imageSmoothingQuality="high";dx.drawImage(m,0,0,W,H);return dst;}
+function keepLast(){if(!frozen||frozen.width!==rc.width||frozen.height!==rc.height){frozen=document.createElement("canvas");frozen.width=rc.width;frozen.height=rc.height;}frozen.getContext("2d").drawImage(keepSrc||rc,0,0,frozen.width,frozen.height);blurPrev=blurOf(frozen,blurPrev);}
 function clearBuf(){buf.forEach(f=>poolPut(f.c));buf=[];}
 function scoreAt(t){let s0=null;for(const h of scoreHist){if(h.t<=t)s0=h;else break;}return s0;}
 function pushScore(){scoreHist.push({t:performance.now(),M:JSON.parse(JSON.stringify(M)),ord:{...ord}});if(scoreHist.length>400)scoreHist.splice(0,200);}
@@ -715,11 +728,13 @@ function loop(){
     if(liveRec){
       if(now-lastCap>=30){const c=poolGet();drawLive(c.getContext("2d"),W,H);buf.push({t:now,c});lastCap=now;}
       cx=rcx;let dispT;
-      if(ft<DLY){if(buf.length)rcx.drawImage(buf[0].c,0,0,W,H);dispT=segStart;}
+      if(card&&cardBase){rcx.drawImage(cardBase,0,0,W,H);dispT=1e15;}   // カード表示中は動画を止める
+      else if(ft<DLY){if(buf.length){rcx.drawImage(buf[0].c,0,0,W,H);if(blurSeg!==segStart){blurNew=blurOf(buf[0].c,blurNew);blurSeg=segStart;}}dispT=segStart;}
       else{dispT=now-DLY;while(buf.length>1&&buf[1].t<=dispT)poolPut(buf.shift().c);if(buf.length)rcx.drawImage(buf[0].c,0,0,W,H);}
-      const sh=scoreAt(dispT);
+      if(ft<DLY&&!card)drawTransition(ft/DLY);   // ぼかしは映像だけ(点数板はくっきり)
+      const sh=dispT>1e14?null:scoreAt(dispT);
       if(sh){const rM=M,rO=ord;M=sh.M;ord=sh.ord;try{drawBoard();}finally{M=rM;ord=rO;}}else drawBoard();
-      if(ft<DLY)drawTransition(ft/DLY);
+      
       if(card)drawCard();
       cx=vcx;
     }else if(buf.length)clearBuf();
@@ -1014,7 +1029,7 @@ function mark(type,side,noPush){
     if(isLive()){
       flushing=true;clearTimeout(flushTimer);
       flushTimer=setTimeout(()=>{flushing=false;e.t=nowT();
-        if(gameEnd){card=makeCard(before);clearTimeout(cardTimer);cardTimer=setTimeout(endCard,CARD_MS);}   // ゲームカウントを見せてから止める
+        if(gameEnd){if(buf.length){const b0=buf[0].c;if(!cardBase||cardBase.width!==b0.width||cardBase.height!==b0.height){cardBase=document.createElement("canvas");cardBase.width=b0.width;cardBase.height=b0.height;}cardBase.getContext("2d").drawImage(b0,0,0);}card=makeCard(before);clearTimeout(cardTimer);cardTimer=setTimeout(endCard,CARD_MS);}   // ゲームカウントを見せてから止める
         else live(false);
         if(M.done)setTimeout(()=>{if(M.done)askEnd();},CARD_MS+100);saveMeta();},DLY);
     }else if(M.done)setTimeout(()=>{if(M.done)askEnd();},100);
@@ -1091,7 +1106,7 @@ function seg(sel){
   if(box.children.length!==opts.length||box.dataset.k!==opts.map(o=>o.value).join("|")){
     box.innerHTML="";box.dataset.k=opts.map(o=>o.value).join("|");
     opts.forEach(o=>{const b=document.createElement("button");b.type="button";
-      if(sel.classList.contains("sw")){b.style.setProperty("--c",o.value);b.title=o.text;b.setAttribute("aria-label",o.text);}
+      if(sel.classList.contains("sw")){b.style.setProperty("--c",o.value);b.textContent=o.text;}
       b.onclick=()=>{sel.value=o.value;sel.dispatchEvent(new Event("change"));segAll();};box.appendChild(b);});
   }
   opts.forEach((o,i)=>{const b=box.children[i];
@@ -1225,7 +1240,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261203-0930";
+const APP_V="20261203-1000";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
