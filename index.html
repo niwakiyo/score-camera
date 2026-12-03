@@ -320,13 +320,19 @@ body.single .dbl{display:none!important}
 #setup .segs.sw{flex-wrap:wrap!important;gap:12px!important}
 #setup .segs.sw button{width:auto!important;height:44px!important;flex:1 1 28%!important;border-radius:12px!important;color:#fff!important;font-size:15px!important;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.8)!important}
 @media (orientation:portrait){#top{flex-wrap:nowrap!important;justify-content:space-between!important;left:8px!important;right:8px!important;align-items:center}#top #state{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}#cam.land #top{position:absolute!important}#cam.land #rec,#cam #rec{position:static!important}#top #zoom{flex:0 0 auto}}
+#bar button{transition:opacity .6s ease,transform .08s}
+#bar.lock button{opacity:0!important;pointer-events:none}
+#bar.play #bStart{display:none!important}
+#zoom.fitw{box-sizing:border-box;justify-content:space-between;gap:2px;padding:2px!important}
+#zoom.fitw button{flex:1 1 0;min-width:0;width:auto!important;height:34px!important;padding:0!important;font-size:16px!important}
+#zoom.fitw b{min-width:0!important;flex:0 0 auto;font-size:12px!important;padding:0 2px}
 #state.onair{color:#ff5a5a!important}
 </style>
 </head>
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261203-1030</div>
+<div id="ver">ver 20261203-1100</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -581,7 +587,7 @@ function applyNames(){
 }
 let startLock=false,startLockT=0;
 function updateButtons(){
-  $("bar").className="bar "+(phase==="play"?"play":"wait");
+  $("bar").className="bar "+(phase==="play"?"play":"wait")+(startLock&&phase!=="play"?" lock":"");
   const uS=S.useServe!==false,uM=S.useMark!==false;
   ["s1","s2","sdf"].forEach(i=>$(i).style.display=uS?"":"none");["bNice","bBad"].forEach(i=>$(i).style.display=uM?"":"none");
   $("bar2").className="bar"+(phase==="play"&&(uS||uM)?" on":"");
@@ -591,7 +597,6 @@ function updateButtons(){
     $("rec").style.display=recording?"":"none";$("homeB").style.display=recording||starting?"none":"";   // 録画は「▶開始」で始まる。終了ボタンだけ出す
   setState(!recording?"録画前":M.done?"■ 試合終了":phase==="play"?"● 録画":"Ⅱ 一時停止");$("state").classList.toggle("onair",recording&&phase==="play"&&!M.done);
   $("bar").style.display=M.done?"none":"";if(M.done)$("bar2").className="bar";   // 試合が終わったら操作ボタンは消す
-  $("bStart").style.visibility=startLock?"hidden":"";
 }
 function setState(t){$("state").textContent=t;}
 
@@ -688,9 +693,9 @@ function placeOverlays(){
     const r2=b2.getBoundingClientRect();if(r2.height)top=r2.top;
     $("top").style.setProperty("bottom",(ih-top+10)+"px","important");
     if(dateBox){const r=cv.getBoundingClientRect(),sc=Math.min(r.width/cv.width,r.height/cv.height),ox=r.left+(r.width-cv.width*sc)/2,oy=r.top+(r.height-cv.height*sc)/2;
-      zm0.style.position="fixed";zm0.style.left=(ox+(dateBox.bx+dateBox.bw)*sc-zm0.offsetWidth)+"px";zm0.style.top=(oy+Math.max(dateBox.by+dateBox.bh,boardBox?boardBox.y+boardBox.h:0)*sc+8)+"px";}
+      zm0.style.position="fixed";zm0.classList.add("fitw");zm0.style.width=(dateBox.bw*sc)+"px";zm0.style.left=(ox+dateBox.bx*sc)+"px";zm0.style.top=(oy+(dateBox.by+dateBox.bh)*sc+6)+"px";}
     return;}
-  zm0.style.position="";$("bar2").style.removeProperty("bottom");$("top").style.removeProperty("bottom");
+  zm0.style.position="";zm0.style.width="";zm0.classList.remove("fitw");$("bar2").style.removeProperty("bottom");$("top").style.removeProperty("bottom");
   if(!boardBox||!dateBox){["state","zoom"].forEach(i=>{$(i).style.left=$(i).style.top="";});return;}
   const r=cv.getBoundingClientRect(),sc=Math.min(r.width/cv.width,r.height/cv.height),ox=r.left+(r.width-cv.width*sc)/2,oy=r.top+(r.height-cv.height*sc)/2;
   const st=$("state"),zm=$("zoom");
@@ -1051,7 +1056,7 @@ function mark(type,side,noPush){
     const sv=server(M,S,ord);
     const e=ev({t:nowT(),type:"point",side,srv:{p:sv.p,i:sv.i,s:cur.srv?cur.srv.s:null},nice:cur.nice,bad:cur.bad});
     const before={g:M.gA+M.gB,sets:M.sets?M.sets.length:0};
-    addPoint(M,side);phase="wait";startLock=true;clearTimeout(startLockT);startLockT=setTimeout(()=>{startLock=false;updateButtons();},1000);   // 押し間違い防止:1秒後に開始ボタン
+    addPoint(M,side);phase="wait";const gEnd=M.gA+M.gB!==before.g||(M.sets&&M.sets.length!==before.sets)||M.done;startLock=true;clearTimeout(startLockT);startLockT=setTimeout(()=>{startLock=false;updateButtons();},gEnd?DLY+CARD_MS:DLY);   // カウント表示が終わるまでボタンを出さない   // 押し間違い防止:1秒後に開始ボタン
     cur={srv:null,nice:false,bad:false};
     const gameEnd=M.gA+M.gB!==before.g||(M.sets&&M.sets.length!==before.sets)||M.done;
     e.score=snap();e.done=M.done;pushScore();
@@ -1060,7 +1065,8 @@ function mark(type,side,noPush){
       flushTimer=setTimeout(()=>{flushing=false;e.t=nowT();
         if(gameEnd){if(buf.length){const b0=buf[0].c;if(!cardBase||cardBase.width!==b0.width||cardBase.height!==b0.height){cardBase=document.createElement("canvas");cardBase.width=b0.width;cardBase.height=b0.height;}cardBase.getContext("2d").drawImage(b0,0,0);}card=makeCard(before);clearTimeout(cardTimer);cardTimer=setTimeout(endCard,CARD_MS);}   // ゲームカウントを見せてから止める
         else live(false);
-        if(M.done)setTimeout(()=>{if(M.done)askEnd();},CARD_MS+100);saveMeta();},DLY);
+        saveMeta();},DLY);
+      if(M.done)setTimeout(()=>{if(M.done)askEnd();},300);   // 試合終了はすぐ聞く
     }else if(M.done)setTimeout(()=>{if(M.done)askEnd();},100);
     if(navigator.vibrate)navigator.vibrate(40);
   }
@@ -1091,7 +1097,9 @@ function askEnd(){
   clearInterval(endT);endT=setInterval(()=>{n--;if(n<=0){clearInterval(endT);finishMatch();}else $("ecount").textContent=n+"秒後に保存の画面へ進みます";},1000);
 }
 function hideEnd(){clearInterval(endT);$("endq").style.display="none";}
-async function finishMatch(){hideEnd();if(!recording)return;if(card){clearTimeout(cardTimer);card=null;}
+async function finishMatch(){hideEnd();if(!recording)return;
+  for(let k=0;k<40&&(flushing||card);k++)await new Promise(r=>setTimeout(r,100));   // 最後のカウント表示を録り終えてから
+  if(card){clearTimeout(cardTimer);card=null;}
   ev({t:nowT(),type:"rec_end",score:snap()});await saveMeta();if(rec&&rec.state!=="inactive")rec.stop();}
 $("eNext").onclick=finishMatch;
 $("eUndo").onclick=()=>{hideEnd();$("bUndo").onclick();};
@@ -1269,7 +1277,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261203-1030";
+const APP_V="20261203-1100";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
