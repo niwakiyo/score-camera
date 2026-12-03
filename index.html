@@ -341,7 +341,7 @@ body.single .dbl{display:none!important}
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261203-1700</div>
+<div id="ver">ver 20261203-1730</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -964,7 +964,23 @@ async function fixDuration(blob,sec){
     parts.push(m);
   }
   // 全体の長さ
-  let total=0;if(changed)Object.keys(acc).forEach(id=>{const ts=(tr[id]&&tr[id].ts)||mvts;total=Math.max(total,acc[id]/ts);});else total=sec;if(!total)return blob;
+  // 断片に分かれていないmp4(iPhoneの止めた後の形):コマごとの長さ表(stts)で、止めていた間の長すぎる1コマを普通の長さにして数え直す
+  const trs=[];
+  (function walkT(o,end,c){kids(moov,mdv,o,end,(t,b,sz)=>{const q=b+8;
+    if(t==="trak"){const n={};trs.push(n);walkT(q,b+sz,n);return;}
+    if(!c)return;
+    if(t==="mdhd"){c.ts=mdv.getUint32(q+(moov[q]===1?20:12));}
+    if(t==="elst")c.elst=q;
+    if(t==="stts"){const n=mdv.getUint32(q+4);const ent=[];let p=q+8;for(let i=0;i<n&&p+8<=b+sz;i++,p+=8)ent.push([p,mdv.getUint32(p),mdv.getUint32(p+4)]);
+      let typ=0,mx=0;ent.forEach(e=>{if(e[1]>mx){mx=e[1];typ=e[2];}});const cap=(c.ts||1000)/2;let tot=0;
+      ent.forEach(e=>{if(e[2]>cap&&typ>0&&typ<=cap){mdv.setUint32(e[0]+4,typ);e[2]=typ;}tot+=e[1]*e[2];});c.dur=tot;}
+    if(["mdia","minf","stbl","edts"].includes(t))walkT(q,b+sz,c);});})(8,moov.length,null);
+  const sttsSec=Math.max(0,...trs.filter(c=>c.dur>0&&c.ts).map(c=>c.dur/c.ts));
+  let total=0;if(changed)Object.keys(acc).forEach(id=>{const ts=(tr[id]&&tr[id].ts)||mvts;total=Math.max(total,acc[id]/ts);});else total=sttsSec||sec;if(!total)return blob;
+  // 再生範囲の指定(elst)も本当の長さに合わせる
+  trs.forEach(c=>{if(!c.elst)return;const q=c.elst,v=moov[q],n=mdv.getUint32(q+4);let p=q+8;const tl=c.dur&&c.ts&&!changed?c.dur/c.ts:total;
+    for(let i=0;i<n;i++){if(v===1){const mt=mdv.getBigInt64(p+8);if(mt!==-1n)mdv.setBigUint64(p,BigInt(Math.round(tl*mvts)));p+=20;}
+      else{const mt=mdv.getInt32(p+4);if(mt!==-1)mdv.setUint32(p,Math.round(tl*mvts));p+=12;}}});
   const put=(p,v,big)=>{if(big)mdv.setBigUint64(p,BigInt(Math.round(v)));else mdv.setUint32(p,Math.min(4294967295,Math.round(v)));};
   (function walk(o,end){kids(moov,mdv,o,end,(t,b,sz)=>{const q=b+8,v=moov[q];
     if(t==="mvhd"){if(v===1)put(q+24,total*mvts,true);else put(q+16,total*mvts);}
@@ -1146,13 +1162,13 @@ $("hl").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.play){e.preventDefault();const [s,t]=b.dataset.play.split(",").map(Number);const v=$("pv");v.style.display="block";v.currentTime=s;stopAt=t;v.play().catch(()=>{});v.scrollIntoView({behavior:"smooth",block:"start"});}
   if(b.dataset.make){const k=b.dataset.make;const segs=[...document.querySelectorAll(`#hl input[data-k="${k}"]:checked`)].map(i=>[+i.dataset.s,+i.dataset.e]);
-    if(!segs.length){alert("動画にする場面にチェックを入れてください");return;}makeClip(segs,k);}
+    if(!segs.length){alert("動画にする場面にチェックを入れてください");return;}makeClip(segs,k,b);}
 });
 // 選んだ場面を再生しながら録画して、1本の動画にする
 let making=false;
-async function makeClip(segs,k){
+async function makeClip(segs,k,btn){
   if(making)return;making=true;
-  const prog=$("prog");
+  const prog=$("prog");const label=btn?btn.textContent:"";if(btn){btn.disabled=true;btn.textContent="作成中…準備しています";}
   try{
     const v=document.createElement("video");v.playsInline=true;v.setAttribute("playsinline","");v.src=pvURL;v.preload="auto";
     await new Promise((r,j)=>{v.onloadedmetadata=r;v.onerror=()=>j(new Error("load"));});
@@ -1165,7 +1181,7 @@ async function makeClip(segs,k){
     let run=true;(function draw(){if(!run)return;if(v.readyState>=2)g.drawImage(v,0,0,c.width,c.height);requestAnimationFrame(draw);})();
     for(let i=0;i<segs.length;i++){
       const [s,e]=segs[i];
-      prog.textContent=`動画を作っています… ${i+1} / ${segs.length}`;
+      prog.textContent=`動画を作っています… ${i+1} / ${segs.length}`;if(btn)btn.textContent=`作成中… ${i+1} / ${segs.length}(再生しながら作るので場面の長さだけ時間がかかります)`;
       const dur=isFinite(v.duration)?v.duration:1e9,ee=Math.min(e,dur-.05);if(s>=ee)continue;
       v.currentTime=s;await new Promise(res=>{v.onseeked=res;setTimeout(res,2500);});
       g.drawImage(v,0,0,c.width,c.height);
@@ -1179,10 +1195,10 @@ async function makeClip(segs,k){
     try{ac&&ac.close();}catch(e){}
     let blob=new Blob(parts,{type:(r.mimeType||mime).split(";")[0]});try{blob=await fixDuration(blob,0);}catch(e){}
     if(!blob.size)throw new Error("中身が空でした");
-    prog.textContent="できました。保存の画面を開きます。";
+    prog.textContent="できました。保存の画面を開きます。";if(btn)btn.textContent="できました";
     await shareOrDownload(blob,fname((blob.type.includes("mp4")?"mp4":"webm"),k==="nice"?"ナイスプレー":"ミスプレー"),true);
   }catch(e){prog.textContent="動画を作れませんでした("+e.message+")";}
-  making=false;
+  if(btn){btn.disabled=false;btn.textContent=label;}making=false;
 }
 function fname(ext,tag){const d=new Date(),p=n=>String(n).padStart(2,"0");return `試合${tag?"_"+tag:""}_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.${ext}`;}
 async function shareOrDownload(blob,name,needTap){
@@ -1437,7 +1453,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261203-1700";
+const APP_V="20261203-1730";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
