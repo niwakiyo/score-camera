@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap" rel="stylesheet"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#0b1a3a">
 <style>
@@ -330,6 +330,9 @@ body.single .dbl{display:none!important}
 .gm{background:rgba(8,8,10,.4);border:1px solid rgba(243,217,138,.25);border-radius:12px;padding:10px 12px;margin:8px 0}
 .gh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#f3d98a}.gh span{color:#fff;font-size:14px}
 .pcs{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 2px}.pc{min-width:34px;text-align:center;padding:3px 6px;border-radius:8px;font-size:13px;font-weight:700;color:#fff;background:var(--pc);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.gms{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}.gms .gm{margin:0;padding:8px}
+.fl{display:flex;justify-content:space-around;font-size:11px;font-weight:700;margin-top:4px}.fl span{max-width:48%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fimg{width:100%;display:block}.gw{font-size:12px;text-align:center;color:#fff}
 .gs{font-size:12.5px;color:#cfd6e4;margin-top:4px}.gm.fin{border-color:#f3d98a}
 .hi img.th{width:96px;height:54px;object-fit:cover;border-radius:8px;flex:none;background:#111;border:1px solid rgba(243,217,138,.35)}
 #state.onair{color:#ff5a5a!important}
@@ -338,7 +341,7 @@ body.single .dbl{display:none!important}
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261203-1130</div>
+<div id="ver">ver 20261203-1230</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -421,6 +424,7 @@ body.single .dbl{display:none!important}
   <label>記録する内容</label>
   <label class="chk"><span>サーブを記録<small>1st・2nd・Wフォルトの確率を出す</small></span><input type="checkbox" id="useServe" checked></label>
   <label class="chk"><span>ナイス・ミス<small>良い場面・悪い場面に印を付けて後で見る</small></span><input type="checkbox" id="useMark" checked></label>
+  <label class="chk"><span>手ブレ補正<small>揺れを打ち消す。画面が少しアップになり、電池を多く使う</small></span><input type="checkbox" id="useStab"></label>
   <label>大会名など(なくてもOK)</label>
   <input id="title" placeholder="例:札幌市中学新人戦 2回戦" maxlength="30">
   <label>大会会場(なくてもOK)</label>
@@ -614,36 +618,41 @@ function roundRect(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w
 function fit(t,maxW){if(cx.measureText(t).width<=maxW)return t;while(t.length>1&&cx.measureText(t+"…").width>maxW)t=t.slice(0,-1);return t+"…";}
 let statCache=null,statN=-1;
 const BALL={soft:new Image(),tennis:new Image()};BALL.soft.src="ball-soft.png?v=4";BALL.tennis.src="ball-hard.png?v=5";
+const GF='"BIZ UDGothic",sans-serif';try{document.fonts.load('700 20px "BIZ UDGothic"');document.fonts.load('400 20px "BIZ UDGothic"');}catch(e){}
 function drawBoard(){
   const W=cv.width,u=portrait?W/700:W/1280;   // 横は幅1280、縦は幅592を基準に大きさを合わせる
   const x=18*u+(portrait?0:cv.width*0.01),y=cv.height*0.025+(portrait?40*u:0),rowH=62*u,nameW=300*u,cellW=58*u,ptW=110*u,setW=40*u;
   const ten=M.sport==="tennis",ns=ten?M.sets.length:0,bp=bigPoint(M,M.done?null:server(M,S,ord).p);
-  const w=nameW+ns*setW+cellW+ptW,h=rowH*2+34*u;
+  const w=nameW+ns*setW+cellW+ptW,hh=34*u,gap=6*u,h=hh+gap+rowH*2;
   if(statN!==events.length){statCache=serveStats(events,S);statN=events.length;}
   const sv=M.done?null:server(M,S,ord);
   cx.save();cx.textBaseline="middle";
-  cx.globalAlpha=.86;const bgG=cx.createLinearGradient(0,y,0,y+h);bgG.addColorStop(0,"#1a1a1d");bgG.addColorStop(1,"#030304");cx.fillStyle=bgG;roundRect(x,y,w,h,10*u);cx.fill();cx.globalAlpha=1;
-  const gG=cx.createLinearGradient(x,0,x+w,0);gG.addColorStop(0,"#b8862b");gG.addColorStop(.5,"#f6e3a1");gG.addColorStop(1,"#b8862b");cx.strokeStyle=gG;cx.lineWidth=2*u;roundRect(x,y,w,h,10*u);cx.stroke();
+  const gG=cx.createLinearGradient(x,0,x+w,0);gG.addColorStop(0,"#b8862b");gG.addColorStop(.5,"#f6e3a1");gG.addColorStop(1,"#b8862b");
+  const box=(by,bh,c1,c2)=>{cx.globalAlpha=.86;const g=cx.createLinearGradient(0,by,0,by+bh);g.addColorStop(0,c1);g.addColorStop(1,c2);cx.fillStyle=g;roundRect(x,by,w,bh,10*u);cx.fill();cx.globalAlpha=1;cx.strokeStyle=gG;cx.lineWidth=2*u;roundRect(x,by,w,bh,10*u);cx.stroke();};
+  box(y,hh,"#2a2212","#120d05");          // 大会名・試合形式(こげ茶)
+  box(y+hh+gap,rowH*2,"#1a1a1d","#030304");   // 名前と点数(黒)
   let yy=y;
-  {const fm=fmtName();cx.font=`bold ${15*u}px sans-serif`;const fw=cx.measureText(fm).width;cx.fillStyle="#ffd54a";cx.textAlign="right";cx.fillText(fm,x+w-12*u,yy+18*u);cx.textAlign="left";
-   if(S.title){cx.fillStyle="#f3d98a";cx.font=`bold ${19*u}px sans-serif`;cx.fillText(fit(S.title,w-fw-40*u),x+12*u,yy+18*u);}yy+=34*u;}
+  {const fm=fmtName();cx.font=`bold ${15*u}px ${GF}`;const fw=cx.measureText(fm).width;cx.fillStyle="#ffd54a";cx.textAlign="right";cx.fillText(fm,x+w-12*u,yy+18*u);cx.textAlign="left";
+   if(S.title){cx.fillStyle="#f3d98a";cx.font=`bold ${19*u}px ${GF}`;cx.fillText(fit(S.title,w-fw-40*u),x+12*u,yy+18*u);}yy+=hh+gap;}
   [["A",S.nA,S.cA,M.gA,S.tA],["B",S.nB,S.cB,M.gB,S.tB]].forEach((r,ri)=>{
     const ry=yy+ri*rowH,p=r[0];
     {const rg=cx.createLinearGradient(x,0,x+nameW,0);rg.addColorStop(0,r[2]+"cc");rg.addColorStop(1,r[2]+"22");cx.fillStyle=rg;roundRect(x+4*u,ry+4*u,nameW-6*u,rowH-8*u,6*u);cx.fill();}
     cx.fillStyle=r[2];cx.fillRect(x,ry+6*u,8*u,rowH-12*u);
-    cx.fillStyle="#fff";cx.font=`bold ${23*u}px sans-serif`;
-    const nm1=fit(r[1],nameW-60*u);cx.fillText(nm1,x+20*u,ry+rowH*0.34);
-    if(sv&&sv.p===p){const im=ten?BALL.tennis:BALL.soft,bs=24*u,bx2=x+20*u+cx.measureText(nm1).width+10*u,by2=ry+rowH*0.34-bs/2;   // サーブ側の名前の横にボール
+    cx.fillStyle="#fff";cx.font=`bold ${23*u}px ${GF}`;
+    const isSv=sv&&sv.p===p,svl=isSv?(S.single?"サーブ":sv.name+" サーブ"):"";let rw=0;
+    if(isSv){cx.font=`bold ${14*u}px ${GF}`;rw=24*u+16*u+cx.measureText(svl).width;cx.font=`bold ${23*u}px ${GF}`;}
+    const nm1=fit(r[1],nameW-28*u-rw);cx.fillText(nm1,x+20*u,ry+rowH*0.34);
+    if(isSv){const im=ten?BALL.tennis:BALL.soft,bs=24*u,bx2=x+20*u+cx.measureText(nm1).width+10*u,by2=ry+rowH*0.34-bs/2;   // サーブ側:ボール+打つ人の名前
       if(im.complete&&im.naturalWidth)cx.drawImage(im,bx2,by2,bs,bs);else{cx.fillStyle="#e8f04a";cx.beginPath();cx.arc(bx2+bs/2,by2+bs/2,bs/2,0,7);cx.fill();}
-      cx.font=`bold ${13*u}px sans-serif`;cx.fillStyle="#ffd54a";cx.fillText("サーブ",bx2+bs+5*u,ry+rowH*0.34);cx.font=`bold ${23*u}px sans-serif`;}
+      cx.font=`bold ${14*u}px ${GF}`;cx.fillStyle="#ffd54a";cx.fillText(svl,bx2+bs+5*u,ry+rowH*0.34);cx.font=`bold ${23*u}px ${GF}`;}
     // 2行目:学校名 と 選手ごとのファースト確率(●=今のサーバー)
     const parts=players(S,p).map((nm,i)=>{const o=statCache[p+i];return (sv&&sv.p===p&&sv.i===i&&!S.single?"▶":"")+nm+(S.useServe!==false?" 1st "+pct(o.f1,o.n):"");});
     const line=(r[4]?r[4]+"  ":"")+parts.join("  ");
-    cx.fillStyle="#b8c2d6";cx.font=`${14*u}px sans-serif`;
+    cx.fillStyle="#b8c2d6";cx.font=`${14*u}px ${GF}`;
     cx.fillText(fit(line,nameW-26*u),x+20*u,ry+rowH*0.74);
     cx.textAlign="center";
-    if(ten){cx.font=`bold ${20*u}px sans-serif`;cx.fillStyle="#9aa6bd";M.sets.forEach((st,k)=>cx.fillText(st[ri],x+nameW+k*setW+setW/2,ry+rowH/2));}
-    cx.font=`bold ${26*u}px sans-serif`;
+    if(ten){cx.font=`bold ${20*u}px ${GF}`;cx.fillStyle="#9aa6bd";M.sets.forEach((st,k)=>cx.fillText(st[ri],x+nameW+k*setW+setW/2,ry+rowH/2));}
+    cx.font=`bold ${26*u}px ${GF}`;
     cx.fillStyle="#ffd54a";cx.fillText(r[3],x+nameW+ns*setW+cellW/2,ry+rowH/2);
     const bpk=bp[p],pcx=x+nameW+ns*setW+cellW+ptW/2;
     if(bpk){cx.fillStyle=BPC[bpk];roundRect(pcx-34*u,ry+9*u,68*u,rowH-18*u,8*u);cx.fill();}   // セット/マッチポイントは色を変える
@@ -652,7 +661,7 @@ function drawBoard(){
   });
   // 点数板の外に出す表示(縦は下に順番に、横は右に)
   let below=y+h+8*u;
-  const tag=(t,col,txt,row)=>{cx.font=`bold ${16*u}px sans-serif`;const tw=cx.measureText(t).width+22*u;
+  const tag=(t,col,txt,row)=>{cx.font=`bold ${16*u}px ${GF}`;const tw=cx.measureText(t).width+22*u;
     let bx,by;if(portrait||row==null){bx=x;by=below;below+=36*u;}else{bx=x+w+10*u;by=yy+row*rowH+(rowH-30*u)/2;}
     cx.fillStyle=col;roundRect(bx,by,tw,30*u,15*u);cx.fill();cx.fillStyle=txt;cx.fillText(t,bx+11*u,by+15*u);};
   ["A","B"].forEach((p,ri)=>{if(bp[p])tag((p==="A"?S.nA:S.nB)+" "+BPT[bp[p]],BPC[bp[p]],"#fff",ri);});
@@ -660,11 +669,11 @@ function drawBoard(){
   if(M.done)tag((M.winner==="A"?S.nA:S.nB)+" の勝ち","rgba(255,213,74,.95)","#1a1408",null);
   // 右上(点数板と反対側):日付と会場
   {const d=recDate||new Date(),ds=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
-   const lines=[ds].concat(S.venue?[S.venue]:[]);boardBox={x,y,w,h};const dk=portrait?1:1.45;cx.font=`bold ${16*u*dk}px sans-serif`;
+   const lines=[ds].concat(S.venue?[S.venue]:[]);boardBox={x,y,w,h};const dk=portrait?1:1.45;cx.font=`bold ${16*u*dk}px ${GF}`;
    const maxW=portrait?W*0.27:W*0.32,tw=Math.min(maxW,Math.max(...lines.map(t=>cx.measureText(t).width))),bw=tw+24*u*dk,bh=lines.length*26*u*dk+14*u*dk,bx=W-bw-18*u,by=y;
-   dateBox={bx,by,bw,bh};cx.globalAlpha=.86;cx.fillStyle="#050505";roundRect(bx,by,bw,bh,10*u);cx.fill();cx.globalAlpha=1;
+   dateBox={bx,by,bw,bh};cx.globalAlpha=.88;{const g=cx.createLinearGradient(0,by,0,by+bh);g.addColorStop(0,"#13203d");g.addColorStop(1,"#050a18");cx.fillStyle=g;}roundRect(bx,by,bw,bh,10*u);cx.fill();cx.globalAlpha=1;
    const gG2=cx.createLinearGradient(bx,0,bx+bw,0);gG2.addColorStop(0,"#b8862b");gG2.addColorStop(.5,"#f6e3a1");gG2.addColorStop(1,"#b8862b");cx.strokeStyle=gG2;cx.lineWidth=2*u;roundRect(bx,by,bw,bh,10*u);cx.stroke();
-   cx.textAlign="right";lines.forEach((t,i)=>{cx.fillStyle=i===0?"#f3d98a":"#fff";cx.font=`${i===0?"bold ":""}${(i===0?16:15)*u*dk}px sans-serif`;cx.fillText(fit(t,maxW),bx+bw-12*u*dk,by+(20+i*26)*u*dk);});cx.textAlign="left";}
+   cx.textAlign="right";lines.forEach((t,i)=>{cx.fillStyle=i===0?"#f3d98a":"#fff";cx.font=`${i===0?"bold ":""}${(i===0?16:15)*u*dk}px ${GF}`;cx.fillText(fit(t,maxW),bx+bw-12*u*dk,by+(20+i*26)*u*dk);});cx.textAlign="left";}
   cx.restore();
 }
 /* ---------- ポイントの切れ目のトランジション(毎回ちがう種類) ---------- */
@@ -720,17 +729,17 @@ function drawCard(){
   const g=cx.createLinearGradient(px,0,px+pw,0);g.addColorStop(0,"#b8862b");g.addColorStop(.5,"#f6e3a1");g.addColorStop(1,"#b8862b");cx.strokeStyle=g;cx.lineWidth=3*u;roundRect(px,py,pw,ph,18*u);cx.stroke();
   cx.textBaseline="middle";cx.textAlign="center";cx.fillStyle="#f3d98a";cx.font=`bold ${22*u}px serif`;cx.fillText(card.head,W/2,py+30*u);
   rows.forEach((r,i)=>{const cy=py+60*u+i*rh+rh/2,big=i===rows.length-1;
-    cx.font=`${15*u}px sans-serif`;cx.fillStyle="#cfcfcf";cx.textAlign="center";cx.fillText(r.label,W/2,cy-(big?30:24)*u);
-    const fs=(big?44:32)*u;cx.font=`bold ${fs}px sans-serif`;cx.fillStyle="#ffd54a";cx.fillText(`${r.a}  -  ${r.b}`,W/2,cy+4*u);
-    const half=cx.measureText(`${r.a}  -  ${r.b}`).width/2+18*u,nf=(big?24:20)*u;cx.font=`bold ${nf}px sans-serif`;
+    cx.font=`${15*u}px ${GF}`;cx.fillStyle="#cfcfcf";cx.textAlign="center";cx.fillText(r.label,W/2,cy-(big?30:24)*u);
+    const fs=(big?44:32)*u;cx.font=`bold ${fs}px ${GF}`;cx.fillStyle="#ffd54a";cx.fillText(`${r.a}  -  ${r.b}`,W/2,cy+4*u);
+    const half=cx.measureText(`${r.a}  -  ${r.b}`).width/2+18*u,nf=(big?24:20)*u;cx.font=`bold ${nf}px ${GF}`;
     [[S.nA,S.cA,"right",W/2-half,"A"],[S.nB,S.cB,"left",W/2+half,"B"]].forEach(([nm,col,al,xx,k])=>{
       cx.textAlign=al;cx.fillStyle="#fff";const tx=fit(nm,pw/2-half-40*u);cx.fillText(tx,xx,cy+4*u);
       const tw=cx.measureText(tx).width,bx=al==="right"?xx-tw-14*u:xx+tw+6*u;cx.fillStyle=col;roundRect(bx,cy-12*u,8*u,32*u,3*u);cx.fill();
       if(big&&card.winner===k){cx.font=`bold ${14*u}px serif`;const ww=cx.measureText("WINNER").width+16*u,wx=al==="right"?xx-tw-ww-24*u:xx+tw+20*u;
         const wg=cx.createLinearGradient(0,cy-12*u,0,cy+14*u);wg.addColorStop(0,"#fff1c2");wg.addColorStop(1,"#c39a45");cx.fillStyle=wg;roundRect(wx,cy-10*u,ww,26*u,13*u);cx.fill();
-        cx.fillStyle="#1a1408";cx.textAlign="left";cx.fillText("WINNER",wx+8*u,cy+3*u);cx.font=`bold ${nf}px sans-serif`;}
+        cx.fillStyle="#1a1408";cx.textAlign="left";cx.fillText("WINNER",wx+8*u,cy+3*u);cx.font=`bold ${nf}px ${GF}`;}
     });});
-  if(card.sub){cx.textAlign="center";cx.font=`${16*u}px sans-serif`;cx.fillStyle="#e6e6e6";cx.fillText(card.sub,W/2,py+ph-20*u);}
+  if(card.sub){cx.textAlign="center";cx.font=`${16*u}px ${GF}`;cx.fillStyle="#e6e6e6";cx.fillText(card.sub,W/2,py+ph-20*u);}
   cx.restore();
 }
 function fmtName(){if(M.sport==="tennis"){const f=(FMT.tennis.find(x=>x[0]===S.fmt)||[,""])[1];return f.replace(/\(.*\)/,"");}return `${M.games}ゲームマッチ`;}
@@ -750,7 +759,28 @@ function endCard(){clearTimeout(cardTimer);card=null;keepSrc=cardBase;if(phase!=
 const DLY=TRMS;let pool=[],buf=[],lastCap=0,frozen=null,scoreHist=[],flushing=false,flushTimer=0;
 function poolGet(){let c=pool.pop();if(!c||c.width!==cv.width||c.height!==cv.height){c=document.createElement("canvas");c.width=cv.width;c.height=cv.height;}return c;}
 function poolPut(c){if(pool.length<40)pool.push(c);}
-function drawLive(g,W,H){const vw=video.videoWidth,vh=video.videoHeight,k=Math.max(W/vw,H/vh)*digiZ,dw=vw*k,dh=vh*k;g.fillStyle="#000";g.fillRect(0,0,W,H);g.drawImage(video,(W-dw)/2,(H-dh)/2,dw,dh);}
+// 手ブレ補正:小さく縮めた映像で前のコマとのずれを測り、なめらかな動きとの差だけ逆にずらす
+const STZ=1.12,stab={c:null,prev:null,px:0,py:0,sx:0,sy:0,ox:0,oy:0,vt:-1};
+function stabUpdate(){
+  if(!S.useStab||!video.videoWidth)return;if(video.currentTime===stab.vt)return;stab.vt=video.currentTime;
+  const vw=video.videoWidth,vh=video.videoHeight,sw=160,sh=Math.max(40,Math.round(160*vh/vw));
+  if(!stab.c||stab.c.width!==sw||stab.c.height!==sh){stab.c=document.createElement("canvas");stab.c.width=sw;stab.c.height=sh;stab.g=stab.c.getContext("2d",{willReadFrequently:true});stab.prev=null;}
+  stab.g.drawImage(video,0,0,sw,sh);const d=stab.g.getImageData(0,0,sw,sh).data,cur=new Float32Array(sw*sh);
+  for(let i=0,j=0;i<cur.length;i++,j+=4)cur[i]=d[j]*.3+d[j+1]*.59+d[j+2]*.11;
+  const pv=stab.prev;stab.prev=cur;if(!pv)return;
+  const R=7,sad=(dx,dy)=>{let t=0;for(let y=R+2;y<sh-R-2;y+=2){const o=y*sw,o2=(y+dy)*sw+dx;for(let x=R+2;x<sw-R-2;x+=2)t+=Math.abs(cur[o2+x]-pv[o+x]);}return t;};
+  let best=1e18,bx=0,by=0;const tab={};
+  for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const v=sad(dx,dy);tab[dx+","+dy]=v;if(v<best){best=v;bx=dx;by=dy;}}
+  const sub=(a,b,c)=>{const q=a-2*b+c;return q>0?.5*(a-c)/q:0;};
+  let fx=bx,fy=by;if(Math.abs(bx)<R)fx+=sub(tab[(bx-1)+","+by],best,tab[(bx+1)+","+by]);if(Math.abs(by)<R)fy+=sub(tab[bx+","+(by-1)],best,tab[bx+","+(by+1)]);
+  const k=vw/sw;stab.px+=fx*k;stab.py+=fy*k;                       // カメラの実際の動き(映像の動き)
+  stab.sx+=(stab.px-stab.sx)*.06;stab.sy+=(stab.py-stab.sy)*.06;     // なめらかにした動き
+  const mx=vw*(STZ-1)/2*.95,my=vh*(STZ-1)/2*.95;
+  stab.ox=Math.max(-mx,Math.min(mx,stab.sx-stab.px));stab.oy=Math.max(-my,Math.min(my,stab.sy-stab.py));
+  stab.sx=stab.px+stab.ox;stab.sy=stab.py+stab.oy;                   // 端まで来たら追いかける(パンはそのまま)
+}
+function drawLive(g,W,H){const vw=video.videoWidth,vh=video.videoHeight,st=S.useStab?STZ:1,k=Math.max(W/vw,H/vh)*digiZ*st,dw=vw*k,dh=vh*k;g.fillStyle="#000";g.fillRect(0,0,W,H);
+  const ox=S.useStab?stab.ox*k:0,oy=S.useStab?stab.oy*k:0;g.drawImage(video,(W-dw)/2+ox,(H-dh)/2+oy,dw,dh);}
 function freeze(){if(!frozen||frozen.width!==cv.width||frozen.height!==cv.height){frozen=document.createElement("canvas");frozen.width=cv.width;frozen.height=cv.height;}
   const g=frozen.getContext("2d");drawLive(g,cv.width,cv.height);}
 function blurOf(src,dst){const W=src.width,H=src.height,s=document.createElement("canvas");s.width=Math.max(4,W>>5);s.height=Math.max(4,H>>5);
@@ -765,6 +795,8 @@ function loop(){
   if(video.readyState>=2){
     const vw=video.videoWidth,vh=video.videoHeight,W=cv.width,H=cv.height,now=performance.now();
     if(!(rec&&rec.state!=="inactive")&&(vh>vw)!==portrait)sizeCanvas();   // 録画が始まるまでは向きに合わせる
+    stabUpdate();
+    if(summary){drawSummary(now);raf=requestAnimationFrame(loop);return;}
     const liveRec=isLive(),ft=liveRec?now-segStart:1e9;
     // --- 録画用:0.6秒遅れの映像+前の場面からのなめらかな切り替え+ゲームカウントの札 ---
     if(liveRec){
@@ -972,27 +1004,92 @@ function statsTable(ev_,Ss){
   return h+`</table><p class="note" style="margin-top:4px">2nd確率=セカンドサーブを打ったうち入った割合</p>`;
 }
 // 試合の流れ:ゲームごとにどちらが点を取ったか、ゲームごとのサーブ確率
-function matchDetail(){
+function gameList(){
   const m=newMatch(S),ten=m.sport==="tennis",games=[];let g=null,no=0;
-  const nm=p=>esc(p==="A"?S.nA:S.nB),col=p=>p==="A"?S.cA:S.cB;
   events.forEach(e=>{if(e.type!=="point"||m.done)return;
     if(!g){no++;g={no,set:ten?m.sets.length+1:0,pts:[],srv:{n:0,f1:0,s2:0,df:0},sv:null};games.push(g);}
     if(e.srv&&e.srv.s){g.srv.n++;if(e.srv.s==="1")g.srv.f1++;else if(e.srv.s==="2")g.srv.s2++;else g.srv.df++;}
     if(e.srv&&!g.sv)g.sv=e.srv.p;
-    const s0=m.gA+m.gB,n0=ten?m.sets.length:0;addPoint(m,e.side);
-    const end=m.gA+m.gB!==s0||(ten&&m.sets.length!==n0)||m.done;
-    g.ca=(g.ca||0)+(e.side==="A"?1:0);g.cb=(g.cb||0)+(e.side==="B"?1:0);
-    g.pts.push({p:e.side,t:ten?(end?"":ptText(m,"A")+"-"+ptText(m,"B")):g.ca+"-"+g.cb});
-    if(end){g.win=e.side;g.after=ten?(m.sets.length!==n0?`セット ${m.sets.map(x=>x[0]+"-"+x[1]).join(" ")}`:`${m.gA}-${m.gB}`):`${m.gA}-${m.gB}`;g=null;}});
-  if(!games.length)return"";
-  let h=`<h2>試合の流れ</h2>`;
+    const s0=m.gA+m.gB,n0=ten?m.sets.length:0;addPoint(m,e.side);g.pts.push(e.side);
+    if(m.gA+m.gB!==s0||(ten&&m.sets.length!==n0)||m.done){g.win=e.side;g.after=ten&&m.sets.length!==n0?`セット ${m.sets.map(x=>x[0]+"-"+x[1]).join(" ")}`:`${m.gA}-${m.gB}`;g=null;}});
+  return games;
+}
+// 1ゲーム分の流れを縦の線で描く(左=A、右=B。同じ側にまっすぐ続く=取り続けている)
+function drawFlow(g,x,y,w,h,gm,u,mx){
+  const xa=x+w*.27,xb=x+w*.73,n=Math.max(1,gm.pts.length),top=y+10*u,step=Math.min((h-30*u)/n,(mx||34)*u);
+  g.save();g.lineCap="round";g.lineJoin="round";
+  [[xa,S.cA],[xb,S.cB]].forEach(([lx,c])=>{g.globalAlpha=.28;g.strokeStyle=c;g.lineWidth=10*u;g.beginPath();g.moveTo(lx,top);g.lineTo(lx,top+step*n);g.stroke();});
+  g.globalAlpha=.35;g.strokeStyle="#f3d98a";g.lineWidth=1.2*u;g.setLineDash([4*u,5*u]);g.beginPath();g.moveTo(x+w/2,top);g.lineTo(x+w/2,top+step*n);g.stroke();g.setLineDash([]);g.globalAlpha=1;
+  let px=x+w/2,py=top;
+  gm.pts.forEach((p,i)=>{const nx=p==="A"?xa:xb,ny=top+step*(i+.5),c=p==="A"?S.cA:S.cB;
+    g.strokeStyle=c;g.lineWidth=5*u;g.beginPath();g.moveTo(px,py);g.lineTo(nx,ny);g.stroke();
+    g.fillStyle=c;g.beginPath();g.arc(nx,ny,6.5*u,0,7);g.fill();g.strokeStyle="#fff";g.lineWidth=1.5*u;g.stroke();px=nx;py=ny;});
+  if(gm.win){const wx=gm.win==="A"?xa:xb,wy=top+step*n+2*u;g.fillStyle="#ffd54a";g.beginPath();g.moveTo(wx,wy+12*u);g.lineTo(wx-9*u,wy);g.lineTo(wx+9*u,wy);g.closePath();g.fill();}
+  g.restore();return top+step*n+16*u-y;
+}
+function flowImg(gm){const u=2,w=150*u,h=(gm.pts.length*30+40)*u,c=document.createElement("canvas");c.width=w;c.height=h;drawFlow(c.getContext("2d"),0,0,w,h,gm,u);return c.toDataURL("image/png");}
+function matchDetail(){
+  const games=gameList();if(!games.length)return"";const ten=M.sport==="tennis";
+  const nm=p=>esc(p==="A"?S.nA:S.nB);
+  let h=`<h2>試合の流れ</h2><p class="note">縦の線が点の取り合い。左=${nm("A")}、右=${nm("B")}。同じ側にまっすぐ続くところは連続で取った所。▼がゲームを取った側。</p><div class="gms">`;
   games.forEach(x=>{
-    const chips=x.pts.map(q=>`<span class="pc" style="--pc:${col(q.p)}">${q.t||"G"}</span>`).join("");
-    const sv=x.srv.n?`サーブ(${x.sv?nm(x.sv):""}) 1st ${pct(x.srv.f1,x.srv.n)}・2nd ${pct(x.srv.s2,x.srv.s2+x.srv.df)}・Wフォルト ${x.srv.df}`:"";
-    h+=`<div class="gm"><div class="gh"><b>${ten?`第${x.set}セット `:""}第${x.no}ゲーム</b>${x.win?`<span>${nm(x.win)} が取った → ゲームカウント ${x.after}</span>`:"<span>途中</span>"}</div><div class="pcs">${chips}</div>${sv?`<div class="gs">${sv}</div>`:""}</div>`;});
+    const sv=x.srv.n?`<div class="gs">サーブ ${x.sv?nm(x.sv):""}<br>1st ${pct(x.srv.f1,x.srv.n)}・2nd ${pct(x.srv.s2,x.srv.s2+x.srv.df)}・W ${x.srv.df}</div>`:"";
+    h+=`<div class="gm"><div class="gh"><b>${ten?`${x.set}S `:""}第${x.no}ゲーム</b></div><div class="fl"><span style="color:${S.cA}">${nm("A")}</span><span style="color:${S.cB}">${nm("B")}</span></div><img class="fimg" src="${flowImg(x)}" alt=""><div class="gw">${x.win?`${nm(x.win)} が取った<br>ゲームカウント ${x.after}`:"途中"}</div>${sv}</div>`;});
   const a=Object.values(serveStats(events,S)).reduce((t,o)=>({n:t.n+o.n,f1:t.f1+o.f1,s2:t.s2+o.s2,df:t.df+o.df}),{n:0,f1:0,s2:0,df:0});
-  h+=`<div class="gm fin"><b>最終スコア</b> ${scoreLine(M,S)}${a.n?`<div class="gs">試合全体のサーブ 1st ${pct(a.f1,a.n)}・2nd ${pct(a.s2,a.s2+a.df)}・Wフォルト ${a.df}(${a.n}本)</div>`:""}</div>`;
+  h+=`</div><div class="gm fin"><b>最終スコア</b> ${scoreLine(M,S)}${a.n?`<div class="gs">試合全体のサーブ 1st ${pct(a.f1,a.n)}・2nd ${pct(a.s2,a.s2+a.df)}・Wフォルト ${a.df}(${a.n}本)</div>`:""}</div>`;
   return h;
+}
+/* ---------- 動画の最後に付ける「試合のまとめ」 ---------- */
+let summary=null;const PAGE=4500;
+function sumPages(){
+  const W=rc.width,H=rc.height,u=Math.min(W,H)/(W>H?720:560),pages=[],games=gameList(),ten=M.sport==="tennis";
+  const mk=(title,body)=>{const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+    const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#15120b");bg.addColorStop(1,"#030303");g.fillStyle=bg;g.fillRect(0,0,W,H);
+    const gG=g.createLinearGradient(0,0,W,0);gG.addColorStop(0,"#b8862b");gG.addColorStop(.5,"#f6e3a1");gG.addColorStop(1,"#b8862b");
+    g.strokeStyle=gG;g.lineWidth=3*u;g.strokeRect(18*u,18*u,W-36*u,H-36*u);
+    g.textBaseline="middle";g.textAlign="center";g.fillStyle="#f3d98a";g.font=`bold ${34*u}px ${GF}`;g.fillText(title,W/2,64*u);
+    g.fillStyle="#bfae85";g.font=`${17*u}px ${GF}`;const d=recDate||new Date();g.fillText([S.title,`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`,S.venue].filter(Boolean).join("  "),W/2,100*u);
+    body(g,W,H,u,gG);pages.push(c);};
+  const nA=S.nA,nB=S.nB;
+  // 1:結果
+  mk("試合結果",(g,W,H,u)=>{const big=ten?[M.sA,M.sB]:[M.gA,M.gB];
+    g.font=`bold ${30*u}px ${GF}`;g.fillStyle=S.cA==="#333333"?"#fff":S.cA;g.textAlign="right";g.fillText(fit2(g,nA,W*.36),W/2-70*u,170*u);
+    g.fillStyle=S.cB==="#333333"?"#fff":S.cB;g.textAlign="left";g.fillText(fit2(g,nB,W*.36),W/2+70*u,170*u);
+    g.textAlign="center";g.fillStyle="#ffd54a";g.font=`bold ${64*u}px ${GF}`;g.fillText(`${big[0]} - ${big[1]}`,W/2,172*u);
+    if(ten&&M.sets.length){g.font=`${20*u}px ${GF}`;g.fillStyle="#ddd";g.fillText(M.sets.map(x=>x.join("-")).join("   "),W/2,222*u);}
+    if(M.done){g.font=`bold ${24*u}px ${GF}`;g.fillStyle="#fff";g.fillText(`${M.winner==="A"?nA:nB} の勝ち`,W/2,258*u);}
+    const cols=W>H?3:2,cw=(W-80*u)/cols,lh=38*u;g.font=`${19*u}px ${GF}`;g.textAlign="left";
+    games.forEach((x,i)=>{const cx_=40*u+(i%cols)*cw,cy=300*u+Math.floor(i/cols)*lh;if(cy>H-40*u)return;
+      const a=x.pts.filter(q=>q==="A").length,b=x.pts.length-a;g.fillStyle=x.win?(x.win==="A"?S.cA:S.cB):"#666";g.fillRect(cx_,cy-12*u,8*u,24*u);
+      g.fillStyle="#eee";g.fillText(`${ten?x.set+"S ":""}第${x.no}G  ${x.win?(x.win==="A"?nA:nB):"途中"}  ${a}-${b}`,cx_+16*u,cy);});});
+  // 2:サーブ
+  if(S.useServe!==false){const st=Object.values(serveStats(events,S));if(st.some(o=>o.n)){
+    mk("サーブ",(g,W,H,u,gG)=>{const all=st.reduce((t,o)=>({name:"全体",n:t.n+o.n,f1:t.f1+o.f1,s2:t.s2+o.s2,df:t.df+o.df}),{n:0,f1:0,s2:0,df:0});
+      const rows=[["","本数","1st","2nd","Wフォルト"]].concat(st.concat([all]).map(o=>[o.name,o.n,pct(o.f1,o.n),pct(o.s2,o.s2+o.df),o.df]));
+      const tw=Math.min(W-80*u,900*u),x0=(W-tw)/2,cw=[.32,.15,.17,.17,.19].map(k=>k*tw),rh=Math.min(56*u,(H-190*u)/rows.length);
+      rows.forEach((r,i)=>{const y=150*u+i*rh;if(i&&i%2)g.fillStyle="rgba(255,255,255,.05)",g.fillRect(x0,y,tw,rh);if(i===rows.length-1){g.strokeStyle=gG;g.lineWidth=1.5*u;g.strokeRect(x0,y,tw,rh);}
+        let xx=x0;r.forEach((v,j)=>{g.textAlign=j?"center":"left";g.fillStyle=i===0?"#f3d98a":j===2?"#ffd54a":"#fff";g.font=`${i===0||i===rows.length-1?"bold ":""}${(i===0?18:24)*u}px ${GF}`;
+          g.fillText(String(v),j?xx+cw[j]/2:xx+14*u,y+rh/2);xx+=cw[j];});});});}}
+  // 3〜:試合の流れ(縦の線)
+  const per=W>H?8:4;for(let k=0;k<games.length;k+=per){const part=games.slice(k,k+per);
+    mk("試合の流れ",(g,W,H,u)=>{const cw=(W-60*u)/per,top=150*u;g.textAlign="center";
+      g.font=`bold ${16*u}px ${GF}`;g.fillStyle=S.cA==="#333333"?"#fff":S.cA;g.fillText("● "+nA+" = 左",W/2-160*u,126*u);g.fillStyle=S.cB==="#333333"?"#fff":S.cB;g.fillText("● "+nB+" = 右",W/2+160*u,126*u);
+      part.forEach((x,i)=>{const x0=30*u+i*cw;g.fillStyle="#f3d98a";g.font=`bold ${17*u}px ${GF}`;g.fillText(`${ten?x.set+"S ":""}第${x.no}G`,x0+cw/2,top);
+        const fh=drawFlow(g,x0+cw*.1,top+16*u,cw*.8,H-top-70*u,x,u*1.3,W>H?34:60);
+        g.fillStyle="#fff";g.font=`${14*u}px ${GF}`;if(x.win)g.fillText(x.after,x0+cw/2,Math.min(H-34*u,top+16*u+fh+12*u));});});}
+  return pages;
+}
+function fit2(g,t,w){t=String(t||"");while(t.length>1&&g.measureText(t).width>w)t=t.slice(0,-1);return t;}
+function drawSummary(now){
+  const t=now-summary.t0,i=Math.min(summary.pages.length-1,Math.floor(t/PAGE)),f=(t-i*PAGE)/400;
+  [rcx,vcx].forEach(g=>{g.drawImage(summary.pages[i],0,0,cv.width,cv.height);if(i>0&&f<1){g.save();g.globalAlpha=1-f;g.drawImage(summary.pages[i-1],0,0,cv.width,cv.height);g.restore();}});
+}
+async function recordSummary(){
+  if(!rec||rec.state==="inactive")return;
+  let pages;try{pages=sumPages();}catch(e){return;}if(!pages.length)return;
+  $("bar").style.display="none";$("bar2").className="bar";setState("まとめを動画に追加中…");
+  summary={pages,t0:performance.now()};if(rec.state==="paused"){try{rec.resume();}catch(e){}}
+  await new Promise(r=>setTimeout(r,pages.length*PAGE+200));summary=null;
 }
 // ナイス・ミスの場面の一覧
 function scenes(){
@@ -1141,10 +1238,10 @@ function askEnd(){
   clearInterval(endT);endT=setInterval(()=>{n--;if(n<=0){clearInterval(endT);finishMatch();}else $("ecount").textContent=n+"秒後に保存の画面へ進みます";},1000);
 }
 function hideEnd(){clearInterval(endT);$("endq").style.display="none";}
-async function finishMatch(){hideEnd();if(!recording)return;
+async function finishMatch(){hideEnd();if(!recording||summary)return;
   for(let k=0;k<40&&(flushing||card);k++)await new Promise(r=>setTimeout(r,100));   // 最後のカウント表示を録り終えてから
   if(card){clearTimeout(cardTimer);card=null;}
-  ev({t:nowT(),type:"rec_end",score:snap()});await saveMeta();if(rec&&rec.state!=="inactive")rec.stop();}
+  ev({t:nowT(),type:"rec_end",score:snap()});await saveMeta();await recordSummary();if(rec&&rec.state!=="inactive")rec.stop();}
 $("eNext").onclick=finishMatch;
 $("eUndo").onclick=()=>{hideEnd();$("bUndo").onclick();};
 $("rec").onclick=async()=>{
@@ -1153,11 +1250,11 @@ $("rec").onclick=async()=>{
     if(flushing){clearTimeout(flushTimer);flushing=false;}if(card){clearTimeout(cardTimer);card=null;}
     ev({t:nowT(),type:"rec_end",score:snap()});await saveMeta();
     if(rec.state==="inactive"){alert("まだ「開始」が押されていないので、動画はありません。");recording=false;$("rec").textContent="● 録画";$("rec").classList.remove("on");updateButtons();return;}
-    rec.stop();}
+    await recordSummary();rec.stop();}
 };
 $("go").onclick=async()=>{
   const v=id=>$(id).value.trim();
-  S={useServe:$("useServe").checked,useMark:$("useMark").checked,sport,fmt:$("fmt").value,games:+$("fmt").value||0,noad:$("noad").value==="1",a1:v("A1"),a2:v("A2"),tA:v("tA"),b1:v("B1"),b2:v("B2"),tB:v("tB"),cA:$("cA").value,cB:$("cB").value,title:v("title"),venue:v("venue"),q:$("q").value,first:$("first").value,oA:+$("oA").value,oB:+$("oB").value};
+  S={useServe:$("useServe").checked,useMark:$("useMark").checked,useStab:$("useStab").checked,sport,fmt:$("fmt").value,games:+$("fmt").value||0,noad:$("noad").value==="1",a1:v("A1"),a2:v("A2"),tA:v("tA"),b1:v("B1"),b2:v("B2"),tB:v("tB"),cA:$("cA").value,cB:$("cB").value,title:v("title"),venue:v("venue"),q:$("q").value,first:$("first").value,oA:+$("oA").value,oB:+$("oB").value};
   if(single){S.a2="";S.b2="";S.oA=0;S.oB=0;}S.single=single;
   S.nA=[S.a1,S.a2].filter(Boolean).join("・")||"A";S.nB=[S.b1,S.b2].filter(Boolean).join("・")||"B";
   try{localStorage.setItem("scorecam_set",JSON.stringify(S));}catch(e){}
@@ -1299,7 +1396,7 @@ $("homeB").onclick=()=>{
   if(recording){alert("録画中です。右の「■ 終了」で録画を終えてから、ホームに戻ってください。");return;}
   if(!confirm("ホームに戻りますか?(この試合の点数はリセットされます)"))return;
   try{stream&&stream.getTracks().forEach(t=>t.stop());}catch(e){}cancelAnimationFrame(raf);goHome();};
-try{const o=JSON.parse(localStorage.getItem("scorecam_set")||"null");if(o){if(o.noad)$("noad").value="1";if(o.useServe===false)$("useServe").checked=false;if(o.useMark===false)$("useMark").checked=false;[["venue","venue"],["A1","a1"],["A2","a2"],["tA","tA"],["B1","b1"],["B2","b2"],["tB","tB"],["title","title"]].forEach(([i,k])=>{if(o[k])$(i).value=o[k];});["cA","cB","q","first"].forEach(k=>{if(o[k]!=null)$(k).value=o[k];});if(o.oA!=null)$("oA").value=o.oA;if(o.oB!=null)$("oB").value=o.oB;}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem("scorecam_set")||"null");if(o){if(o.noad)$("noad").value="1";if(o.useServe===false)$("useServe").checked=false;if(o.useMark===false)$("useMark").checked=false;if(o.useStab)$("useStab").checked=true;[["venue","venue"],["A1","a1"],["A2","a2"],["tA","tA"],["B1","b1"],["B2","b2"],["tB","tB"],["title","title"]].forEach(([i,k])=>{if(o[k])$(i).value=o[k];});["cA","cB","q","first"].forEach(k=>{if(o[k]!=null)$(k).value=o[k];});if(o.oA!=null)$("oA").value=o.oA;if(o.oB!=null)$("oB").value=o.oB;}}catch(e){}
 
 $("doneHome").onclick=()=>{try{$("pv").pause();}catch(e){}goHome();checkRecover();};
 /* ---------- 起動時:止まった録画が残っていないか ---------- */
@@ -1321,7 +1418,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261203-1130";
+const APP_V="20261203-1230";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
