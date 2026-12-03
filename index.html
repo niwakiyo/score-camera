@@ -341,7 +341,7 @@ body.single .dbl{display:none!important}
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261203-1630</div>
+<div id="ver">ver 20261203-1700</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -806,6 +806,7 @@ function loop(){
     if(liveRec){
       if(now-lastCap>=30){const c=poolGet();drawLive(c.getContext("2d"),W,H);buf.push({t:now,c});lastCap=now;}
       cx=rcx;let dispT;
+      if(sumPg){const a=Math.min(1,(now-sumAt)/400);rcx.fillStyle="#000";rcx.fillRect(0,0,W,H);rcx.globalAlpha=a;rcx.drawImage(sumPg,0,0,W,H);rcx.globalAlpha=1;cx=vcx;drawLive(vcx,W,H);raf=requestAnimationFrame(loop);return;}
       if(card&&cardBase){rcx.drawImage(cardBase,0,0,W,H);dispT=1e15;}   // カード表示中は動画を止める
       else if(ft<DLY){if(buf.length){rcx.drawImage(buf[0].c,0,0,W,H);if(blurSeg!==segStart){blurNew=blurOf(buf[0].c,blurNew);blurSeg=segStart;}}dispT=segStart;}
       else{dispT=now-DLY;while(buf.length>1&&buf[1].t<=dispT)poolPut(buf.shift().c);if(buf.length)rcx.drawImage(buf[0].c,0,0,W,H);}
@@ -985,8 +986,7 @@ async function finishRec(){
   chunks=chunks.concat(memChunks);
   finalBlob=new Blob(chunks,{type:mime.split(";")[0]});
   try{finalBlob=await fixDuration(finalBlob,nowTotal());}catch(e){}
-  stream&&stream.getTracks().forEach(t=>{if(!(tailOpen&&t.kind==="audio"))t.stop();});   // 試合内容を足すまで音の線は残す
-  cancelAnimationFrame(raf);
+  if(!tailOpen){stream&&stream.getTracks().forEach(t=>t.stop());cancelAnimationFrame(raf);}   // 試合内容を足せる間はカメラを止めない
   showDone();
 }
 
@@ -1081,20 +1081,18 @@ function sumPage(){
   else{let y=top;if(useSv)y+=drawTable(30*u,y,W-60*u,Math.min(34*u,(H*.3)/(st.length+2)))+16*u;drawFlows(24*u,y,W-48*u,H-y-24*u);}
   return c;
 }
+let sumPg=null,sumAt=0;
 async function addSummary(){
   if(sumAdded)return;if(!(tailOpen&&rec&&rec.state==="paused")){alert("この動画には追加できません(アプリを開き直した後など)");return;}
   const b=$("addSum");b.disabled=true;b.textContent="追加しています…(約5秒)";
-  let pg;try{pg=sumPage();}catch(e){b.disabled=false;b.textContent="試合内容を動画の最後に追加する";return;}
-  try{stream&&stream.getAudioTracks().forEach(t=>t.enabled=false);}catch(e){}   // まとめの間は無音
-  const t0=performance.now();let stop=false;
-  (function draw(){if(stop)return;const a=Math.min(1,(performance.now()-t0)/400);rcx.fillStyle="#000";rcx.fillRect(0,0,rc.width,rc.height);rcx.globalAlpha=a;rcx.drawImage(pg,0,0);rcx.globalAlpha=1;requestAnimationFrame(draw);})();
-  try{rec.resume();}catch(e){}
-  await new Promise(r=>setTimeout(r,SUM_MS+400));
-  let fin=false;const done=async()=>{if(fin)return;fin=true;stop=true;tailOpen=false;sumAdded=true;savedFlag=false;try{stream&&stream.getTracks().forEach(t=>t.stop());}catch(e){}await finishRec();};
+  try{sumPg=sumPage();}catch(e){b.disabled=false;b.textContent="試合内容を動画の最後に追加する";return;}
+  sumAt=performance.now();segStart=sumAt;try{rec.resume();}catch(e){}
+  await new Promise(r=>setTimeout(r,SUM_MS+300));
+  let fin=false;const done=async()=>{if(fin)return;fin=true;sumPg=null;tailOpen=false;sumAdded=true;savedFlag=false;await finishRec();};
   rec.onstop=done;try{if(rec.state!=="inactive"){rec.requestData();rec.stop();}else done();}catch(e){done();}
-  setTimeout(done,4000);   // 止まった知らせが来なくても先へ進む
+  setTimeout(done,5000);
 }
-function closeTail(){if(rec&&rec.state!=="inactive"){rec.onstop=null;try{rec.stop();}catch(e){}}tailOpen=false;try{stream&&stream.getTracks().forEach(t=>t.stop());}catch(e){}}
+function closeTail(){if(rec&&rec.state!=="inactive"){rec.onstop=null;try{rec.stop();}catch(e){}}tailOpen=false;sumPg=null;try{stream&&stream.getTracks().forEach(t=>t.stop());}catch(e){}cancelAnimationFrame(raf);}
 async function endRec(){   // 録画を止めずに一時停止のまま動画を作る(あとで「試合内容」を足せるように)
   try{if(rec.state==="recording")rec.pause();rec.requestData();}catch(e){}
   await new Promise(r=>setTimeout(r,800));tailOpen=true;sumAdded=false;await finishRec();
@@ -1111,6 +1109,7 @@ function scenes(){
 let pvURL=null;
 function showDone(){
   $("cam").style.display="none";$("done").style.display="block";
+  $("prog").textContent="";$("links").innerHTML="";try{$("pv").pause();}catch(e){}$("pv").style.display="none";
   $("sum").innerHTML=info(events,M,S,finalBlob.size);
   {const b=$("addSum");b.disabled=sumAdded;b.textContent=sumAdded?"✓ 試合内容を最後に追加しました":"試合内容を動画の最後に追加する";b.style.display=(tailOpen||sumAdded)?"":"none";}
   $("stats").innerHTML=(S.useServe!==false?statsTable(events,S):"")+matchDetail();
@@ -1167,16 +1166,19 @@ async function makeClip(segs,k){
     for(let i=0;i<segs.length;i++){
       const [s,e]=segs[i];
       prog.textContent=`動画を作っています… ${i+1} / ${segs.length}`;
-      v.currentTime=s;await new Promise(res=>{v.onseeked=res;});
+      const dur=isFinite(v.duration)?v.duration:1e9,ee=Math.min(e,dur-.05);if(s>=ee)continue;
+      v.currentTime=s;await new Promise(res=>{v.onseeked=res;setTimeout(res,2500);});
       g.drawImage(v,0,0,c.width,c.height);
       if(r.state==="inactive")r.start(1000);else r.resume();
       try{await v.play();}catch(x){v.muted=true;await v.play();}
-      await new Promise(res=>{const chk=()=>{if(v.currentTime>=e||v.ended){res();}else requestAnimationFrame(chk);};chk();});
+      const lim=performance.now()+(ee-s)*1000+3000;   // 再生が止まっても先へ進む
+      await new Promise(res=>{const chk=()=>{if(v.currentTime>=ee||v.ended||performance.now()>lim){res();}else requestAnimationFrame(chk);};chk();});
       v.pause();r.pause();
     }
-    const stopped=new Promise(res=>r.onstop=res);r.stop();await stopped;run=false;
+    const stopped=new Promise(res=>{r.onstop=res;setTimeout(res,4000);});if(r.state!=="inactive")r.stop();await stopped;run=false;
     try{ac&&ac.close();}catch(e){}
-    const blob=new Blob(parts,{type:(r.mimeType||mime).split(";")[0]});
+    let blob=new Blob(parts,{type:(r.mimeType||mime).split(";")[0]});try{blob=await fixDuration(blob,0);}catch(e){}
+    if(!blob.size)throw new Error("中身が空でした");
     prog.textContent="できました。保存の画面を開きます。";
     await shareOrDownload(blob,fname((blob.type.includes("mp4")?"mp4":"webm"),k==="nice"?"ナイスプレー":"ミスプレー"),true);
   }catch(e){prog.textContent="動画を作れませんでした("+e.message+")";}
@@ -1353,6 +1355,7 @@ function camAlive(){return stream&&stream.getVideoTracks().some(t=>t.readyState=
 let lastNav=0;
 window.addEventListener("popstate",e=>{lastNav=Date.now();
   const v=(e.state&&e.state.v)||"home",now=document.body.dataset.view;
+  if(now==="done"&&v!=="done")closeTail();
   if(now==="cam"&&v!=="cam"){
     if(recording||starting){try{history.pushState({v:"cam"},"");}catch(x){}alert("録画中です。「■ 終了」で録画を終えてから移動してください。");return;}
     try{stream&&stream.getTracks().forEach(t=>t.stop());}catch(x){}cancelAnimationFrame(raf);
@@ -1434,7 +1437,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261203-1630";
+const APP_V="20261203-1700";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
