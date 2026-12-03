@@ -335,11 +335,12 @@ body.single .dbl{display:none!important}
 .fimg{width:100%;display:block}.gw{font-size:12px;text-align:center;color:#fff}
 .gs{font-size:12.5px;color:#cfd6e4;margin-top:4px}.gm.fin{border-color:#f3d98a}
 .hi img.th{width:96px;height:54px;object-fit:cover;border-radius:8px;flex:none;background:#111;border:1px solid rgba(243,217,138,.35)}
-#fctl{display:none;position:fixed;left:8px;right:8px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:31;background:rgba(8,8,10,.72);border:1px solid rgba(243,217,138,.4);border-radius:14px;padding:8px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#fctl{display:none;position:fixed;left:8px;right:8px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:19;background:rgba(8,8,10,.72);border:1px solid rgba(243,217,138,.4);border-radius:14px;padding:8px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 body.filemode #fctl.show{display:block}
 #fctl .fr{display:flex;gap:6px;align-items:center}#fctl .fr+.fr{margin-top:8px}
-#fctl button{flex:1;min-width:0;padding:10px 2px!important;font-size:14px!important;border-radius:10px;height:auto!important}
+#fctl button{flex:1;min-width:0;white-space:nowrap;padding:10px 2px!important;font-size:14px!important;border-radius:10px;height:auto!important}
 #fctl button,#fsp #fspX{background:linear-gradient(180deg,#2c2516,#0d0a05)!important;color:#f3d98a!important;border:1px solid rgba(243,217,138,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 3px 0 #5a4416!important}
+@media (orientation:landscape){body.filemode #fctl.show{display:flex;gap:8px;align-items:center;left:calc(72px + env(safe-area-inset-left));right:auto;width:min(680px,66%);padding:6px}#fctl .fr+.fr{margin-top:0}#fctl .fr:first-child{flex:0 0 auto}#fctl .fr:last-child{flex:1}#fctl button{padding:8px 8px!important;font-size:13px!important}}
 #fctl input[type=range]{flex:1;accent-color:#d4af37}#fctl #fTime{color:#f3d98a;font-size:13px;white-space:nowrap}
 #fsp{display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:16px}#fsp.on{display:flex}
 #fsp .eb{background:rgba(12,10,6,.95);border:1px solid #d4af37;border-radius:18px;padding:18px;width:min(420px,100%)}#fsp .et{color:#f3d98a;font-size:20px;text-align:center;margin-bottom:14px}#fsp .ebtn{display:flex;gap:10px}#fsp .ebtn button{flex:1;padding:16px 4px}
@@ -349,7 +350,7 @@ body.filemode #fctl.show{display:block}
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261203-1800</div>
+<div id="ver">ver 20261203-2000</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -594,6 +595,7 @@ let cur={srv:null,nice:false,bad:false};   // 今のポイントの記録
 let stream=null,rec=null,recording=false,wakeLock=null,raf=0,mime="";
 let video=document.createElement("video");video.muted=true;video.playsInline=true;video.setAttribute("playsinline","");
 const camVideo=video,fileVideo=document.createElement("video");fileVideo.playsInline=true;fileVideo.setAttribute("playsinline","");fileVideo.preload="auto";
+fileVideo.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1";document.addEventListener("DOMContentLoaded",()=>document.body.appendChild(fileVideo));if(document.body)document.body.appendChild(fileVideo);
 let fileMode=false,fileURL=null,fileDate=null,fAC=null,fDst=null,fSeeking=false;
 const cv=$("view"),vcx=cv.getContext("2d"),rc=document.createElement("canvas"),rcx=rc.getContext("2d");let cx=vcx;   // rc=録画用(見えない)
 let finalBlob=null;
@@ -813,6 +815,7 @@ function keepLast(){if(!frozen||frozen.width!==rc.width||frozen.height!==rc.heig
 function clearBuf(){buf.forEach(f=>poolPut(f.c));buf=[];}
 function scoreAt(t){let s0=null;for(const h of scoreHist){if(h.t<=t)s0=h;else break;}return s0;}
 function pushScore(){scoreHist.push({t:performance.now(),M:JSON.parse(JSON.stringify(M)),ord:{...ord}});if(scoreHist.length>400)scoreHist.splice(0,200);}
+let lastC=null;
 function loop(){
   if(video.readyState>=2){
     const vw=video.videoWidth,vh=video.videoHeight,W=cv.width,H=cv.height,now=performance.now();
@@ -822,6 +825,7 @@ function loop(){
     // --- 録画用:0.6秒遅れの映像+前の場面からのなめらかな切り替え+ゲームカウントの札 ---
     if(liveRec){
       if(now-lastCap>=30){const c=poolGet();drawLive(c.getContext("2d"),W,H);buf.push({t:now,c});lastCap=now;}
+      lastC=buf.length?buf[buf.length-1].c:null;
       cx=rcx;let dispT;
       if(sumPg){const a=Math.min(1,(now-sumAt)/400);rcx.fillStyle="#000";rcx.fillRect(0,0,W,H);rcx.globalAlpha=a;rcx.drawImage(sumPg,0,0,W,H);rcx.globalAlpha=1;cx=vcx;drawLive(vcx,W,H);raf=requestAnimationFrame(loop);return;}
       if(card&&cardBase){rcx.drawImage(cardBase,0,0,W,H);dispT=1e15;}   // カード表示中は動画を止める
@@ -835,7 +839,7 @@ function loop(){
       cx=vcx;
     }else if(buf.length)clearBuf();
     // --- 撮影中に見る画面:今の映像そのまま(トランジションなし) ---
-    drawLive(vcx,W,H);drawBoard();
+    if(liveRec&&lastC)vcx.drawImage(lastC,0,0,W,H);else drawLive(vcx,W,H);drawBoard();
     if((++placeN)%6===0)placeOverlays();
   }
   raf=requestAnimationFrame(loop);
@@ -875,9 +879,11 @@ function sizeCanvas(){
 }
 async function startFile(){   // 撮影済みの動画をカメラの代わりに使う
   try{if(!fAC){fAC=new (window.AudioContext||window.webkitAudioContext)();const src=fAC.createMediaElementSource(fileVideo);fDst=fAC.createMediaStreamDestination();src.connect(fDst);src.connect(fAC.destination);}fAC.resume();}catch(e){}
-  video=fileVideo;if(fileVideo.src!==fileURL)fileVideo.src=fileURL;
-  await new Promise(r=>{if(fileVideo.readyState>=1)r();else{fileVideo.onloadedmetadata=r;fileVideo.onerror=r;}});
-  if(!fileVideo.videoWidth){alert("この動画は読み込めませんでした");return false;}
+  video=fileVideo;if(fileVideo.src!==fileURL){fileVideo.src=fileURL;fileVideo.load();}
+  const ok=await new Promise(r=>{if(fileVideo.readyState>=1&&fileVideo.videoWidth)return r(true);
+    let n=0;const iv=setInterval(()=>{if(fileVideo.videoWidth){clearInterval(iv);r(true);}else if(++n===10){fileVideo.play().then(()=>fileVideo.pause()).catch(()=>{});}else if(n>150){clearInterval(iv);r(false);}},100);   // 最大15秒待つ
+    fileVideo.onerror=()=>{clearInterval(iv);r(false);};});
+  if(!ok){alert("この動画を読み込めませんでした。\n・iCloudにだけある動画は、写真アプリで一度再生して本体に入れてから選んでください\n・もう一度選び直すと読み込めることがあります");return false;}
   await fileVideo.play().catch(()=>{});fileVideo.pause();try{fileVideo.currentTime=0;}catch(e){}
   stream=new MediaStream(fDst?fDst.stream.getAudioTracks():[]);
   sizeCanvas();initZoom();cancelAnimationFrame(raf);loop();fUpd();
@@ -1316,7 +1322,7 @@ $("go").onclick=async()=>{
   try{document.activeElement&&document.activeElement.blur();}catch(e){}   // 変換中の文字も確定させてから読む
   const v=id=>$(id).value.trim();
   S={useServe:$("useServe").checked,useMark:$("useMark").checked,useStab:$("useStab").checked,sport,fmt:$("fmt").value,games:+$("fmt").value||0,noad:$("noad").value==="1",a1:v("A1"),a2:v("A2"),tA:v("tA"),b1:v("B1"),b2:v("B2"),tB:v("tB"),cA:$("cA").value,cB:$("cB").value,title:v("title"),venue:v("venue"),q:$("q").value,first:$("first").value,oA:+$("oA").value,oB:+$("oB").value};
-  if(single){S.a2="";S.b2="";S.oA=0;S.oB=0;}S.single=single;
+  if(single){S.a2="";S.b2="";S.oA=0;S.oB=0;}S.single=single;if(fileMode)S.useStab=false;
   S.nA=[S.a1,S.a2].filter(Boolean).join("・")||S.tA||"A";S.nB=[S.b1,S.b2].filter(Boolean).join("・")||S.tB||"B";
   try{localStorage.setItem("scorecam_set",JSON.stringify(S));}catch(e){}
   $("home").style.display="none";setView("cam");
@@ -1497,7 +1503,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261203-1800";
+const APP_V="20261203-2000";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
