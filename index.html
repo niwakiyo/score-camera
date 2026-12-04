@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.json">
-<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap" rel="stylesheet"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=Klee+One:wght@600&display=swap" rel="stylesheet"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#0b1a3a">
 <style>
@@ -350,7 +350,7 @@ body.filemode #fctl.show{display:block}
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261203-2000</div>
+<div id="ver">ver 20261204-2130</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -474,6 +474,7 @@ body.filemode #fctl.show{display:block}
   <div id="stats"></div>
   <button id="addSum" class="gold">試合内容を動画の最後に追加する</button>
   <button id="saveV" class="gold">動画を保存する(試合まるごと)</button>
+  <button id="judgeBtn" class="gold">ジャッジペーパーを画像で保存</button>
   <div id="links"></div>
   <p id="prog" style="color:#ffd54a"></p>
   <video id="pv" playsinline controls></video>
@@ -1068,7 +1069,7 @@ function gameList(){
   events.forEach(e=>{if(e.type!=="point"||m.done)return;
     if(!g){no++;g={no,set:ten?m.sets.length+1:0,pts:[],srv:{n:0,f1:0,s2:0,df:0},sv:null};games.push(g);}
     if(e.srv&&e.srv.s){g.srv.n++;if(e.srv.s==="1")g.srv.f1++;else if(e.srv.s==="2")g.srv.s2++;else g.srv.df++;}
-    if(e.srv&&!g.sv)g.sv=e.srv.p;
+    if(e.srv&&!g.sv){g.sv=e.srv.p;g.svName=players(S,e.srv.p)[e.srv.i||0];}
     const s0=m.gA+m.gB,n0=ten?m.sets.length:0;addPoint(m,e.side);g.pts.push(e.side);
     if(m.gA+m.gB!==s0||(ten&&m.sets.length!==n0)||m.done){g.win=e.side;g.after=ten&&m.sets.length!==n0?`セット ${m.sets.map(x=>x[0]+"-"+x[1]).join(" ")}`:`${m.gA}-${m.gB}`;g=null;}});
   return games;
@@ -1098,6 +1099,83 @@ function matchDetail(){
   h+=`</div><div class="gm fin"><b>最終スコア</b> ${scoreLine(M,S)}${a.n?`<div class="gs">試合全体のサーブ 1st ${pct(a.f1,a.n)}・2nd ${pct(a.s2,a.s2+a.df)}・Wフォルト ${a.df}(${a.n}本)</div>`:""}</div>`;
   return h;
 }
+/* ---------- ジャッジペーパー(鉛筆で手書きした感じの画像) ---------- */
+function rnd(a,b){return a+Math.random()*(b-a);}
+function noiseTile(n,a1,a2){const c=document.createElement("canvas");c.width=c.height=n;const x=c.getContext("2d"),d=x.createImageData(n,n);
+  for(let i=0;i<d.data.length;i+=4){const v=Math.random();d.data[i]=d.data[i+1]=d.data[i+2]=v<.5?0:255;d.data[i+3]=Math.random()<.5?rnd(a1,a2):0;}x.putImageData(d,0,0);return c;}
+const PEN="rgba(42,42,48,";
+function pText(g,t,x,y,size,align){   // 1文字ずつ少し傾け・ずらして書く
+  t=String(t||"");g.save();g.font=`600 ${size}px "Klee One",${GF}`;g.textBaseline="middle";
+  const ws=[...t].map(ch=>g.measureText(ch).width*rnd(.96,1.04)),tw=ws.reduce((a,b)=>a+b,0);let cx_=align==="center"?x-tw/2:align==="right"?x-tw:x;
+  [...t].forEach((ch,i)=>{const dx=rnd(-.04,.04)*size,dy=rnd(-.06,.06)*size;g.save();g.translate(cx_+ws[i]/2+dx,y+dy);g.rotate(rnd(-.06,.06));
+    g.fillStyle=PEN+rnd(.72,.9)+")";g.textAlign="center";g.fillText(ch,0,0);g.fillStyle=PEN+".25)";g.fillText(ch,.7,.5);g.restore();cx_+=ws[i];});g.restore();
+}
+function pLine(g,pts,w){   // 鉛筆の線:少しゆらし、2回なぞる
+  for(let k=0;k<2;k++){g.beginPath();pts.forEach((p,i)=>{const x=p[0]+rnd(-.6,.6),y=p[1]+rnd(-.6,.6);i?g.lineTo(x,y):g.moveTo(x,y);});
+    g.strokeStyle=PEN+(k?".35)":rnd(.7,.85)+")");g.lineWidth=w*(k?.7:1);g.lineCap="round";g.lineJoin="round";g.stroke();}
+}
+function pCircle(g,x,y,r){const a0=rnd(0,6.28),n=26,pts=[];for(let i=0;i<=n+3;i++){const a=a0+i/n*6.28,rr=r*(1+rnd(-.07,.07))*(1+.06*Math.sin(a*2));pts.push([x+Math.cos(a)*rr*1.06,y+Math.sin(a)*rr*.94]);}pLine(g,pts,2.3);}
+function pCross(g,x,y,r){const t=rnd(-.15,.15);const L=(a)=>{const c=Math.cos(a+t),s_=Math.sin(a+t);pLine(g,[[x-c*r,y-s_*r],[x+rnd(-1,1),y+rnd(-1,1)],[x+c*r,y+s_*r]],2.2);};L(.785);L(-.785);}
+function makeJudgePaper(){
+  const W=1240,H=1754,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  const games=gameList(),ten=M.sport==="tennis";
+  // 紙
+  g.fillStyle="#fbfbf8";g.fillRect(0,0,W,H);g.fillStyle=g.createPattern(noiseTile(160,4,14),"repeat");g.fillRect(0,0,W,H);
+  const vg=g.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.75);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(60,55,40,.07)");g.fillStyle=vg;g.fillRect(0,0,W,H);
+  // 印刷された枠と項目名
+  const ink="#5d6b80",lab=(t,x,y,sz,al)=>{g.fillStyle=ink;g.font=`${sz||20}px ${GF}`;g.textAlign=al||"left";g.textBaseline="middle";g.fillText(t,x,y);};
+  const box=(x,y,w,h,lw)=>{g.strokeStyle=ink;g.lineWidth=lw||1.6;g.strokeRect(x+.5,y+.5,w,h);};
+  g.fillStyle=ink;g.font=`bold 40px ${GF}`;g.textAlign="center";g.textBaseline="middle";g.fillText("審 判 記 録 用 紙",W/2,70);
+  const L=70,R=W-70,CW=R-L;
+  // 見出し欄
+  const hy=120,hh=52;[["大会名",0,.62],["日付",.62,.38],["会場",0,.62],["コート",.62,.18],["試合形式",.8,.2]].forEach(([t,a,w],i)=>{const y=hy+(i<2?0:hh);box(L+a*CW,y,w*CW,hh);lab(t,L+a*CW+10,y+15,16);});
+  const d=recDate||new Date();
+  pText(g,S.title||"",L+.31*CW,hy+hh/2+8,30,"center");pText(g,`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`,L+.81*CW,hy+hh/2+8,28,"center");
+  pText(g,S.venue||"",L+.31*CW,hy+hh*1.5+8,28,"center");pText(g,fmtName(),L+.9*CW,hy+hh*1.5+8,22,"center");
+  // 選手欄
+  const py=hy+hh*2+24,ph=64;[["A",S.tA,S.a1,S.a2],["B",S.tB,S.b1,S.b2]].forEach(([k,tm,p1,p2],i)=>{const y=py+i*ph;
+    box(L,y,60,ph);box(L+60,y,CW*.3-60,ph);box(L+CW*.3,y,CW*.7,ph);lab(k,L+30,y+ph/2,26,"center");lab("所属",L+68,y+14,14);lab("氏名",L+CW*.3+8,y+14,14);
+    pText(g,tm||"",L+CW*.15+30,y+ph/2+8,28,"center");pText(g,[p1,p2].filter(Boolean).join("・"),L+CW*.65,y+ph/2+8,32,"center");});
+  // 得点表
+  const gy=py+ph*2+40,maxP=Math.max(10,...games.map(x=>x.pts.length)),gc=60,sc=130,nc=56,rc_=110,cellW=(CW-gc-sc-nc-rc_)/maxP;
+  const rowH=Math.min(46,(H-gy-260)/Math.max(7,games.length)/2);
+  lab("ゲーム",L+gc/2,gy-16,15,"center");lab("サーブ",L+gc+sc/2,gy-16,15,"center");lab("ポイント",L+gc+sc+nc+cellW*maxP/2,gy-16,15,"center");lab("ゲームカウント",L+CW-rc_/2,gy-16,15,"center");
+  const nRows=Math.max(7,games.length);
+  for(let r=0;r<nRows;r++){const y=gy+r*rowH*2,gm=games[r];
+    box(L,y,gc,rowH*2,2);box(L+gc,y,sc,rowH*2);lab(String(r+1),L+gc/2,y+rowH,20,"center");
+    ["A","B"].forEach((k,j)=>{const yy=y+j*rowH;box(L+gc+sc,yy,nc,rowH);lab(k,L+gc+sc+nc/2,yy+rowH/2,18,"center");
+      for(let q=0;q<maxP;q++)box(L+gc+sc+nc+q*cellW,yy,cellW,rowH,1);box(L+CW-rc_,yy,rc_,rowH);});
+    box(L,y,CW,rowH*2,2.2);
+    if(!gm)continue;
+    if(gm.sv){pText(g,gm.svName||(gm.sv==="A"?S.nA:S.nB),L+gc+sc/2,y+rowH+4,Math.min(26,sc/Math.max(2,String(gm.svName||"").length)),"center");}
+    let a=0,b=0;
+    gm.pts.forEach((p,q)=>{const x=L+gc+sc+nc+q*cellW+cellW/2,rr=Math.min(cellW,rowH)*.32;
+      const ya=y+rowH/2,yb=y+rowH*1.5;if(p==="A"){pCircle(g,x+rnd(-1.5,1.5),ya+rnd(-1.5,1.5),rr);pCross(g,x,yb,rr*.85);a++;}else{pCircle(g,x+rnd(-1.5,1.5),yb+rnd(-1.5,1.5),rr);pCross(g,x,ya,rr*.85);b++;}});
+    if(gm.win){const ga=gm.after.split("-")[0]||"",gb=gm.after.split("-")[1]||"";
+      if(!ten){pText(g,ga.trim(),L+CW-rc_/2,y+rowH/2+3,30,"center");pText(g,gb.trim(),L+CW-rc_/2,y+rowH*1.5+3,30,"center");}
+      else pText(g,gm.after,L+CW-rc_/2,y+rowH+3,18,"center");
+      const wy=gm.win==="A"?y+rowH/2:y+rowH*1.5;pCircle(g,L+CW-rc_/2,wy+2,Math.min(rowH*.42,22));}}
+  // 結果
+  const ry=gy+nRows*rowH*2+40;box(L,ry,CW,120,2);lab("結果",L+12,ry+16,16);
+  const big=ten?[M.sA,M.sB]:[M.gA,M.gB];
+  pText(g,`${S.nA}  ${big[0]} − ${big[1]}  ${S.nB}`,W/2,ry+52,40,"center");
+  if(M.done)pText(g,`${M.winner==="A"?S.nA:S.nB} の勝ち`,W/2,ry+96,30,"center");
+  lab("主審",R-260,ry+150,16);g.strokeStyle=ink;g.lineWidth=1.2;g.beginPath();g.moveTo(R-210,ry+165);g.lineTo(R,ry+165);g.stroke();
+  // 鉛筆のざらつき(紙の目で線がかすれる)
+  g.save();g.globalCompositeOperation="lighter";g.globalAlpha=.08;g.fillStyle=g.createPattern(noiseTile(96,40,120),"repeat");g.fillRect(0,0,W,H);g.restore();
+  return c;
+}
+async function saveJudge(){
+  const b=$("judgeBtn"),lb=b.textContent;b.disabled=true;b.textContent="作っています…";
+  try{await document.fonts.load('600 30px "Klee One"');}catch(e){}
+  try{const c=makeJudgePaper(),blob=await new Promise(r=>c.toBlob(r,"image/png"));
+    const d=recDate||new Date(),nm=`ジャッジペーパー_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}_${(S.nA||"A").slice(0,8)}対${(S.nB||"B").slice(0,8)}.png`;
+    const im=document.createElement("img");im.src=URL.createObjectURL(blob);im.style.cssText="width:100%;border-radius:10px;margin:10px 0;box-shadow:0 6px 20px rgba(0,0,0,.5)";
+    $("links").innerHTML="";$("links").appendChild(im);await shareOrDownload(blob,nm);
+  }catch(e){alert("作れませんでした("+e.message+")");}
+  b.disabled=false;b.textContent=lb;
+}
+$("judgeBtn").onclick=saveJudge;
 /* ---------- 動画の最後に付ける「試合のまとめ」(1画面・4秒) ---------- */
 let summary=null,tailOpen=false,sumAdded=false;const SUM_MS=4000;
 function fit2(g,t,w){t=String(t||"");while(t.length>1&&g.measureText(t).width>w)t=t.slice(0,-1);return t;}
@@ -1503,7 +1581,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261203-2000";
+const APP_V="20261204-2130";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
