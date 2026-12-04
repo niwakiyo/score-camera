@@ -350,7 +350,7 @@ body.filemode #fctl.show{display:block}
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261204-2200</div>
+<div id="ver">ver 20261204-2220</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -1129,44 +1129,44 @@ function makeJudgePaper(){   // 日本ソフトテニス連盟の「ダブルス
   let y=120;tx("ダブルス・シングルス採点票",W/2,y-28,30,"center",true);
   const top=y;
   // 見出し2行
-  const hc=[0,.27,.52,.75,1];
+  const hc=[0,.25,.49,.74,1];
   for(let r=0;r<2;r++){for(let k=0;k<4;k++)bx(X(hc[k]),y+r*hR,X(hc[k+1])-X(hc[k]),hR);}
-  tx("種別",X(0)+10,y+hR/2,16);tx("男",X(.255),y+hR*.3,16,"center");tx("女",X(.255),y+hR*.72,16,"center");
-  tx("第",X(.29),y+hR/2,16);tx("コート",X(.505),y+hR/2,16,"right");tx("正審",X(.53),y+14,14);tx("副審",X(.76),y+14,14);
-  tx("第",X(.02),y+hR*1.5,16);tx("回戦",X(.255),y+hR*1.5,16,"right");tx("開始",X(.285),y+hR*1.28,14);tx("終了",X(.285),y+hR*1.74,14);
-  tx("分",X(.505),y+hR*1.28,14,"right");tx("分",X(.505),y+hR*1.74,14,"right");tx("線審",X(.53),y+hR+14,14);tx("線審",X(.76),y+hR+14,14);
+  tx("種別",X(0)+10,y+hR/2,16);tx("男",X(.235),y+hR*.3,16,"center");tx("女",X(.235),y+hR*.72,16,"center");
+  tx("第",X(.29),y+hR/2,16);tx("コート",X(.475),y+hR/2,16,"right");tx("正審",X(.5),y+14,14);tx("副審",X(.75),y+14,14);
+  tx("第",X(.02),y+hR*1.5,16);tx("試合",X(.21),y+hR*1.5,16,"right");tx("開始",X(.26),y+hR*1.28,14);tx("終了",X(.26),y+hR*1.74,14);
+  tx(":",X(.39),y+hR*1.28,14,"center");tx(":",X(.39),y+hR*1.74,14,"center");tx("分",X(.48),y+hR*1.28,14,"right");tx("分",X(.48),y+hR*1.74,14,"right");tx("線審",X(.5),y+hR+14,14);tx("線審",X(.75),y+hR+14,14);
   const d0=recDate||new Date(),d1=endDate||new Date(),hm=d=>`${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;
-  pText(g,hm(d0),X(.42),y+hR*1.28+2,24,"center");pText(g,hm(d1),X(.42),y+hR*1.74+2,24,"center");
+  pText(g,String(d0.getHours()),X(.36),y+hR*1.28+2,24,"center");pText(g,String(d0.getMinutes()).padStart(2,"0"),X(.43),y+hR*1.28+2,24,"center");pText(g,String(d1.getHours()),X(.36),y+hR*1.74+2,24,"center");pText(g,String(d1.getMinutes()).padStart(2,"0"),X(.43),y+hR*1.74+2,24,"center");
   y+=hR*2;
   // 選手欄
-  const half=[[0,.425],[.58,1]],cen=[.425,.58];
-  [[0,S.tA,[S.a1,S.a2]],[1,S.tB,[S.b1,S.b2]]].forEach(([k,tm,ps])=>{const [a,b]=half[k],w=b-a,f=t=>a+t*w/.425;
+  const half=[[0,.44],[.54,1]],cen=[.44,.54];
+  [[0,S.tA,[S.a1,S.a2]],[1,S.tB,[S.b1,S.b2]]].forEach(([k,tm,ps])=>{const [a,b]=half[k],w=b-a,f=t=>a+t*w/.44;
     bx(X(a),y,X(b)-X(a),hN);ln(X(f(.035)),y,X(f(.035)),y+hN);ln(X(f(.13)),y,X(f(.13)),y+hN);ln(X(f(.21)),y,X(f(.21)),y+hN);
     tx("No",X(f(.003)),y+hN/2,13);tx("所属",X(f(.17)),y+hN/2,15,"center");pText(g,tm||"",X((f(.21)+b)/2),y+hN/2+3,Math.min(26,(X(b)-X(f(.21))-14)/Math.max(1,String(tm||"").length)),"center");
     bx(X(a),y+hN,X(b)-X(a),hP*2);ln(X(f(.07)),y+hN,X(f(.07)),y+hN+hP*2);ln(X(f(.105)),y+hN,X(f(.105)),y+hN+hP*2);ln(X(f(.07)),y+hN+hP,X(b),y+hN+hP);
     [..."プレーヤー"].forEach((ch,i)=>tx(ch,X(f(.035)),y+hN+16+i*19*u,15,"center"));tx("サイド",X(f(.035)),y+hN+hP*2-12,13,"center");
     tx("A",X(f(.0875)),y+hN+hP/2,15,"center");tx("B",X(f(.0875)),y+hN+hP*1.5,15,"center");
     ps.forEach((nm,i)=>{if(nm)pText(g,nm,X((f(.105)+b)/2),y+hN+hP*(i+.5)+3,Math.min(38,(X(b)-X(f(.105))-20)/nm.length),"center");});});
-  bx(X(cen[0]),y,X(cen[1])-X(cen[0]),hN+hP*2);tx("(スコア)",X(.5025),y+hN/2,15,"center");
-  {const ga=M.gA,gb=M.gB,cx_=X(.5025),cy=y+hN+hP;pText(g,`${ga}`,cx_-38,cy,40,"center");pText(g,"-",cx_,cy,34,"center");pText(g,`${gb}`,cx_+38,cy,40,"center");
-    if(M.done)pCircle(g,M.winner==="A"?cx_-38:cx_+38,cy+2,26);}
+  bx(X(cen[0]),y,X(cen[1])-X(cen[0]),hN+hP*2);tx("(スコア)",X(.49),y+hN/2,15,"center");tx("—",X(.49),y+hN+hP,22,"center");
+  {const ga=M.gA,gb=M.gB,cx_=X(.49),cy=y+hN+hP;pText(g,`${ga}`,cx_-32,cy,32,"center");pText(g,`${gb}`,cx_+32,cy,32,"center");
+    if(M.done)pCircle(g,M.winner==="A"?cx_-32:cx_+32,cy+1,18);}
   y+=hN+hP*2;
   // 得点表:左=Aのペア、右=Bのペア。1行=1ゲーム、上の段から○×、足りなければ下の段
-  const NC=14,cellX=(k,q)=>{const a=half[k][0]+(k?.05:.055),b=half[k][1];return X(a)+(X(b)-X(a))*q/NC;},cw=(X(.425)-X(.055))/NC;
+  const NC=14,cellX=(k,q)=>{const a=half[k][0]+(k?.05:.055),b=half[k][1];return X(a)+(X(b)-X(a))*q/NC;},cw=(X(.44)-X(.055))/NC;
   const drawRow=(yy,h,sub,label,isF)=>{[0,1].forEach(k=>{const [a,b]=half[k],sr=a+(k?.05:.055);bx(X(a),yy,X(b)-X(a),h);ln(X(sr),yy,X(sr),yy+h);
       tx("S",X(a)+12,yy+h/2,15);tx("R",X(a)+32,yy+h/2,15);
       for(let q=1;q<NC;q++)ln(cellX(k,q),yy,cellX(k,q),yy+h,.8);for(let r=1;r<sub;r++)ln(X(sr),yy+h*r/sub,X(b),yy+h*r/sub,.8);
-      if(isF){g.fillStyle=ink;g.font=`14px ${GF}`;g.textAlign="center";[[0,[1,5,9,13]],[1,[3,7,11]],[2,[1,5,9,13]]].forEach(([r,qs])=>qs.forEach(q=>{g.fillText("* *",cellX(k,q),yy+h*r/sub+8);}));}});
-    bx(X(cen[0]),yy,X(cen[1])-X(cen[0]),h);tx(`-${label}-`,X(.5025),yy+h/2,16,"center");};
+      if(isF){g.fillStyle=ink;g.font=`14px ${GF}`;g.textAlign="center";[[0,[1,5,9,13]],[1,[3,7,11]],[2,[1,5,9,13]]].forEach(([r,qs])=>qs.forEach(q=>{g.fillText("・ ・",cellX(k,q),yy+h*r/sub+8);}));}});
+    bx(X(cen[0]),yy,X(cen[1])-X(cen[0]),h);tx(`-${label}-`,X(.49),yy+h/2,14,"center");};
   const fin=games.length&&games[games.length-1]&&isFinalGame(games.length-1,N)?games.length-1:-1;
   for(let r=0;r<rows;r++)drawRow(y+r*hG,hG,2,"①②③④⑤⑥⑦⑧⑨⑩⑪⑫"[r],false);
-  const yF=y+rows*hG;drawRow(yF,hF,3,"Ⓕ",true);
+  const yF=y+rows*hG;drawRow(yF,hF,3,"F",true);
   games.forEach((gm,i)=>{const isF=i===fin,yy=isF?yF:y+i*hG,h=isF?hF:hG,sub=isF?3:2;if(!isF&&i>=rows)return;
     // S・Rを○で囲む
     if(gm.sv){[0,1].forEach(k=>{const srv=(k===0)===(gm.sv==="A");pCircle(g,X(half[k][0])+(srv?17:37),yy+h/2+1,11);});}
     let a=0,b=0;gm.pts.forEach((p,q)=>{const r=Math.floor(q/NC),col=q%NC;if(r>=sub)return;const cy=yy+h*(r+.5)/sub,rr=Math.min(cw,h/sub)*.33;
       [0,1].forEach(k=>{const x=cellX(k,col)+cw/2,won=(k===0)===(p==="A");if(won)pCircle(g,x+rnd(-1,1),cy+rnd(-1,1),rr);else pCross(g,x,cy,rr*.85);});if(p==="A")a++;else b++;});
-    if(gm.win){const cx_=X(.5025),cy=yy+h/2+2;pText(g,String(a),cx_-46,cy,30,"center");pText(g,String(b),cx_+46,cy,30,"center");pCircle(g,gm.win==="A"?cx_-46:cx_+46,cy,20);}});
+    if(gm.win){const cx_=X(.49),cy=yy+h/2+2;pText(g,String(a),cx_-37,cy,22,"center");pText(g,String(b),cx_+37,cy,22,"center");pCircle(g,gm.win==="A"?cx_-37:cx_+37,cy,13);}});
   y=yF+hF;
   // 警告・タイム
   const wc=[0,.08,.17,.255,.34,.58,.67,.755,.84,.92,1];
@@ -1604,7 +1604,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261204-2200";
+const APP_V="20261204-2220";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
