@@ -1114,7 +1114,7 @@ function pLine(g,pts,w){   // 鉛筆の線:少しゆらし、2回なぞる
   for(let k=0;k<2;k++){g.beginPath();pts.forEach((p,i)=>{const x=p[0]+rnd(-.6,.6),y=p[1]+rnd(-.6,.6);i?g.lineTo(x,y):g.moveTo(x,y);});
     g.strokeStyle=PEN+(k?".35)":rnd(.7,.85)+")");g.lineWidth=w*(k?.7:1);g.lineCap="round";g.lineJoin="round";g.stroke();}
 }
-function pCircle(g,x,y,r){const a0=rnd(0,6.28),n=26,pts=[];for(let i=0;i<=n+3;i++){const a=a0+i/n*6.28,rr=r*(1+rnd(-.07,.07))*(1+.06*Math.sin(a*2));pts.push([x+Math.cos(a)*rr*1.06,y+Math.sin(a)*rr*.94]);}pLine(g,pts,2.3);}
+function pCircle(g,x,y,r){const a0=rnd(0,6.28),n=26,pts=[];for(let i=0;i<=n+3;i++){const a=a0+i/n*6.28,rr=r*(1+rnd(-.025,.025))*(1+.035*Math.sin(a*2));pts.push([x+Math.cos(a)*rr*1.06,y+Math.sin(a)*rr*.94]);}pLine(g,pts,2.3);}
 function pCross(g,x,y,r){const t=rnd(-.15,.15);const L=(a)=>{const c=Math.cos(a+t),s_=Math.sin(a+t);pLine(g,[[x-c*r,y-s_*r],[x+rnd(-1,1),y+rnd(-1,1)],[x+c*r,y+s_*r]],2.2);};L(.785);L(-.785);}
 function makeJudgePaper(){
   const W=1240,H=1754,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
@@ -1138,7 +1138,7 @@ function makeJudgePaper(){
     pText(g,tm||"",L+CW*.15+30,y+ph/2+8,28,"center");pText(g,[p1,p2].filter(Boolean).join("・"),L+CW*.65,y+ph/2+8,32,"center");});
   // 得点表
   const gy=py+ph*2+40,maxP=Math.max(10,...games.map(x=>x.pts.length)),gc=60,sc=130,nc=56,rc_=110,cellW=(CW-gc-sc-nc-rc_)/maxP;
-  const rowH=Math.min(46,(H-gy-260)/Math.max(7,games.length)/2);
+  const rowH=Math.min(58,(H-gy-260)/Math.max(7,games.length)/2);
   lab("ゲーム",L+gc/2,gy-16,15,"center");lab("サーブ",L+gc+sc/2,gy-16,15,"center");lab("ポイント",L+gc+sc+nc+cellW*maxP/2,gy-16,15,"center");lab("ゲームカウント",L+CW-rc_/2,gy-16,15,"center");
   const nRows=Math.max(7,games.length);
   for(let r=0;r<nRows;r++){const y=gy+r*rowH*2,gm=games[r];
