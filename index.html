@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.json">
-<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=Klee+One:wght@600&display=swap" rel="stylesheet"><link href="fonts/yomogi.css" rel="stylesheet"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=Klee+One:wght@600&display=swap" rel="stylesheet"><link href="fonts/klee.css" rel="stylesheet"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#0b1a3a">
 <style>
@@ -350,7 +350,7 @@ body.filemode #fctl.show{display:block}
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261204-2240</div>
+<div id="ver">ver 20261205-1300</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -1104,9 +1104,12 @@ function matchDetail(){
 function rnd(a,b){return a+Math.random()*(b-a);}
 function noiseTile(n,a1,a2){const c=document.createElement("canvas");c.width=c.height=n;const x=c.getContext("2d"),d=x.createImageData(n,n);
   for(let i=0;i<d.data.length;i+=4){const v=Math.random();d.data[i]=d.data[i+1]=d.data[i+2]=v<.5?0:255;d.data[i+3]=Math.random()<.5?rnd(a1,a2):0;}x.putImageData(d,0,0);return c;}
-const PEN="rgba(42,42,48,";
+const PEN="rgba(46,46,54,";   // 鉛筆の黒鉛の色(真っ黒ではない灰色)
+let _grain=null;function pencilGrain(){if(_grain)return _grain;const n=256,c=document.createElement("canvas");c.width=c.height=n;const x=c.getContext("2d"),d=x.createImageData(n,n);
+  for(let y=0;y<n;y++)for(let i=0;i<n;i++){const k=(y*n+i)*4,str=.5+.5*Math.sin((i*.9+y*.35)+Math.sin(y*.21)*2);let a=.42+.58*Math.random()*(.55+.45*str);if(Math.random()<.06)a*=.35;d.data[k]=d.data[k+1]=d.data[k+2]=0;d.data[k+3]=Math.round(Math.min(1,a)*255);}
+  x.putImageData(d,0,0);_grain=c;return c;}
 function pText(g,t,x,y,size,align){   // 1文字ずつ大きさ・傾き・位置を少しずつ変えて、鉛筆で書いたように
-  t=String(t||"");g.save();g.font=`400 ${size}px "Yomogi","Klee One",${GF}`;g.textBaseline="middle";
+  t=String(t||"");g.save();g.font=`600 ${size}px "Klee One",${GF}`;g.textBaseline="middle";
   const ws=[...t].map(ch=>g.measureText(ch).width*rnd(.96,1.04)),tw=ws.reduce((a,b)=>a+b,0);let cx_=align==="center"?x-tw/2:align==="right"?x-tw:x;
   const sk=rnd(-.03,.03);
   [...t].forEach((ch,i)=>{const dx=rnd(-.05,.05)*size,dy=rnd(-.07,.07)*size+sk*i*size*.6,sc=rnd(.9,1.08);g.save();g.translate(cx_+ws[i]/2+dx,y+dy);g.rotate(rnd(-.08,.08));g.scale(sc*rnd(.95,1.05),sc);
@@ -1120,7 +1123,7 @@ function pLine(g,pts,w){   // 鉛筆の線:ゆらし、濃さをむらにして�
 function pCircle(g,x,y,r){r*=rnd(.92,1.06);const a0=rnd(0,6.28),n=26,pts=[];for(let i=0;i<=n+3;i++){const a=a0+i/n*6.28,rr=r*(1+rnd(-.025,.025))*(1+.035*Math.sin(a*2));pts.push([x+Math.cos(a)*rr*1.06,y+Math.sin(a)*rr*.94]);}pLine(g,pts,1.8);}
 function pCross(g,x,y,r){const t=rnd(-.15,.15);const L=(a)=>{const c=Math.cos(a+t),s_=Math.sin(a+t);pLine(g,[[x-c*r,y-s_*r],[x+rnd(-1,1),y+rnd(-1,1)],[x+c*r,y+s_*r]],1.8);};L(.785);L(-.785);}
 function makeJudgePaper(){   // 日本ソフトテニス連盟の「ダブルス・シングルス採点票」の形
-  const games=gameList(),N=M.games||7,rows=8,W=1240,H=1754,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  const games=gameList(),N=M.games||7,rows=8,W=1240,H=1754,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),lay=document.createElement("canvas");lay.width=W;lay.height=H;const hg=lay.getContext("2d");
   g.fillStyle="#fcfcfa";g.fillRect(0,0,W,H);g.fillStyle=g.createPattern(noiseTile(160,4,12),"repeat");g.fillRect(0,0,W,H);
   const ink="#1b1b1d",L=90,CW=W-180,X=f=>L+f*CW;
   const tx=(t,x,y,sz,al,b)=>{g.fillStyle=ink;g.font=`${b?"bold ":""}${sz}px ${GF}`;g.textAlign=al||"left";g.textBaseline="middle";g.fillText(t,x,y);};
@@ -1138,20 +1141,20 @@ function makeJudgePaper(){   // 日本ソフトテニス連盟の「ダブルス
   tx("第",X(.02),y+hR*1.5,16);tx("回戦",X(.255),y+hR*1.5,16,"right");tx("開始",X(.285),y+hR*1.28,14);tx("終了",X(.285),y+hR*1.74,14);
   tx("分",X(.505),y+hR*1.28,14,"right");tx("分",X(.505),y+hR*1.74,14,"right");tx("線審",X(.53),y+hR+14,14);tx("線審",X(.76),y+hR+14,14);
   const d0=recDate||new Date(),d1=endDate||new Date(),hm=d=>`${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;
-  pText(g,hm(d0),X(.41),y+hR*1.28+2,28,"center");pText(g,hm(d1),X(.41),y+hR*1.74+2,28,"center");
+  pText(hg,hm(d0),X(.41),y+hR*1.28+2,28,"center");pText(hg,hm(d1),X(.41),y+hR*1.74+2,28,"center");
   y+=hR*2;
   // 選手欄
   const half=[[0,.425],[.58,1]],cen=[.425,.58];
   [[0,S.tA,[S.a1,S.a2]],[1,S.tB,[S.b1,S.b2]]].forEach(([k,tm,ps])=>{const [a,b]=half[k],w=b-a,f=t=>a+t*w/.425;
     bx(X(a),y,X(b)-X(a),hN);ln(X(f(.035)),y,X(f(.035)),y+hN);ln(X(f(.13)),y,X(f(.13)),y+hN);ln(X(f(.21)),y,X(f(.21)),y+hN);
-    tx("No",X(f(.003)),y+hN/2,13);tx("所属",X(f(.17)),y+hN/2,15,"center");pText(g,tm||"",X((f(.21)+b)/2),y+hN/2+3,Math.min(26,(X(b)-X(f(.21))-14)/Math.max(1,String(tm||"").length)),"center");
+    tx("No",X(f(.003)),y+hN/2,13);tx("所属",X(f(.17)),y+hN/2,15,"center");pText(hg,tm||"",X((f(.21)+b)/2),y+hN/2+3,Math.min(26,(X(b)-X(f(.21))-14)/Math.max(1,String(tm||"").length)),"center");
     bx(X(a),y+hN,X(b)-X(a),hP*2);ln(X(f(.07)),y+hN,X(f(.07)),y+hN+hP*2);ln(X(f(.105)),y+hN,X(f(.105)),y+hN+hP*2);ln(X(f(.07)),y+hN+hP,X(b),y+hN+hP);
     [..."プレーヤー"].forEach((ch,i)=>tx(ch,X(f(.035)),y+hN+16+i*19*u,15,"center"));tx("サイド",X(f(.035)),y+hN+hP*2-12,13,"center");
     tx("A",X(f(.0875)),y+hN+hP/2,15,"center");tx("B",X(f(.0875)),y+hN+hP*1.5,15,"center");
-    ps.forEach((nm,i)=>{if(nm)pText(g,nm,X((f(.105)+b)/2),y+hN+hP*(i+.5)+3,Math.min(38,(X(b)-X(f(.105))-20)/nm.length),"center");});});
+    ps.forEach((nm,i)=>{if(nm)pText(hg,nm,X((f(.105)+b)/2),y+hN+hP*(i+.5)+3,Math.min(38,(X(b)-X(f(.105))-20)/nm.length),"center");});});
   bx(X(cen[0]),y,X(cen[1])-X(cen[0]),hN+hP*2);tx("(スコア)",X(.5025),y+hN/2,15,"center");
-  {const ga=M.gA,gb=M.gB,cx_=X(.5025),cy=y+hN+hP;pText(g,`${ga}`,cx_-38,cy,40,"center");pText(g,"-",cx_,cy,34,"center");pText(g,`${gb}`,cx_+38,cy,40,"center");
-    if(M.done)pCircle(g,M.winner==="A"?cx_-38:cx_+38,cy+2,26);}
+  {const ga=M.gA,gb=M.gB,cx_=X(.5025),cy=y+hN+hP;pText(hg,`${ga}`,cx_-38,cy,40,"center");pText(hg,"-",cx_,cy,34,"center");pText(hg,`${gb}`,cx_+38,cy,40,"center");
+    if(M.done)pCircle(hg,M.winner==="A"?cx_-38:cx_+38,cy+2,26);}
   y+=hN+hP*2;
   // 得点表:左=Aのペア、右=Bのペア。1行=1ゲーム、上の段から○×、足りなければ下の段
   const NC=14,cellX=(k,q)=>{const a=half[k][0]+(k?.05:.055),b=half[k][1];return X(a)+(X(b)-X(a))*q/NC;},cw=(X(.425)-X(.055))/NC;
@@ -1165,10 +1168,10 @@ function makeJudgePaper(){   // 日本ソフトテニス連盟の「ダブルス
   const yF=y+rows*hG;drawRow(yF,hF,3,"Ⓕ",true);
   games.forEach((gm,i)=>{const isF=i===fin,yy=isF?yF:y+i*hG,h=isF?hF:hG,sub=isF?3:2;if(!isF&&i>=rows)return;
     // S・Rを○で囲む
-    if(gm.sv){[0,1].forEach(k=>{const srv=(k===0)===(gm.sv==="A");pCircle(g,X(half[k][0])+(srv?17:37),yy+h/2+1,11);});}
+    if(gm.sv){[0,1].forEach(k=>{const srv=(k===0)===(gm.sv==="A");pCircle(hg,X(half[k][0])+(srv?17:37),yy+h/2+1,11);});}
     let a=0,b=0;gm.pts.forEach((p,q)=>{const r=Math.floor(q/NC),col=q%NC;if(r>=sub)return;const cy=yy+h*(r+.5)/sub,rr=Math.min(cw,h/sub)*.33;
-      [0,1].forEach(k=>{const x=cellX(k,col)+cw/2,won=(k===0)===(p==="A");if(won)pCircle(g,x+rnd(-1,1),cy+rnd(-1,1),rr);else pCross(g,x,cy,rr*.85);});if(p==="A")a++;else b++;});
-    if(gm.win){const cx_=X(.5025),cy=yy+h/2+2;pText(g,String(a),cx_-46,cy,30,"center");pText(g,String(b),cx_+46,cy,30,"center");pCircle(g,gm.win==="A"?cx_-46:cx_+46,cy,20);}});
+      [0,1].forEach(k=>{const x=cellX(k,col)+cw/2,won=(k===0)===(p==="A");if(won)pCircle(hg,x+rnd(-1,1),cy+rnd(-1,1),rr);else pCross(hg,x,cy,rr*.85);});if(p==="A")a++;else b++;});
+    if(gm.win){const cx_=X(.5025),cy=yy+h/2+2;pText(hg,String(a),cx_-46,cy,30,"center");pText(hg,String(b),cx_+46,cy,30,"center");pCircle(hg,gm.win==="A"?cx_-46:cx_+46,cy,20);}});
   y=yF+hF;
   // 警告・タイム
   const wc=[0,.08,.17,.255,.34,.58,.67,.755,.84,.92,1];
@@ -1183,6 +1186,9 @@ function makeJudgePaper(){   // 日本ソフトテニス連盟の「ダブルス
   [.09,.19,.265,.34,.43,.55,.64,.76,.85].forEach(f=>ln(X(f),y,X(f),y+hS));
   bx(X(0),top,CW,y+hS-top,2.2);
   tx("公益財団法人　日本ソフトテニス連盟",W/2,y+hS+30,20,"center");
+  // 鉛筆の粒:黒鉛が紙の凸だけに付いたように、ところどころ薄くする
+  hg.globalCompositeOperation="destination-in";hg.fillStyle=hg.createPattern(pencilGrain(),"repeat");hg.fillRect(0,0,W,H);
+  g.save();g.globalCompositeOperation="multiply";g.drawImage(lay,0,0);g.globalAlpha=.35;g.filter="blur(.6px)";g.drawImage(lay,0,0);g.restore();
   g.save();g.globalCompositeOperation="lighter";g.globalAlpha=.07;g.fillStyle=g.createPattern(noiseTile(96,40,120),"repeat");g.fillRect(0,0,W,H);g.restore();
   return c;
 }
@@ -1192,7 +1198,7 @@ function isFinalGame(i,N){   // i番目(0から)のゲームがファイナル�
 }
 async function saveJudge(){
   const b=$("judgeBtn"),lb=b.textContent;b.disabled=true;b.textContent="作っています…";
-  try{await document.fonts.load('400 30px "Yomogi"',"秋田一郎東京ジュニア0123456789:"+(S.nA||"")+(S.nB||"")+(S.tA||"")+(S.tB||""));}catch(e){}
+  try{await document.fonts.load('600 30px "Klee One"',"秋田一郎東京ジュニア0123456789:"+(S.nA||"")+(S.nB||"")+(S.tA||"")+(S.tB||""));}catch(e){}
   try{const c=makeJudgePaper(),blob=await new Promise(r=>c.toBlob(r,"image/png"));
     const d=recDate||new Date(),nm=`採点票_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}_${(S.nA||"A").slice(0,8)}対${(S.nB||"B").slice(0,8)}.png`;
     const im=document.createElement("img");im.src=URL.createObjectURL(blob);im.style.cssText="width:100%;border-radius:10px;margin:10px 0;box-shadow:0 6px 20px rgba(0,0,0,.5)";
@@ -1607,7 +1613,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261204-2240";
+const APP_V="20261205-1300";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
