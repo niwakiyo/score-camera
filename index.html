@@ -350,7 +350,7 @@ body.filemode #fctl.show{display:block}
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261205-1300</div>
+<div id="ver">ver 20261205-1320</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -1104,19 +1104,19 @@ function matchDetail(){
 function rnd(a,b){return a+Math.random()*(b-a);}
 function noiseTile(n,a1,a2){const c=document.createElement("canvas");c.width=c.height=n;const x=c.getContext("2d"),d=x.createImageData(n,n);
   for(let i=0;i<d.data.length;i+=4){const v=Math.random();d.data[i]=d.data[i+1]=d.data[i+2]=v<.5?0:255;d.data[i+3]=Math.random()<.5?rnd(a1,a2):0;}x.putImageData(d,0,0);return c;}
-const PEN="rgba(46,46,54,";   // 鉛筆の黒鉛の色(真っ黒ではない灰色)
+const PEN="rgba(55,55,63,";   // 鉛筆の黒鉛の色(真っ黒ではない灰色)
 let _grain=null;function pencilGrain(){if(_grain)return _grain;const n=256,c=document.createElement("canvas");c.width=c.height=n;const x=c.getContext("2d"),d=x.createImageData(n,n);
-  for(let y=0;y<n;y++)for(let i=0;i<n;i++){const k=(y*n+i)*4,str=.5+.5*Math.sin((i*.9+y*.35)+Math.sin(y*.21)*2);let a=.42+.58*Math.random()*(.55+.45*str);if(Math.random()<.06)a*=.35;d.data[k]=d.data[k+1]=d.data[k+2]=0;d.data[k+3]=Math.round(Math.min(1,a)*255);}
+  for(let y=0;y<n;y++)for(let i=0;i<n;i++){const k=(y*n+i)*4,str=.5+.5*Math.sin((i*.9+y*.35)+Math.sin(y*.21)*2);let a=.3+.7*Math.random()*(.5+.5*str);if(Math.random()<.12)a*=.25;d.data[k]=d.data[k+1]=d.data[k+2]=0;d.data[k+3]=Math.round(Math.min(1,a)*255);}
   x.putImageData(d,0,0);_grain=c;return c;}
 function pText(g,t,x,y,size,align){   // 1文字ずつ大きさ・傾き・位置を少しずつ変えて、鉛筆で書いたように
-  t=String(t||"");g.save();g.font=`600 ${size}px "Klee One",${GF}`;g.textBaseline="middle";
+  t=String(t||"");g.save();g.font=`400 ${size}px "Klee One",${GF}`;g.textBaseline="middle";
   const ws=[...t].map(ch=>g.measureText(ch).width*rnd(.96,1.04)),tw=ws.reduce((a,b)=>a+b,0);let cx_=align==="center"?x-tw/2:align==="right"?x-tw:x;
   const sk=rnd(-.03,.03);
   [...t].forEach((ch,i)=>{const dx=rnd(-.05,.05)*size,dy=rnd(-.07,.07)*size+sk*i*size*.6,sc=rnd(.9,1.08);g.save();g.translate(cx_+ws[i]/2+dx,y+dy);g.rotate(rnd(-.08,.08));g.scale(sc*rnd(.95,1.05),sc);
-    g.textAlign="center";g.fillStyle=PEN+rnd(.68,.86)+")";g.fillText(ch,0,0);g.fillStyle=PEN+rnd(.12,.22)+")";g.fillText(ch,rnd(.4,.9),rnd(.2,.7));g.restore();cx_+=ws[i]*rnd(.98,1.06);});g.restore();
+    g.textAlign="center";g.fillStyle=PEN+rnd(.8,.95)+")";g.fillText(ch,0,0);g.fillStyle=PEN+rnd(.25,.4)+")";g.fillText(ch,rnd(-1.2,1.2),rnd(-1,1));g.restore();cx_+=ws[i]*rnd(.98,1.06);});g.restore();
 }
-function pLine(g,pts,w){   // 鉛筆の線:ゆらし、濃さをむらにして、少しずらして2回なぞる
-  for(let k=0;k<2;k++){const ox=k?rnd(-.8,.8):0,oy=k?rnd(-.8,.8):0;
+function pLine(g,pts,w){w*=.85;   // 鉛筆の線:ゆらし、濃さをむらにして、少しずらして2回なぞる
+  for(let k=0;k<3;k++){const ox=k?rnd(-1.3,1.3):0,oy=k?rnd(-1.3,1.3):0;
     for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];g.beginPath();g.moveTo(a[0]+ox+rnd(-.5,.5),a[1]+oy+rnd(-.5,.5));g.lineTo(b[0]+ox+rnd(-.5,.5),b[1]+oy+rnd(-.5,.5));
       g.strokeStyle=PEN+(k?rnd(.15,.3):rnd(.5,.78))+")";g.lineWidth=w*(k?.6:rnd(.75,1));g.lineCap="round";g.stroke();}}
 }
@@ -1188,7 +1188,7 @@ function makeJudgePaper(){   // 日本ソフトテニス連盟の「ダブルス
   tx("公益財団法人　日本ソフトテニス連盟",W/2,y+hS+30,20,"center");
   // 鉛筆の粒:黒鉛が紙の凸だけに付いたように、ところどころ薄くする
   hg.globalCompositeOperation="destination-in";hg.fillStyle=hg.createPattern(pencilGrain(),"repeat");hg.fillRect(0,0,W,H);
-  g.save();g.globalCompositeOperation="multiply";g.drawImage(lay,0,0);g.globalAlpha=.35;g.filter="blur(.6px)";g.drawImage(lay,0,0);g.restore();
+  g.save();g.globalCompositeOperation="multiply";g.globalAlpha=.18;g.filter="blur(3px)";g.drawImage(lay,1,2);g.filter="none";g.globalAlpha=1;g.drawImage(lay,0,0);g.globalAlpha=.25;g.filter="blur(.5px)";g.drawImage(lay,0,0);g.restore();
   g.save();g.globalCompositeOperation="lighter";g.globalAlpha=.07;g.fillStyle=g.createPattern(noiseTile(96,40,120),"repeat");g.fillRect(0,0,W,H);g.restore();
   return c;
 }
@@ -1613,7 +1613,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261205-1300";
+const APP_V="20261205-1320";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
