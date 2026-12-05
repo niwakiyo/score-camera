@@ -344,13 +344,14 @@ body.filemode #fctl.show{display:block}
 #fctl input[type=range]{flex:1;accent-color:#d4af37}#fctl #fTime{color:#f3d98a;font-size:13px;white-space:nowrap}
 #fsp{display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:16px}#fsp.on{display:flex}
 #fsp .eb{background:rgba(12,10,6,.95);border:1px solid #d4af37;border-radius:18px;padding:18px;width:min(420px,100%)}#fsp .et{color:#f3d98a;font-size:20px;text-align:center;margin-bottom:14px}#fsp .ebtn{display:flex;gap:10px}#fsp .ebtn button{flex:1;padding:16px 4px}
+#parts button{width:100%;margin:6px 0}
 #state.onair{color:#ff5a5a!important}
 </style>
 </head>
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261205-1545</div>
+<div id="ver">ver 20261205-2230</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -474,6 +475,7 @@ body.filemode #fctl.show{display:block}
   <div id="stats"></div>
   <button id="addSum" class="gold">試合内容を動画の最後に追加する</button>
   <button id="saveV" class="gold">動画を保存する(試合まるごと)</button>
+  <div id="parts"></div>
   <button id="saveF" class="ghost">保存できない時:ファイルとして保存</button>
   <button id="judgeBtn" class="gold">採点票(ジャッジペーパー)を画像で保存</button>
   <div id="links"></div>
@@ -917,7 +919,7 @@ async function keepAwake(){try{if("wakeLock" in navigator){wakeLock=await naviga
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&recording)keepAwake();});
 
 let memChunks=[];
-function bitrate(w,h){return Math.min(8000000,Math.round(w*h*3.1));}   // 画素数に合わせた画質
+function bitrate(w,h){return Math.min(6000000,Math.round(w*h*2.4));}   // 画素数に合わせた画質(大きすぎると保存で落ちるので少し控えめ)   // 画素数に合わせた画質
 function newRecorder(srcStream,bps){
   const mt=pickMime();let r;
   try{r=new MediaRecorder(srcStream,mt?{mimeType:mt,videoBitsPerSecond:bps,audioBitsPerSecond:96000}:{videoBitsPerSecond:bps});}
@@ -964,6 +966,31 @@ function live(on){
 }
 function nowTotal(){const e=events.filter(x=>x.t!=null);return e.length?Math.max(...e.map(x=>x.t)):0;}
 /* 写真アプリで長さが「9,942時間」のようにおかしくならないよう、MP4の中の長さの数字を実際の長さに書き換える */
+// 大きい動画は分けて保存する(iPhoneは数百MBを超えると保存の途中でページが落ちる)
+const PART_MAX=220*1024*1024;
+async function splitParts(blob,max){
+  if(!/mp4/.test(blob.type))return null;
+  const rd=async(o,n)=>new Uint8Array(await blob.slice(o,o+n).arrayBuffer());const bx=[];let off=0;
+  while(off+8<=blob.size){const h=await rd(off,16),dv=new DataView(h.buffer);let sz=dv.getUint32(0);const t=String.fromCharCode(h[4],h[5],h[6],h[7]);
+    if(sz===1)sz=Number(dv.getBigUint64(8));if(sz===0)sz=blob.size-off;if(sz<8||off+sz>blob.size)break;bx.push({t,off,sz});off+=sz;}
+  const fi=bx.findIndex(b=>b.t==="moof");if(fi<0)return null;
+  const head=bx.slice(0,fi).filter(b=>b.t!=="mdat").map(b=>blob.slice(b.off,b.off+b.sz));
+  const groups=[];let cur=[],size=0;
+  for(let i=fi;i<bx.length;i++){const b=bx[i];if(b.t!=="moof"&&b.t!=="mdat")continue;
+    if(b.t==="moof"&&cur.length&&size+b.sz>max){groups.push(cur);cur=[];size=0;}cur.push(blob.slice(b.off,b.off+b.sz));size+=b.sz;}
+  if(cur.length)groups.push(cur);if(groups.length<2)return null;
+  const out=[];for(const g of groups){let p=new Blob(head.concat(g),{type:blob.type});try{p=await fixDuration(p,0);}catch(e){}out.push(p);}
+  return out;
+}
+async function showParts(){
+  const el=$("parts");el.innerHTML="";if(!finalBlob||finalBlob.size<=PART_MAX)return;
+  el.innerHTML='<p class="note">動画が大きいので、1つで保存すると途中で止まることがあります。下のボタンで分けて保存できます(1つずつ押してください)。</p>';
+  let parts=null;try{parts=await splitParts(finalBlob,PART_MAX);}catch(e){}
+  if(!parts){el.innerHTML='<p class="note">動画が大きいです。保存できない時は「ファイルとして保存」を試してください。</p>';return;}
+  const ext="mp4",base=fname(ext).replace(/\.mp4$/,"");
+  parts.forEach((b,i)=>{const bt=document.createElement("button");bt.className="gold";bt.textContent=`分けて保存 ${i+1} / ${parts.length}(約${Math.round(b.size/1048576)}MB)`;
+    bt.onclick=async()=>{const ok=await shareOrDownload(b,`${base}_${i+1}of${parts.length}.${ext}`);if(ok){bt.textContent="✓ "+bt.textContent.replace(/^✓ /,"");}};el.appendChild(bt);});
+}
 async function fixDuration(blob,sec){
   // iPhoneの録画ファイルは、中の時刻が「スマホが起動してからの時間」などから始まり、止めた時間も入ってしまう。
   // 断片(moof)ごとの時刻を0から順番につなぎ直し、全体の長さも書き直す。
@@ -1272,7 +1299,7 @@ function scenes(){
 let pvURL=null;
 function showDone(){
   $("cam").style.display="none";$("done").style.display="block";
-  $("prog").textContent="";$("links").innerHTML="";try{$("pv").pause();}catch(e){}$("pv").style.display="none";
+  showParts();$("prog").textContent="";$("links").innerHTML="";try{$("pv").pause();}catch(e){}$("pv").style.display="none";
   $("sum").innerHTML=info(events,M,S,finalBlob.size);
   $("judgeBtn").style.display=M.sport==="tennis"?"none":"";
   {const b=$("addSum");b.disabled=sumAdded;b.textContent=sumAdded?"✓ 試合内容を最後に追加しました":"試合内容を動画の最後に追加する";b.style.display=(tailOpen||sumAdded)?"":"none";}
@@ -1614,7 +1641,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261205-1545";
+const APP_V="20261205-2230";
 async function checkUpdate(){
   if(recording||starting||tailOpen||document.body.dataset.view!=="home")return;   // ホーム画面にいる時だけ(保存の途中で読み込み直して動画が消えないように)
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
