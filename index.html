@@ -350,7 +350,7 @@ body.filemode #fctl.show{display:block}
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261205-1320</div>
+<div id="ver">ver 20261205-1500</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -782,8 +782,9 @@ function endCard(){clearTimeout(cardTimer);card=null;keepSrc=cardBase;if(phase!=
    「▶開始」を押した瞬間からの映像を少しためておき、トランジションが終わってから流すので、
    トランジションでプレーが隠れない。ポイントを押したあとも、たまった0.6秒分を流してから止める。 */
 const DLY=TRMS;let pool=[],buf=[],lastCap=0,frozen=null,scoreHist=[],flushing=false,flushTimer=0;
+function thumbNow(){try{const k=Math.min(240/cv.width,240/cv.height),tc=document.createElement("canvas");tc.width=Math.round(cv.width*k);tc.height=Math.round(cv.height*k);drawLive(tc.getContext("2d"),tc.width,tc.height);return tc.toDataURL("image/jpeg",.72);}catch(e){return null;}}
 function poolGet(){let c=pool.pop();if(!c||c.width!==cv.width||c.height!==cv.height){c=document.createElement("canvas");c.width=cv.width;c.height=cv.height;}return c;}
-function poolPut(c){if(pool.length<40)pool.push(c);}
+function poolPut(c){if(pool.length<2)pool.push(c);}
 // 手ブレ補正:小さく縮めた映像で前のコマとのずれを測り、なめらかな動きとの差だけ逆にずらす
 const STZ=1.12,stab={c:null,prev:null,px:0,py:0,sx:0,sy:0,ox:0,oy:0,vt:-1};
 function stabUpdate(){
@@ -816,31 +817,29 @@ function keepLast(){if(!frozen||frozen.width!==rc.width||frozen.height!==rc.heig
 function clearBuf(){buf.forEach(f=>poolPut(f.c));buf=[];}
 function scoreAt(t){let s0=null;for(const h of scoreHist){if(h.t<=t)s0=h;else break;}return s0;}
 function pushScore(){scoreHist.push({t:performance.now(),M:JSON.parse(JSON.stringify(M)),ord:{...ord}});if(scoreHist.length>400)scoreHist.splice(0,200);}
-let lastC=null;
+let firstC=null,firstSeg=-1;const FL=400;   // 点を取ってから止めるまで
 function loop(){
   if(video.readyState>=2){
     const vw=video.videoWidth,vh=video.videoHeight,W=cv.width,H=cv.height,now=performance.now();
     if(!(rec&&rec.state!=="inactive")&&(vh>vw)!==portrait)sizeCanvas();   // 録画が始まるまでは向きに合わせる
     stabUpdate();
     const liveRec=isLive(),ft=liveRec?now-segStart:1e9;
-    // --- 録画用:0.6秒遅れの映像+前の場面からのなめらかな切り替え+ゲームカウントの札 ---
+    // --- 録画用:始めの1秒は最初のコマで止めてぼかしのトランジション、その後は今の映像。ゲームカウントの札 ---
+    let rcLive=false;
     if(liveRec){
-      if(now-lastCap>=30){const c=poolGet();drawLive(c.getContext("2d"),W,H);buf.push({t:now,c});lastCap=now;}
-      lastC=buf.length?buf[buf.length-1].c:null;
-      cx=rcx;let dispT;
+      cx=rcx;
       if(sumPg){const a=Math.min(1,(now-sumAt)/400);rcx.fillStyle="#000";rcx.fillRect(0,0,W,H);rcx.globalAlpha=a;rcx.drawImage(sumPg,0,0,W,H);rcx.globalAlpha=1;cx=vcx;drawLive(vcx,W,H);raf=requestAnimationFrame(loop);return;}
-      if(card&&cardBase){rcx.drawImage(cardBase,0,0,W,H);dispT=1e15;}   // カード表示中は動画を止める
-      else if(ft<DLY){if(buf.length){rcx.drawImage(buf[0].c,0,0,W,H);if(blurSeg!==segStart){blurNew=blurOf(buf[0].c,blurNew);blurSeg=segStart;}}dispT=segStart;}
-      else{dispT=now-DLY;while(buf.length>1&&buf[1].t<=dispT)poolPut(buf.shift().c);if(buf.length)rcx.drawImage(buf[0].c,0,0,W,H);}
+      if(card&&cardBase)rcx.drawImage(cardBase,0,0,W,H);   // カード表示中は動画を止める
+      else if(ft<DLY){if(firstSeg!==segStart||!firstC||firstC.width!==W||firstC.height!==H){if(!firstC||firstC.width!==W||firstC.height!==H){firstC=document.createElement("canvas");firstC.width=W;firstC.height=H;}drawLive(firstC.getContext("2d"),W,H);blurNew=blurOf(firstC,blurNew);firstSeg=segStart;}
+        rcx.drawImage(firstC,0,0,W,H);}
+      else{drawLive(rcx,W,H);rcLive=true;}
       if(ft<DLY&&!card)drawTransition(ft/DLY);   // ぼかしは映像だけ(点数板はくっきり)
-      const sh=dispT>1e14?null:scoreAt(dispT);
-      if(sh){const rM=M,rO=ord;M=sh.M;ord=sh.ord;try{drawBoard();}finally{M=rM;ord=rO;}}else drawBoard();
-      
+      drawBoard();
       if(card)drawCard();
       cx=vcx;
-    }else if(buf.length)clearBuf();
+    }
     // --- 撮影中に見る画面:今の映像そのまま(トランジションなし) ---
-    if(liveRec&&lastC)vcx.drawImage(lastC,0,0,W,H);else drawLive(vcx,W,H);drawBoard();
+    if(rcLive)vcx.drawImage(rc,0,0);else drawLive(vcx,W,H);drawBoard();
     if((++placeN)%6===0)placeOverlays();
   }
   raf=requestAnimationFrame(loop);
@@ -1356,7 +1355,7 @@ async function shareOrDownload(blob,name,needTap){
       const b=document.createElement("button");b.textContent="📥 "+name+" を保存";b.className="gold";
       b.onclick=async()=>{try{await navigator.share({files:[file]});}catch(e){}};$("links").appendChild(b);b.scrollIntoView({block:"center"});$("prog").textContent="できました。下のボタンで保存してください。";return;
     }
-    try{await navigator.share({files:[file]});return true;}catch(e){if(e.name==="AbortError")return false;}
+    try{await navigator.share({files:[file]});return true;}catch(e){if(e.name==="AbortError")return false;$("prog").textContent=`共有の画面で保存できませんでした(${e.name})。下の「ここを押す」から保存してください。`;}
   }
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.className="dl";a.textContent="うまく保存できない時はここを押す:"+name;
   $("links").appendChild(a);a.click();return true;
@@ -1371,18 +1370,18 @@ function mark(type,side,noPush){
   else{
     const sv=server(M,S,ord);
     const e=ev({t:nowT(),type:"point",side,srv:{p:sv.p,i:sv.i,s:cur.srv?cur.srv.s:null},nice:cur.nice,bad:cur.bad});
-    if((cur.nice||cur.bad)&&buf.length){try{const src=buf[Math.floor(buf.length/2)].c,tc=document.createElement("canvas"),k=Math.min(240/src.width,240/src.height);tc.width=Math.round(src.width*k);tc.height=Math.round(src.height*k);tc.getContext("2d").drawImage(src,0,0,tc.width,tc.height);e.th=tc.toDataURL("image/jpeg",.72);}catch(x){}}
+    if((cur.nice||cur.bad)&&cur.th)e.th=cur.th;
     const before={g:M.gA+M.gB,sets:M.sets?M.sets.length:0};
-    addPoint(M,side);phase="wait";const gEnd=M.gA+M.gB!==before.g||(M.sets&&M.sets.length!==before.sets)||M.done;startLock=true;clearTimeout(startLockT);startLockT=setTimeout(()=>{startLock=false;updateButtons();},gEnd?DLY+CARD_MS:2000);   // カウント表示が終わるまでボタンを出さない   // 押し間違い防止:1秒後に開始ボタン
+    addPoint(M,side);phase="wait";const gEnd=M.gA+M.gB!==before.g||(M.sets&&M.sets.length!==before.sets)||M.done;startLock=true;clearTimeout(startLockT);startLockT=setTimeout(()=>{startLock=false;updateButtons();},gEnd?FL+CARD_MS:2000);   // カウント表示が終わるまでボタンを出さない   // 押し間違い防止:1秒後に開始ボタン
     cur={srv:null,nice:false,bad:false};
     const gameEnd=M.gA+M.gB!==before.g||(M.sets&&M.sets.length!==before.sets)||M.done;
     e.score=snap();e.done=M.done;pushScore();
     if(isLive()){
       flushing=true;clearTimeout(flushTimer);
       flushTimer=setTimeout(()=>{flushing=false;e.t=nowT();
-        if(gameEnd){if(buf.length){const b0=buf[0].c;if(!cardBase||cardBase.width!==b0.width||cardBase.height!==b0.height){cardBase=document.createElement("canvas");cardBase.width=b0.width;cardBase.height=b0.height;}cardBase.getContext("2d").drawImage(b0,0,0);}card=makeCard(before);clearTimeout(cardTimer);cardTimer=setTimeout(endCard,CARD_MS);}   // ゲームカウントを見せてから止める
+        if(gameEnd){const W=cv.width,H=cv.height;if(!cardBase||cardBase.width!==W||cardBase.height!==H){cardBase=document.createElement("canvas");cardBase.width=W;cardBase.height=H;}drawLive(cardBase.getContext("2d"),W,H);card=makeCard(before);clearTimeout(cardTimer);cardTimer=setTimeout(endCard,CARD_MS);}   // ゲームカウントを見せてから止める
         else live(false);
-        saveMeta();},DLY);
+        saveMeta();},FL);
       if(M.done)setTimeout(()=>{if(M.done)askEnd();},300);   // 試合終了はすぐ聞く
     }else if(M.done)setTimeout(()=>{if(M.done)askEnd();},100);
     if(navigator.vibrate)navigator.vibrate(40);
@@ -1395,7 +1394,7 @@ function setServe(s){
   if(s==="df"){cur.srv={s:"df"};mark("point",other(server(M,S,ord).p),true);return;}
   cur.srv=cur.srv&&cur.srv.s===s?null:{s};updateButtons();
 }
-function toggle(k){if(phase!=="play"||M.done)return;push();cur[k]=!cur[k];updateButtons();}
+function toggle(k){if(phase!=="play"||M.done)return;push();cur[k]=!cur[k];if(cur[k]&&!cur.th)cur.th=thumbNow();updateButtons();}
 let firstSet=false;
 $("bStart").onclick=async()=>{if(phase==="play"||M.done)return;
   if(!firstSet){$("fsT").textContent=S.single?"第1ゲームでサーブするのは?":"第1ゲームでサーブするペアは?";$("fsA").textContent=S.nA;$("fsB").textContent=S.nB;$("fsq").style.display="flex";return;}
@@ -1613,7 +1612,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261205-1320";
+const APP_V="20261205-1500";
 async function checkUpdate(){
   if(recording||starting||document.body.dataset.view==="cam")return;
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
