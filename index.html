@@ -351,7 +351,7 @@ body.filemode #fctl.show{display:block}
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261206-2030</div>
+<div id="ver">ver 20261206-2050</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -475,7 +475,6 @@ body.filemode #fctl.show{display:block}
   <div id="stats"></div>
   <button id="addSum" class="gold">試合内容を動画の最後に追加する</button>
   <button id="saveV" class="gold">動画を保存する(試合まるごと)</button>
-    <button id="saveF" class="gold">ファイルとして保存(大きい動画はこちら)</button>
   <button id="judgeBtn" class="gold">採点票(ジャッジペーパー)を画像で保存</button>
   <div id="links"></div>
   <p id="prog" style="color:#ffd54a"></p>
@@ -1521,8 +1520,9 @@ $("go").onclick=async()=>{
   if(!(await startCam())){$("cam").style.display="none";$("setup").style.display="block";setView("setup-"+sport);return;}
   updateButtons();
 };
-$("saveF").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(finalBlob);a.download=fname(mime.includes("mp4")?"mp4":"webm");document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000);savedFlag=true;saveMeta();$("prog").textContent="「ファイル」アプリのダウンロードに入ります。写真に入れる時は、ファイルを開いて共有→「ビデオを保存」。";};
-$("saveV").onclick=async()=>{const ok=await shareOrDownload(finalBlob,fname(mime.includes("mp4")?"mp4":"webm"));if(ok){savedFlag=true;await saveMeta();}};
+function saveAsFile(){const a=document.createElement("a");a.href=URL.createObjectURL(finalBlob);a.download=fname(mime.includes("mp4")?"mp4":"webm");document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000);savedFlag=true;saveMeta();$("prog").textContent="動画が大きいので「ファイル」アプリのダウンロードに保存しました。写真に入れる時は、ファイルを開いて共有→「ビデオを保存」。";}
+$("saveV").onclick=async()=>{if(finalBlob.size>300*1048576){saveAsFile();return;}   // 大きい動画は共有の画面を通すと落ちるので、ファイルとして保存
+  const ok=await shareOrDownload(finalBlob,fname(mime.includes("mp4")?"mp4":"webm"));if(ok){savedFlag=true;await saveMeta();}};
 $("again").onclick=async()=>{if(!confirm("この試合の動画は保存しましたか?次の試合を撮ると消えます。"))return;closeTail();await clearSaved();location.reload();};
 
 /* ---------- 撮影済みの動画から作る ---------- */
@@ -1693,7 +1693,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261206-2030";
+const APP_V="20261206-2050";
 async function checkUpdate(){
   if(recording||starting||tailOpen||document.body.dataset.view!=="home")return;   // ホーム画面にいる時だけ(保存の途中で読み込み直して動画が消えないように)
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
