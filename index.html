@@ -351,7 +351,7 @@ body.filemode #fctl.show{display:block}
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261206-2110</div>
+<div id="ver">ver 20261206-2130</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -1522,18 +1522,29 @@ $("go").onclick=async()=>{
 };
 function saveAsFile(){const a=document.createElement("a");a.href=URL.createObjectURL(finalBlob);a.download=fname(mime.includes("mp4")?"mp4":"webm");document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000);savedFlag=true;saveMeta();$("prog").textContent="動画が大きいので「ファイル」アプリのダウンロードに保存しました。写真に入れる時は、ファイルを開いて共有→「ビデオを保存」。";}
 // 保存用に、動画を1つのファイルとして本体に書き出す(細切れのままだと、大きい動画を写真に保存する途中で落ちる)
-let diskFile=null,diskFor=null;
-async function toDiskFile(blob,name){
+let diskFile=null,diskFor=null,diskBusy=false;
+const DISK_W=`onmessage=async e=>{const blob=e.data;try{const root=await navigator.storage.getDirectory();const fh=await root.getFileHandle("save.mp4",{create:true});
+  const h=await fh.createSyncAccessHandle();h.truncate(0);let at=0;const CH=4<<20;
+  for(let o=0;o<blob.size;o+=CH){const b=new Uint8Array(await blob.slice(o,o+CH).arrayBuffer());h.write(b,{at});at+=b.length;postMessage({p:at/blob.size});}
+  h.flush();h.close();postMessage({done:1});}catch(err){postMessage({err:String(err)});}};`;
+async function toDiskFile(blob,name,onp){   // 4MBずつ本体のファイルに書き出す(一度に全部をメモリに読まない)
   if(diskFor===blob&&diskFile)return diskFile;
   try{const root=await navigator.storage.getDirectory();try{await root.removeEntry("save.mp4");}catch(e){}
-    const fh=await root.getFileHandle("save.mp4",{create:true}),w=await fh.createWritable();await blob.stream().pipeTo(w);
-    const f=await fh.getFile();diskFile=new File([f],name,{type:blob.type});diskFor=blob;return diskFile;}catch(e){return null;}
+    const ok=await new Promise(res=>{let w;try{w=new Worker(URL.createObjectURL(new Blob([DISK_W],{type:"text/javascript"})));}catch(e){return res(false);}
+      w.onmessage=e=>{const d=e.data;if(d.p!=null&&onp)onp(d.p);if(d.done){w.terminate();res(true);}if(d.err){w.terminate();res(false);}};w.onerror=()=>{w.terminate();res(false);};w.postMessage(blob);});
+    if(!ok)return null;
+    const fh=await root.getFileHandle("save.mp4"),f=await fh.getFile();if(f.size!==blob.size)return null;
+    diskFile=new File([f],name,{type:blob.type});diskFor=blob;return diskFile;}catch(e){return null;}
 }
-async function prepSave(){const b=$("saveV");if(!finalBlob)return;b.disabled=true;const lb="動画を保存する(試合まるごと)";b.textContent="保存の準備をしています…";
-  await toDiskFile(finalBlob,fname(mime.includes("mp4")?"mp4":"webm"));b.disabled=false;b.textContent=lb;}
+const SAVE_L="動画を保存する(試合まるごと)";
+async function prepSave(){const b=$("saveV");if(!finalBlob||diskBusy)return;diskBusy=true;b.disabled=true;b.textContent="保存の準備をしています…";
+  const f=await toDiskFile(finalBlob,fname(mime.includes("mp4")?"mp4":"webm"),p=>{b.textContent=`保存の準備をしています… ${Math.round(p*100)}%`;});
+  diskBusy=false;b.disabled=false;b.textContent=SAVE_L;
+  if(!f&&finalBlob.size>150*1048576)$("prog").textContent="この端末では準備ができませんでした。保存を押すと「ファイル」アプリに保存します。";}
 $("saveV").onclick=async()=>{
   const name=fname(mime.includes("mp4")?"mp4":"webm"),f=(diskFor===finalBlob&&diskFile)||null;
   if(f&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});savedFlag=true;await saveMeta();return;}catch(e){if(e.name==="AbortError")return;}}
+  if(!f&&finalBlob.size>150*1048576){saveAsFile();return;}   // 準備できなかった大きい動画を共有に渡すと落ちるため
   const ok=await shareOrDownload(finalBlob,fname(mime.includes("mp4")?"mp4":"webm"));if(ok){savedFlag=true;await saveMeta();}};
 $("again").onclick=async()=>{if(!confirm("この試合の動画は保存しましたか?次の試合を撮ると消えます。"))return;closeTail();await clearSaved();location.reload();};
 
@@ -1705,7 +1716,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261206-2110";
+const APP_V="20261206-2130";
 async function checkUpdate(){
   if(recording||starting||tailOpen||document.body.dataset.view!=="home")return;   // ホーム画面にいる時だけ(保存の途中で読み込み直して動画が消えないように)
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
