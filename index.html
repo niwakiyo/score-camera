@@ -351,7 +351,7 @@ body.filemode #fctl.show{display:block}
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261206-2150</div>
+<div id="ver">ver 20261206-2210</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -917,7 +917,7 @@ async function keepAwake(){try{if("wakeLock" in navigator){wakeLock=await naviga
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&recording)keepAwake();});
 
 let memChunks=[];
-function bitrate(w,h){return Math.min(6000000,Math.round(w*h*2.4));}   // 画素数に合わせた画質(大きすぎると保存で落ちるので少し控えめ)   // 画素数に合わせた画質
+function bitrate(w,h){const px=w*h;return px>1.5e6?2000000:px>6e5?1500000:900000;}   // 試合1本(20分)が約300MB以内になる画質。大きすぎるとiPhoneの写真への保存で落ちる   // 画素数に合わせた画質(大きすぎると保存で落ちるので少し控えめ)   // 画素数に合わせた画質
 function newRecorder(srcStream,bps){
   const mt=pickMime();let r;
   try{r=new MediaRecorder(srcStream,mt?{mimeType:mt,videoBitsPerSecond:bps,audioBitsPerSecond:96000}:{videoBitsPerSecond:bps});}
@@ -1520,7 +1520,7 @@ $("go").onclick=async()=>{
   if(!(await startCam())){$("cam").style.display="none";$("setup").style.display="block";setView("setup-"+sport);return;}
   updateButtons();
 };
-function saveAsFile(){SL("ファイルに保存した");const a=document.createElement("a");a.href=URL.createObjectURL(finalBlob);a.download=fname(mime.includes("mp4")?"mp4":"webm");document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000);savedFlag=true;saveMeta();$("prog").textContent="動画が大きいので「ファイル」アプリのダウンロードに保存しました。写真に入れる時は、ファイルを開いて共有→「ビデオを保存」。";}
+function saveAsFile(){SL("ファイルに保存した");const a=document.createElement("a");a.href=URL.createObjectURL((diskFor===finalBlob&&diskFile)||finalBlob);a.download=fname(mime.includes("mp4")?"mp4":"webm");document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000);savedFlag=true;saveMeta();$("prog").textContent="動画が大きいので「ファイル」アプリのダウンロードに保存しました。写真に入れる時は、ファイルを開いて共有→「ビデオを保存」。";}
 // 保存用に、動画を1つのファイルとして本体に書き出す(細切れのままだと、大きい動画を写真に保存する途中で落ちる)
 let diskFile=null,diskFor=null,diskBusy=false;
 const SL=t=>{try{localStorage.setItem("scorecam_savelog",JSON.stringify({t,at:Date.now(),size:finalBlob?finalBlob.size:0}));}catch(e){}};
@@ -1545,7 +1545,7 @@ async function prepSave(){const b=$("saveV");if(!finalBlob||diskBusy)return;disk
   if(!f&&finalBlob.size>150*1048576)$("prog").textContent="この端末では準備ができませんでした。保存を押すと「ファイル」アプリに保存します。";}
 $("saveV").onclick=async()=>{
   const name=fname(mime.includes("mp4")?"mp4":"webm"),f=(diskFor===finalBlob&&diskFile)||null;
-  const lg=SLget();if(lg&&lg.t==="共有の画面を開いた"&&finalBlob.size>150*1048576&&lg.size===finalBlob.size){saveAsFile();return;}   // 前回この動画で落ちたので、別の方法で保存
+  if(finalBlob.size>320*1048576){saveAsFile();return;}   // 大きすぎる動画は写真への保存の途中でiPhoneが落ちる(687MBで確認)ので、ファイルとして保存
   if(f&&navigator.canShare&&navigator.canShare({files:[f]})){SL("共有の画面を開いた");try{await navigator.share({files:[f]});SL("保存できた");savedFlag=true;await saveMeta();return;}catch(e){if(e.name==="AbortError")return;}}
   if(!f&&finalBlob.size>150*1048576){saveAsFile();return;}   // 準備できなかった大きい動画を共有に渡すと落ちるため
   const ok=await shareOrDownload(finalBlob,fname(mime.includes("mp4")?"mp4":"webm"));if(ok){savedFlag=true;await saveMeta();}};
@@ -1719,7 +1719,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261206-2150";
+const APP_V="20261206-2210";
 async function checkUpdate(){
   if(recording||starting||tailOpen||document.body.dataset.view!=="home")return;   // ホーム画面にいる時だけ(保存の途中で読み込み直して動画が消えないように)
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
