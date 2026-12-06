@@ -351,7 +351,7 @@ body.filemode #fctl.show{display:block}
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261206-2210</div>
+<div id="ver">ver 20261206-2220</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -917,7 +917,7 @@ async function keepAwake(){try{if("wakeLock" in navigator){wakeLock=await naviga
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&recording)keepAwake();});
 
 let memChunks=[];
-function bitrate(w,h){const px=w*h;return px>1.5e6?2000000:px>6e5?1500000:900000;}   // 試合1本(20分)が約300MB以内になる画質。大きすぎるとiPhoneの写真への保存で落ちる   // 画素数に合わせた画質(大きすぎると保存で落ちるので少し控えめ)   // 画素数に合わせた画質
+function bitrate(w,h){return Math.min(8000000,Math.round(w*h*3.1));}   // 画素数に合わせた画質(元に戻した)   // 画素数に合わせた画質(大きすぎると保存で落ちるので少し控えめ)   // 画素数に合わせた画質
 function newRecorder(srcStream,bps){
   const mt=pickMime();let r;
   try{r=new MediaRecorder(srcStream,mt?{mimeType:mt,videoBitsPerSecond:bps,audioBitsPerSecond:96000}:{videoBitsPerSecond:bps});}
@@ -1719,7 +1719,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261206-2210";
+const APP_V="20261206-2220";
 async function checkUpdate(){
   if(recording||starting||tailOpen||document.body.dataset.view!=="home")return;   // ホーム画面にいる時だけ(保存の途中で読み込み直して動画が消えないように)
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
