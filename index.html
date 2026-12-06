@@ -351,7 +351,7 @@ body.filemode #fctl.show{display:block}
 <body data-view="home">
 <div id="bg"><i class="l home"></i><i class="l soft"></i><i class="l tennis"></i><i class="l done"></i><i class="l ssoft"></i><i class="l sten"></i></div>
 
-<div id="ver">ver 20261206-2000</div>
+<div id="ver">ver 20261206-2030</div>
 <div id="home">
   <div class="brand"><h1>RALLY CUT</h1><div class="kana">ラリーカット</div></div>
   <p class="sub">点数を映しながら試合を録画。ポイントを簡単に入力し、ポイント間を自動でカット。</p>
@@ -965,6 +965,84 @@ function live(on){
 }
 function nowTotal(){const e=events.filter(x=>x.t!=null);return e.length?Math.max(...e.map(x=>x.t)):0;}
 /* 写真アプリで長さが「9,942時間」のようにおかしくならないよう、MP4の中の長さの数字を実際の長さに書き換える */
+// 断片に分かれたmp4(iPhoneの録画)を、どのアプリでも再生できる普通のmp4に組み直す。
+// 映像・音声のデータはそのまま使い、目次(moov)だけ作り直す。止めていた間の長すぎる1コマも普通の長さにする。
+async function remuxMp4(blob){
+  if(!/mp4/.test(blob.type))return blob;
+  const rd=async(o,n)=>new Uint8Array(await blob.slice(o,o+n).arrayBuffer());
+  const top=[];let off=0;
+  while(off+8<=blob.size){const h=await rd(off,16),dv=new DataView(h.buffer);let sz=dv.getUint32(0),hd=8;const t=String.fromCharCode(h[4],h[5],h[6],h[7]);
+    if(sz===1){sz=Number(dv.getBigUint64(8));hd=16;}if(sz===0)sz=blob.size-off;if(sz<8||off+sz>blob.size)break;top.push({t,off,sz,hd});off+=sz;}
+  const mv=top.find(b=>b.t==="moov"),ft=top.find(b=>b.t==="ftyp");if(!mv||!top.some(b=>b.t==="moof"))return blob;
+  // --- 箱の木 ---
+  const CONT=new Set(["moov","trak","mdia","minf","stbl","edts","dinf","mvex","traf","moof"]);
+  const parse=(u,o,e)=>{const out=[];const dv=new DataView(u.buffer,u.byteOffset,u.byteLength);
+    while(o+8<=e){const sz=dv.getUint32(o),t=String.fromCharCode(u[o+4],u[o+5],u[o+6],u[o+7]);if(sz<8||o+sz>e)break;
+      const n={t};if(CONT.has(t))n.k=parse(u,o+8,o+sz);else n.d=u.subarray(o+8,o+sz);out.push(n);o+=sz;}return out;};
+  const ser=n=>{if(n.k){const parts=n.k.map(ser),len=8+parts.reduce((a,p)=>a+p.length,0),o=new Uint8Array(len);const dv=new DataView(o.buffer);dv.setUint32(0,len);for(let i=0;i<4;i++)o[4+i]=n.t.charCodeAt(i);let p=8;parts.forEach(x=>{o.set(x,p);p+=x.length;});return o;}
+    const o=new Uint8Array(8+n.d.length);new DataView(o.buffer).setUint32(0,o.length);for(let i=0;i<4;i++)o[4+i]=n.t.charCodeAt(i);o.set(n.d,8);return o;};
+  const find=(arr,t)=>arr&&arr.find(x=>x.t===t);
+  const moovU=await rd(mv.off,mv.sz),moov=parse(moovU,8,moovU.length);
+  const mvhd=find(moov,"mvhd"),mvts=new DataView(mvhd.d.buffer,mvhd.d.byteOffset).getUint32(mvhd.d[0]===1?20:12);
+  const trex={};const mvex=find(moov,"mvex");if(mvex)mvex.k.filter(x=>x.t==="trex").forEach(x=>{const v=new DataView(x.d.buffer,x.d.byteOffset);trex[v.getUint32(4)]={dur:v.getUint32(12),size:v.getUint32(16),flags:v.getUint32(20)};});
+  const tracks={};
+  moov.filter(x=>x.t==="trak").forEach(tk=>{const th=find(tk.k,"tkhd"),v=new DataView(th.d.buffer,th.d.byteOffset),id=v.getUint32(th.d[0]===1?20:12);
+    const mdia=find(tk.k,"mdia"),md=find(mdia.k,"mdhd"),mv2=new DataView(md.d.buffer,md.d.byteOffset),ts=mv2.getUint32(md.d[0]===1?20:12);
+    const hd=find(mdia.k,"hdlr"),type=String.fromCharCode(hd.d[8],hd.d[9],hd.d[10],hd.d[11]);
+    tracks[id]={tk,ts,type,chunks:[]};});
+  // --- 断片からコマの一覧を集める ---
+  for(const b of top){if(b.t!=="moof")continue;const u=await rd(b.off,b.sz),mf=parse(u,8,u.length);
+    mf.filter(x=>x.t==="traf").forEach(tf=>{const hd=find(tf.k,"tfhd"),hv=new DataView(hd.d.buffer,hd.d.byteOffset),fl=hv.getUint32(0)&0xffffff,id=hv.getUint32(4);const T=tracks[id];if(!T)return;
+      let q=8,base=b.off;const tx=trex[id]||{dur:0,size:0,flags:0};let dd=tx.dur,ds=tx.size,df=tx.flags;
+      if(fl&1){base=Number(hv.getBigUint64(q));q+=8;}if(fl&2)q+=4;if(fl&8){dd=hv.getUint32(q);q+=4;}if(fl&0x10){ds=hv.getUint32(q);q+=4;}if(fl&0x20){df=hv.getUint32(q);q+=4;}
+      let next=null;
+      tf.k.filter(x=>x.t==="trun").forEach(tr=>{const v=new DataView(tr.d.buffer,tr.d.byteOffset),f=v.getUint32(0)&0xffffff,n=v.getUint32(4);let p=8,dof=null,ff=null;
+        if(f&1){dof=v.getInt32(p);p+=4;}if(f&4){ff=v.getUint32(p);p+=4;}
+        let pos=dof!==null?base+dof:(next!==null?next:base);const s=[];
+        for(let i=0;i<n;i++){const d=f&0x100?v.getUint32(p):dd;if(f&0x100)p+=4;const z=f&0x200?v.getUint32(p):ds;if(f&0x200)p+=4;let g=f&0x400?v.getUint32(p):(i===0&&ff!==null?ff:df);if(f&0x400)p+=4;const c=f&0x800?v.getInt32(p):0;if(f&0x800)p+=4;
+          s.push({d,z,g,c});}
+        const len=s.reduce((a,x)=>a+x.z,0);if(n)T.chunks.push({off:pos,s});next=pos+len;});});}
+  // --- 長すぎる1コマ(止めていた間)を普通の長さに ---
+  Object.values(tracks).forEach(T=>{const all=[];T.chunks.forEach(c=>c.s.forEach(x=>all.push(x)));const cap=T.ts/2;
+    const ok=all.map(x=>x.d).filter(d=>d>0&&d<=cap).sort((a,b)=>a-b),med=ok.length?ok[ok.length>>1]:Math.round(T.ts/30);
+    all.forEach(x=>{if(!(x.d>0)||x.d>cap)x.d=med;});T.n=all.length;T.dur=all.reduce((a,x)=>a+x.d,0);T.all=all;});
+  // --- データ(mdat)の新しい位置 ---
+  const mdats=top.filter(b=>b.t==="mdat");
+  // --- 目次の表を作る ---
+  const be32=a=>{const o=new Uint8Array(a.length*4),v=new DataView(o.buffer);a.forEach((x,i)=>v.setUint32(i*4,x>>>0));return o;};
+  const full=(t,ver,flags,body)=>({t,d:(()=>{const o=new Uint8Array(4+body.length);o[0]=ver;o[1]=flags>>16&255;o[2]=flags>>8&255;o[3]=flags&255;o.set(body,4);return o;})()});
+  const build=(T,mapOff)=>{const a=T.all;
+    const stts=[];a.forEach(x=>{const l=stts[stts.length-1];if(l&&l[1]===x.d)l[0]++;else stts.push([1,x.d]);});
+    const stsc=[];T.chunks.forEach((c,i)=>{const l=stsc[stsc.length-1];if(!l||l[1]!==c.s.length)stsc.push([i+1,c.s.length,1]);});
+    const tabs=[full("stts",0,0,be32([stts.length].concat(...stts))),full("stsc",0,0,be32([stsc.length].concat(...stsc))),
+      full("stsz",0,0,be32([0,a.length].concat(a.map(x=>x.z)))),full("stco",0,0,be32([T.chunks.length].concat(T.chunks.map(c=>mapOff(c.off)))))];
+    if(T.type==="vide"){const ss=[];a.forEach((x,i)=>{if(!(x.g&0x10000))ss.push(i+1);});if(ss.length&&ss.length<a.length)tabs.push(full("stss",0,0,be32([ss.length].concat(ss))));}
+    if(a.some(x=>x.c)){const ct=[];a.forEach(x=>{const l=ct[ct.length-1];if(l&&l[1]===x.c)l[0]++;else ct.push([1,x.c]);});tabs.push(full("ctts",1,0,be32([ct.length].concat(...ct))));}
+    return tabs;};
+  const setDur=(n,val,pos32,pos64)=>{const v=new DataView(n.d.buffer,n.d.byteOffset,n.d.length);if(n.d[0]===1)v.setBigUint64(pos64,BigInt(Math.round(val)));else v.setUint32(pos32,Math.min(4294967295,Math.round(val)));};
+  const total=Math.max(...Object.values(tracks).map(T=>T.dur/T.ts));
+  const makeMoov=mapOff=>{const m={t:"moov",k:[]};
+    moov.forEach(x=>{if(x.t==="mvex")return;if(x.t==="mvhd"){const c={t:"mvhd",d:x.d.slice()};setDur(c,total*mvts,16,24);m.k.push(c);return;}
+      if(x.t!=="trak"){m.k.push(x);return;}
+      const id=(()=>{const th=find(x.k,"tkhd");return new DataView(th.d.buffer,th.d.byteOffset).getUint32(th.d[0]===1?20:12);})(),T=tracks[id];if(!T||!T.n)return;
+      const tk={t:"trak",k:[]};x.k.forEach(y=>{if(y.t==="edts")return;
+        if(y.t==="tkhd"){const c={t:"tkhd",d:y.d.slice()};setDur(c,T.dur/T.ts*mvts,20,28);tk.k.push(c);return;}
+        if(y.t!=="mdia"){tk.k.push(y);return;}
+        const md={t:"mdia",k:y.k.map(z=>{if(z.t==="mdhd"){const c={t:"mdhd",d:z.d.slice()};setDur(c,T.dur,16,24);return c;}
+          if(z.t!=="minf")return z;
+          return{t:"minf",k:z.k.map(w=>{if(w.t!=="stbl")return w;const sd=find(w.k,"stsd");return{t:"stbl",k:[sd].concat(build(T,mapOff))};})};})};
+        tk.k.push(md);});
+      m.k.push(tk);});
+    return ser(m);};
+  const ftypU=ft?await rd(ft.off,ft.sz):new Uint8Array(0);
+  const size0=makeMoov(()=>0).length,startData=ftypU.length+size0;
+  const starts=[];let p=startData;mdats.forEach(b=>{starts.push({os:b.off,oe:b.off+b.sz,ns:p});p+=b.sz;});
+  const mapOff=o=>{const m=starts.find(x=>o>=x.os&&o<x.oe);return m?m.ns+(o-m.os):0;};
+  const moovNew=makeMoov(mapOff);if(moovNew.length!==size0)return blob;
+  if(p>4294967295)return blob;   // 4GBを超える時はそのまま
+  return new Blob([ftypU,moovNew].concat(mdats.map(b=>blob.slice(b.off,b.off+b.sz))),{type:blob.type});
+}
+async function finalizeMp4(b,sec){try{const r=await remuxMp4(b);if(r!==b)return r;}catch(e){}try{return await fixDuration(b,sec);}catch(e){return b;}}
 async function fixDuration(blob,sec){
   // iPhoneの録画ファイルは、中の時刻が「スマホが起動してからの時間」などから始まり、止めた時間も入ってしまう。
   // 断片(moof)ごとの時刻を0から順番につなぎ直し、全体の長さも書き直す。
@@ -1042,7 +1120,7 @@ async function finishRec(){
   if(db){try{chunks=(await loadAll()).chunks;}catch(e){}}
   chunks=chunks.concat(memChunks);
   finalBlob=new Blob(chunks,{type:mime.split(";")[0]});
-  try{finalBlob=await fixDuration(finalBlob,nowTotal());}catch(e){}
+  finalBlob=await finalizeMp4(finalBlob,nowTotal());
   if(!tailOpen){stream&&stream.getTracks().forEach(t=>t.stop());cancelAnimationFrame(raf);}   // 試合内容を足せる間はカメラを止めない
   showDone();
 }
@@ -1342,7 +1420,7 @@ async function makeClip(segs,k,btn){
     }
     const stopped=new Promise(res=>{r.onstop=res;setTimeout(res,4000);});if(r.state!=="inactive")r.stop();await stopped;run=false;
     try{ac&&ac.close();}catch(e){}
-    let blob=new Blob(parts,{type:(r.mimeType||mime).split(";")[0]});try{blob=await fixDuration(blob,0);}catch(e){}
+    let blob=new Blob(parts,{type:(r.mimeType||mime).split(";")[0]});blob=await finalizeMp4(blob,0);
     if(!blob.size)throw new Error("中身が空でした");
     prog.textContent="できました。保存の画面を開きます。";if(btn)btn.textContent="できました";
     await shareOrDownload(blob,fname((blob.type.includes("mp4")?"mp4":"webm"),k==="nice"?"ナイスプレー":"ミスプレー"),true);
@@ -1606,8 +1684,8 @@ async function checkRecover(){
     if(chunks.length&&meta&&!meta.saved){
       $("recover").style.display="block";
       $("recInfo").innerHTML=info(meta.events||[],meta.M,meta.S,chunks.reduce((a,c)=>a+c.size,0));
-      $("recBtn").onclick=()=>{portrait=false;S=meta.S;events=meta.events;mime=meta.mime;M=meta.M;hist=meta.hist||[];ord=meta.ord||{A:0,B:0};
-        finalBlob=new Blob(chunks,{type:(mime||"video/mp4").split(";")[0]});fixDuration(finalBlob,nowTotal()).then(b=>{finalBlob=b;}).catch(()=>{});applyNames();$("home").style.display="none";$("setup").style.display="none";showDone();};
+      $("recBtn").onclick=async()=>{$("recBtn").disabled=true;$("recBtn").textContent="動画を整えています…";portrait=false;S=meta.S;events=meta.events;mime=meta.mime;M=meta.M;hist=meta.hist||[];ord=meta.ord||{A:0,B:0};
+        finalBlob=new Blob(chunks,{type:(mime||"video/mp4").split(";")[0]});finalBlob=await finalizeMp4(finalBlob,nowTotal());$("recBtn").disabled=false;applyNames();$("home").style.display="none";$("setup").style.display="none";showDone();};
       $("recDel").onclick=async()=>{if(confirm("残っている録画を消しますか?")){await clearSaved();$("recover").style.display="none";}};
     }
   }catch(e){}
@@ -1615,7 +1693,7 @@ async function checkRecover(){
 checkRecover();
 woodAll();
 /* ---------- 新しい版があれば自動で読み込み直す(iPhoneが古い画面を覚えていても最新にする) ---------- */
-const APP_V="20261206-2000";
+const APP_V="20261206-2030";
 async function checkUpdate(){
   if(recording||starting||tailOpen||document.body.dataset.view!=="home")return;   // ホーム画面にいる時だけ(保存の途中で読み込み直して動画が消えないように)
   try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();
